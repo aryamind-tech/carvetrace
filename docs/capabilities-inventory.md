@@ -1583,6 +1583,26 @@ The `carvetrace` binary is built from `carvetrace-cli`. Subcommands discovered v
 Already documented in [Section 5](#5-retention-and-lifecycle). Use case: apply a
 YAML retention policy.
 
+### `carvetrace reconcile`
+
+- **Path:** `carvetrace-cli/src/main/java/io/carvetrace/cli/reconcile/ReconcileCommand.java`
+- **Subcommand SPI:** `ReconcileSubcommand`
+- **License:** Apache 2.0
+- **Use case:** Compare a `.ctp` file with an external source-of-truth (JDBC / CSV / JSON) and
+  produce a JSON or Markdown report identifying `extra_in_ctp`, `missing_proof`, `tampering_detected`,
+  and `time_anomalies`. Closes the audit loop : "the chain matches the system of record".
+- **Synopsis:** `carvetrace reconcile --ctp <ctp> --source <conn> --source-type <jdbc|csv|json>
+  [--table <name>] --tx-id-column <col> --compare-columns <c1,c2> [--pii-columns ...]
+  [--pii-key-file ... | --pii-key-env ...] [--time-tolerance ...] [--time-column ...]
+  [--output ...] [--format json|markdown]`
+- **Exit codes:** 0 (passed) | 1 (passed with gaps) | 2 (TAMPERING DETECTED) | 3 (technical error)
+- **Tests:** `ReconcileCommandTest` (6) + `ReconcileSubcommandRegistrationTest` (2) +
+  `ComparisonEngineTest` (8) + `JdbcSourceAdapterTest` (5) + `CsvSourceAdapterTest` (5) +
+  `JsonSourceAdapterTest` (4) + `CtpReaderTest` (5) + `JsonReportRendererTest` (4) +
+  `MarkdownReportRendererTest` (3) + `ReconcileE2EJdbcH2Test` (5) + `ReconcileE2ECsvTest` (2) +
+  `ReconcileE2EJsonTest` (2)
+- **Documentation:** `carvetrace/docs/reconcile-guide.md`
+
 ### `carvetrace anchor`
 
 - **Path:** `carvetrace-cli/src/main/java/io/carvetrace/cli/anchor/AnchorCommand.java`
@@ -2240,6 +2260,14 @@ Kafka pipelines, CarveTrace is portable.
 ---
 
 ## 14. Roadmap v0.2 (explicit)
+
+### Completed in v0.1.0 (post-pivot)
+
+- ✅ **`carvetrace reconcile`** — diff `.ctp` vs JDBC/CSV/JSON source-of-truth.
+  Critical commercial gap closed in v0.1. Full feature with 51 tests + JSON/Markdown
+  reports + PII pseudonym verification. See `carvetrace/docs/reconcile-guide.md`.
+
+### Pending v0.2
 
 Ordered by customer impact / market unlock.
 
