@@ -1,0 +1,232 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {"type": "datasource", "uid": "grafana"},
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "CarveTrace v0.2.0 overview dashboard — producer throughput, TSA anchoring, outbox health, reconcile verdicts, chain resource usage. PromQL queries reference the metrics documented in carvetrace/docs/observability-guide.md.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "Health overview",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "title": "Events written (per producer)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 1},
+      "targets": [
+        {"expr": "sum by (producer_id) (rate(carvetrace_events_written_total[5m]))", "legendFormat": "{{producer_id}}", "refId": "A"}
+      ],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "fieldConfig": {"defaults": {"unit": "ops"}}
+    },
+    {
+      "title": "writeEvent error rate",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 1},
+      "targets": [
+        {"expr": "sum by (producer_id) (rate(carvetrace_writeEvent_errors_total[5m]))", "legendFormat": "{{producer_id}}", "refId": "A"}
+      ],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "fieldConfig": {"defaults": {"unit": "ops", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.01}, {"color": "red", "value": 0.1}]}}}
+    },
+    {
+      "title": "TSA anchors / hour",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 1},
+      "targets": [
+        {"expr": "sum(rate(carvetrace_tsa_anchors_total{status=\"success\"}[1h])) * 3600", "legendFormat": "anchors/h", "refId": "A"}
+      ],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "title": "Time since last successful anchor (seconds)",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 1},
+      "targets": [
+        {"expr": "max(carvetrace_tsa_anchor_age_seconds)", "legendFormat": "age", "refId": "A"}
+      ],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 3600}, {"color": "red", "value": 21600}]}}}
+    },
+    {
+      "title": "Throughput",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 7},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "title": "Events written / second by producer + shard",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {"expr": "sum by (producer_id, shard_id) (rate(carvetrace_events_written_total[1m]))", "legendFormat": "{{producer_id}}/{{shard_id}}", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops"}}
+    },
+    {
+      "title": "writeEvent latency (p50 / p95 / p99)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum by (le, producer_id) (rate(carvetrace_writeEvent_duration_seconds_bucket[5m])))", "legendFormat": "p50 {{producer_id}}", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, sum by (le, producer_id) (rate(carvetrace_writeEvent_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{producer_id}}", "refId": "B"},
+        {"expr": "histogram_quantile(0.99, sum by (le, producer_id) (rate(carvetrace_writeEvent_duration_seconds_bucket[5m])))", "legendFormat": "p99 {{producer_id}}", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "title": "TSA anchoring",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 16},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "title": "Anchor outcomes by status",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 17},
+      "targets": [
+        {"expr": "sum by (provider, status) (rate(carvetrace_tsa_anchors_total[5m]))", "legendFormat": "{{provider}} {{status}}", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Anchor duration p95",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 17},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum by (le, provider) (rate(carvetrace_tsa_anchor_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{provider}}", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "title": "Outbox health",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "title": "Outbox pending count",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 26},
+      "targets": [
+        {"expr": "carvetrace_outbox_pending_count", "legendFormat": "pending", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Outbox publish lag (p95)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 26},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum by (le) (rate(carvetrace_outbox_publish_lag_seconds_bucket[5m])))", "legendFormat": "p95 lag", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "title": "Reconcile results",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 34},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "title": "Reconcile verdicts (last 24h)",
+      "type": "piechart",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 35},
+      "targets": [
+        {"expr": "sum by (verdict) (increase(carvetrace_reconcile_runs_total[24h]))", "legendFormat": "{{verdict}}", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Anomalies by type (last 24h)",
+      "type": "barchart",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 35},
+      "targets": [
+        {"expr": "sum by (anomaly_type) (increase(carvetrace_reconcile_anomalies_total[24h]))", "legendFormat": "{{anomaly_type}}", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Resource usage",
+      "type": "row",
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 43},
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "title": "Chain head sequence by producer + shard",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 44},
+      "targets": [
+        {"expr": "carvetrace_chain_seq_current", "legendFormat": "{{producer_id}}/{{shard_id}}", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Chain size on disk (bytes)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 44},
+      "targets": [
+        {"expr": "carvetrace_chain_size_bytes", "legendFormat": "{{producer_id}}/{{shard_id}}", "refId": "A"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["carvetrace", "observability"],
+  "templating": {
+    "list": [
+      {
+        "current": {"selected": false, "text": "Prometheus", "value": "Prometheus"},
+        "hide": 0,
+        "includeAll": false,
+        "label": "Prometheus datasource",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "CarveTrace overview",
+  "uid": "carvetrace-overview",
+  "version": 1,
+  "weekStart": ""
+}
