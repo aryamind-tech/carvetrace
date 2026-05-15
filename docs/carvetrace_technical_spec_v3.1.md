@@ -102,9 +102,9 @@ CarveTrace renames are mechanical and the underlying spec is identical :
 - §5 HLC (Hybrid Logical Clock) semantics
 - §6 OWP/CTP file format (the `OWP1` / `CTP1` magic distinguishes versions; readers accept both)
 - §7 Schema evolution rules
-- §8 Multi-party signing (D49)
+- §8 Multi-party signing
 - §9 Lifecycle events
-- §10 RFC 3161 external time anchors (D50)
+- §10 RFC 3161 external time anchors
 
 Verifiers MUST accept both `OWP1` and `CTP1` magic bytes ; producers SHOULD emit `CTP1` on
 new chains ; existing `OWP1` archives remain readable indefinitely (read-only compatibility).
@@ -143,7 +143,7 @@ mechanical Onde → CarveTrace renames applied.
 **Date:** 2026-05-11  
 **Acronym:** Open Notarization for Distributed Events  
 **Status:** Canonical specification for the v0.1.0 launch wave. Supersedes v2.3.
-Post-v3.0 architectural additions (D43–D55, D-CC, D-WASM) are absorbed into this
+Post-v3.0 architectural additions (design-decision–design-decision, D-CC, D-WASM) are absorbed into this
 document in place; the chronological decision history is in Appendix D.  
 **License:** CC-BY-4.0 (prose) + Apache 2.0 (code samples)  
 **Authoritative URL:** `https://aryamind.ma/carvetrace/spec/v3.0` (post-launch); pre-launch, this
@@ -224,7 +224,7 @@ This document does NOT cover:
   see the proprietary commercial license template in each commercial repo's `LICENSE` for
   the terms; attorney-reviewed templates land separately).
 - Customer onboarding, deployment runbooks, and operations documentation
-  (`carvetrace-store/docs/`, `carvetrace-witness/docs/`, prompt 10.04 customer onboarding playbook).
+  (`carvetrace-store/docs/`, `carvetrace-witness/docs/` customer onboarding playbook).
 - Internal engineering plans, week-by-week implementation schedules, or audit tracking
   (those live in `docs/audits/`, `docs/SPEC_DECISIONS.md`, and per-prompt outputs).
 
@@ -242,11 +242,11 @@ taxonomy, locked license model, distribution rules, dual payload mode incorporat
 canonical-encoding clarification), not any behaviour change.
 
 Post-v3.0 architectural additions absorbed into this document — multi-segment Merkle
-(D43), aggregation runtime (D44), embedded query index (D45), node-to-node mTLS (D46),
-annotation runtime (D47), three-way verifier conformance (D-CC, D-WASM), multi-party
-signing (D49), external time anchoring (D50), enumeration-based non-existence proofs
-(D51), PKCS#11 hardware-backed signing (D52), evidence summary presentation (D53),
-resilience patterns (D54), and `carvetrace-cli` distribution channels (D55) — are wire-format
+, aggregation runtime, embedded query index, node-to-node mTLS,
+annotation runtime, three-way verifier conformance (D-CC, D-WASM), multi-party
+signing, external time anchoring, enumeration-based non-existence proofs
+, PKCS#11 hardware-backed signing, evidence summary presentation,
+resilience patterns, and `carvetrace-cli` distribution channels — are wire-format
 compatible with the v3.0 baseline and are documented inline in §3–§10 as appropriate.
 The chronological decision history (with prompt-level evidence pointers) is in
 Appendix D and `docs/SPEC_DECISIONS.md`.
@@ -308,7 +308,7 @@ The license boundary is **one-way**:
 
 This rule is verified by audit: as of 2026-05-08, `carvetrace-sdk-java-core` (Apache 2.0) has zero
 compile-time dependencies on `io.carvetrace.store.*` or any other proprietary module. The audit
-(prompt PO.03 / decision D41) is reproducible by `git grep -h "^import io.carvetrace.store" src/`
+(prompt PO.03 / decision design-decision) is reproducible by `git grep -h "^import io.carvetrace.store" src/`
 in the `carvetrace-sdk-java` repo, which returns no results.
 
 ### §2.4 GroupId convention `ma.aryamind.carvetrace`
@@ -344,17 +344,17 @@ Every CarveTrace event is an instance of the `CarveEvent` record:
 | `payload`                  | bytes    | variable   | Application bytes (inline) or canonical `ContentRef` (§5).  |
 | `producer_signature`       | bytes    | variable   | DER-encoded ECDSA-P256 signature over the preimage (§3.4).  |
 | `intended_after`           | bytes[]  | N × 32     | Optional causal references to predecessor event hashes.     |
-| `multi_party_mode`         | enum     | 1          | Optional (D49.1). 0=NONE, 1=REQUIRED_ALL, 2=THRESHOLD. Absent on the wire when NONE — D43.5 byte-identity preserved. |
-| `additional_signers`       | bytes[]  | N × 32     | Optional (D49.1). Co-signer fingerprints. Empty when `multi_party_mode = NONE`. |
-| `signatures`               | bytes[]  | variable   | Optional (D49.4). Parallel-indexed signature list for multi-party events. For single-party events this is `[producer_signature]` and the wire format remains the single-signature layout. |
-| `threshold_required`       | uint32   | 4          | Optional (D49.2). Required signature count when `multi_party_mode = THRESHOLD`. |
+| `multi_party_mode`         | enum     | 1          | Optional. 0=NONE, 1=REQUIRED_ALL, 2=THRESHOLD. Absent on the wire when NONE — design-decision byte-identity preserved. |
+| `additional_signers`       | bytes[]  | N × 32     | Optional. Co-signer fingerprints. Empty when `multi_party_mode = NONE`. |
+| `signatures`               | bytes[]  | variable   | Optional. Parallel-indexed signature list for multi-party events. For single-party events this is `[producer_signature]` and the wire format remains the single-signature layout. |
+| `threshold_required`       | uint32   | 4          | Optional. Required signature count when `multi_party_mode = THRESHOLD`. |
 
 The `hash` field is derived from the others; storage formats (chain on disk, gRPC wire,
 `.ctp` payload) carry it explicitly so verifiers can both check the derivation and use it as
 a key.
 
-The four optional multi-party fields (introduced per D49 — see Appendix D) are absent from the wire
-form for single-party events (`multi_party_mode = NONE`) — D43.5 byte-identity preserved
+The four optional multi-party fields (introduced per the design decision — see Appendix D) are absent from the wire
+form for single-party events (`multi_party_mode = NONE`) — design-decision byte-identity preserved
 end-to-end. See §3.3 for the preimage extension and §3.4 for the per-mode verification
 semantics.
 
@@ -428,7 +428,7 @@ is the byte length of the concatenated hashes (i.e., `N × 32`), NOT the count `
 - **No padding, no separators, no length-prefix-of-the-whole.** The preimage is exactly the
   concatenation above with no additional bytes.
 
-#### Multi-party preimage extension (D49.3)
+#### Multi-party preimage extension
 
 For events that opt into multi-party signing (`multi_party_mode != NONE`), the preimage
 inserts a multi-party block immediately after `producer_key_fingerprint`:
@@ -450,11 +450,11 @@ preimage = parent_hash                                  (32 raw bytes)
 
 When `multi_party_mode = NONE` (the default for single-party events) the
 multi-party block is **omitted entirely** — not encoded as a single zero byte — and the
-preimage is byte-identical to the single-party §3.3 layout above. **D43.5 byte-identity
+preimage is byte-identical to the single-party §3.3 layout above. **design-decision byte-identity
 preserved end-to-end:** every existing single-signed event's preimage, hash, and stored
-bytes are unchanged when D49 multi-party is absent.
+bytes are unchanged when design-decision multi-party is absent.
 
-The full architectural rationale is in `SPEC_DECISIONS.md` D49.3. The Java reference is
+The full architectural rationale is in `SPEC_DECISIONS.md` design-decision. The Java reference is
 `io.carvetrace.protocol.chain.HashComputer.preimageMultiParty`; the Python reference is
 `carvetrace_verify.canonical.preimage.preimage_multi_party`. Cross-implementation conformance
 vectors (C, D, E) live at `carvetrace-verify-python/tests/fixtures/multi-party-vectors.json`.
@@ -588,7 +588,7 @@ The reference signer is `io.carvetrace.sdk.EventSigner` in `carvetrace-sdk-java-
 in any language MUST produce DER-encoded ECDSA-P256 signatures byte-compatible with this
 reference; the conformance test is "the Java verifier accepts your signature."
 
-#### Multi-party verification semantics (D49.5)
+#### Multi-party verification semantics
 
 For events with `multi_party_mode != NONE`, the verifier dispatches per the indicator byte:
 
@@ -605,7 +605,7 @@ For events with `multi_party_mode != NONE`, the verifier dispatches per the indi
 Any signature failure → event invalid. **No partial-validity verdict** — the CTP §7
 deterministic PASS/FAIL contract is preserved at the multi-party layer too. The Java
 reference verifier is `io.carvetrace.verify.chain.MultiPartySignatureVerifier`. See
-`SPEC_DECISIONS.md` D49.5 for the full rationale and attribution semantics.
+`SPEC_DECISIONS.md` design-decision for the full rationale and attribution semantics.
 
 #### Worked round-trip
 
@@ -656,11 +656,11 @@ Key rotation is captured as an in-chain lifecycle event (§3.7); the chain itsel
 rotation boundary so historical events remain verifiable with the previous key while new
 events use the rotated key.
 
-#### Hardware-backed key custody (D52)
+#### Hardware-backed key custody
 
 The protocol does not constrain WHERE the producer's private key lives — software, TPM, HSM,
 cloud KMS — as long as the signing operation produces a valid DER-encoded ECDSA signature
-under the matching public key. D52 adds an OPTIONAL PKCS#11 backing
+under the matching public key. design-decision adds an OPTIONAL PKCS#11 backing
 to the reference signer so deployments with HSM custody requirements (payments, regulatory
 archives, multi-party custody) can keep the private scalar inside a tamper-resistant
 boundary at all times. The Java reference implementation exposes this via
@@ -677,7 +677,7 @@ type is defined in `carvetrace-protocol` as a proto schema with its own canonica
 | Schema       | Schema evolution       | `SchemaEventCodec` registers new schema bytes and binds a schema_hash.        |
 | Tag          | Named checkpoints      | `TagEventCodec` writes `tag.created` (semantic regulatory checkpoints).        |
 | Compromise   | Key compromise         | `KeyCompromiseEventCodec` writes `key.compromised` declarations.                |
-| Lifecycle    | Producer state         | Suspend, decommission, key rotation, producer registration / migration. **SegmentRotation** marks each segment seal and is leaf 0 of the new segment (D43, Q-LE-3). **ExternalTimeAnchor** records an RFC 3161 trusted-timestamp token committing to a chain head (D50.1). **AggregationPartial** records each in-flight aggregation-window checkpoint emitted by `AggregationProducerProcessor` (D44.5; production wire-up D44.8/D44.9). |
+| Lifecycle    | Producer state         | Suspend, decommission, key rotation, producer registration / migration. **SegmentRotation** marks each segment seal and is leaf 0 of the new segment (design-decision, Q-LE-3). **ExternalTimeAnchor** records an RFC 3161 trusted-timestamp token committing to a chain head. **AggregationPartial** records each in-flight aggregation-window checkpoint emitted by `AggregationProducerProcessor` (design-decision; production wire-up design-decision/design-decision). |
 | Compound     | Atomic multi-output    | `CompoundEventCodec` packs multiple sub-events under one chain-bound preimage. |
 
 The `schema_hash` for each lifecycle event type is computed once at producer startup as
@@ -719,7 +719,7 @@ breaks every subsequent chain link (Invariant I5). A naïve consumer that valida
 in-payload `merkle_root` (without recomputing the chain hash via `ChainVerifier`) can miss
 a coordinated tampering of leaves + root. **`ChainVerifier` is the source of truth.**
 
-### §3.8 External time anchoring (D50)
+### §3.8 External time anchoring
 
 The protocol supports an OPTIONAL externally-attested time-bound primitive: an
 `ExternalTimeAnchor` lifecycle event records an RFC 3161 trusted-timestamp token committing
@@ -727,7 +727,7 @@ to a specific chain head. Anchoring is opt-in at the deployment layer (see §8.4
 Witness configuration surface, §9.5 for the Store one); chains that don't enable it are
 byte-identical to chains without anchoring.
 
-**Event shape (D50.1).** The `ExternalTimeAnchor` proto carries four fields:
+**Event shape.** The `ExternalTimeAnchor` proto carries four fields:
 
 ```protobuf
 message ExternalTimeAnchor {
@@ -744,31 +744,31 @@ used for every other lifecycle type) and is exposed as
 hash-chained, signed by the producer (or by Witness for Witness-emitted anchors), and
 segment-rotation aware.
 
-**Cadence and emission (D50.3).** A configured Witness or Store node ticks at the cadence
+**Cadence and emission.** A configured Witness or Store node ticks at the cadence
 specified in `time_anchoring.cadence` (default `PT1H`, ISO 8601), sampling the producer's
 current chain head, requesting an RFC 3161 token from each of `time_anchoring.redundancy`
 TSAs, and appending one anchor event per token to the chain. TSA failures are
 logged-and-skipped; chain writes are NEVER blocked on TSA availability.
 
-**Verification (D50.4).** A verifier MUST, for each anchor event:
+**Verification.** A verifier MUST, for each anchor event:
 
-1. Validate the RFC 3161 token's signature against a trusted TSA root (D50.5 trust model).
+1. Validate the RFC 3161 token's signature against a trusted TSA root (design-decision trust model).
 2. Compare the token's `messageImprint` digest to `anchored_chain_hash` byte-for-byte.
 3. Confirm the token's `genTime` falls within `[hlc(parent), hlc(next)]` interpreted as
    wall-clock (HLC physical part) under a configurable skew window (default ±5 minutes).
 
 A failed anchor produces an event-level FAIL with attribution
 `external_time_anchor_invalid` (per the §7.4 verification axis below). Per-event semantics
-mirror per-event signature failure (D49.5): the failing event is invalid; the rest of the
+mirror per-event signature failure: the failing event is invalid; the rest of the
 chain is verified independently. One bad anchor never invalidates the chain itself.
 
-**Trust model (D50.5).** Verifiers consult, in order: bundled well-known TSA roots in
+**Trust model.** Verifiers consult, in order: bundled well-known TSA roots in
 `carvetrace-verify` resources; operator-supplied custom roots loaded via configuration; JVM
 system trust store fallback (with a warning on the verification report). CRL/OCSP
 revocation checking is deferred to v0.2.0; verifiers MUST validate the cert's
 notBefore/notAfter against the token's genTime.
 
-**CLI surface (D50.6).** The `carvetrace anchor` subcommand exposes operator-facing controls:
+**CLI surface.** The `carvetrace anchor` subcommand exposes operator-facing controls:
 `trigger` (on-demand anchor request), `status` (list recent anchors with verification
 status), and `verify` (validate anchor payload bytes against the configured trust roots).
 
@@ -816,8 +816,8 @@ implementers.
 
 CTP_SPECIFICATION.md is authoritative if the inline excerpts in this spec diverge.
 Currently at **v1.1.1** (2026-05-10): v1.0.0 base + v1.0.1 §5.1 prose correction (F-1) +
-v1.0.2 §5.2 multi-segment leaf-prefix path encoding (D43.8) + v1.1.0 §3.5 multi-party
-event semantics (D49) + v1.1.1 §7 anchor verification step (D50). See CTP §Appendix C.
+v1.0.2 §5.2 multi-segment leaf-prefix path encoding + v1.1.0 §3.5 multi-party
+event semantics + v1.1.1 §7 anchor verification step. See CTP §Appendix C.
 
 ### §4.2 Segment rotation rules
 
@@ -832,28 +832,28 @@ registry snapshot, the Merkle anchors, and the proof signature for its own range
 Verification of a `.ctp` file does not require any other `.ctp` file or any external
 service.
 
-#### Native Mode multi-segment Merkle (D43)
+#### Native Mode multi-segment Merkle
 
 CarveTrace Store rotates **producer segments** independently of `.ctp` file rotation. A producer
 segment is a 128-MiB-by-default Chronicle Queue file containing a contiguous run of events;
 rotation fires on the soft-cap byte threshold or at a configurable UTC hour-of-day. When a
 proof's HLC range crosses one or more segment boundaries, the resulting `.ctp` carries
-**multi-segment Merkle anchors** (D43):
+**multi-segment Merkle anchors**:
 
 - `anchors = [genesis, segment_root_0, ..., segment_root_{N-1}]` — one root per segment
   the proof touches.
 - `merkle_paths[k]` for `k < N-1` carries a within-segment inclusion proof for the
   **boundary event** of segment `k` (the last leaf of that segment's tree). Encoded per
-  D43.8 / CTP §5.2 v1.0.2 as `[32-byte leaf hash][33-byte sibling step]*`.
+  design-decision / CTP §5.2 v1.0.2 as `[32-byte leaf hash][33-byte sibling step]*`.
 - `merkle_paths[N-1]` is empty — the last segment is full-audit on its slice (root
   computed inline over the proof's leaves in that segment).
 
 Single-segment proofs (range entirely within one segment) keep the legacy encoding:
-`anchors = [genesis, segment_root]`, `merkle_paths = [empty]`. **D43.5 byte-identity
-commitment**: every pre-D43 fixture continues to verify byte-identical under v1.0.2
+`anchors = [genesis, segment_root]`, `merkle_paths = [empty]`. **design-decision byte-identity
+commitment**: every pre-design-decision fixture continues to verify byte-identical under v1.0.2
 verifiers.
 
-#### External Mode is single-segment in v0.1.0 (D43.9)
+#### External Mode is single-segment in v0.1.0
 
 External Mode (`carvetrace-witness` over Kafka / S3 / etc.) produces single-segment `.ctp` files
 only. Its anchors are **chain hashes** spanning the proof range, not segment roots.
@@ -862,7 +862,7 @@ per-segment tree maintenance over the streaming event source and is post-MVP, cu
 driven (revisit when a paying Witness customer's sustained event rate produces single-
 segment files large enough to be operationally awkward — estimated >500K events per file).
 
-#### Rotation seam atomicity (D43.6)
+#### Rotation seam atomicity
 
 When a regular event's append triggers segment rotation, the rotation must complete
 (lifecycle event emitted, new segment installed, chain head advanced) **before** the
@@ -893,15 +893,15 @@ The verifier's `VerificationResult` proto carries a per-axis verdict (`integrity
 ### §4.4 Backward compatibility commitments
 
 The CTP file format is frozen at major version 1 in `CTP_SPECIFICATION.md` and committed
-(D26). Patch revisions (v1.0.1, v1.0.2) refine prose and document new encoding shapes
+. Patch revisions (v1.0.1, v1.0.2) refine prose and document new encoding shapes
 without breaking existing wire bytes. Per the spec compatibility commitment
 (`STRATEGY_DECISIONS.md` §S18):
 
 - Verifiers conformant with this spec (v3.0) accept all `.ctp` files produced by any
   v2.3, v2.4, or v3.0 writer.
-- D43.5 byte-identity commitment: pre-D43 single-segment fixtures (`merkle_paths = [empty]`,
+- design-decision byte-identity commitment: pre-design-decision single-segment fixtures (`merkle_paths = [empty]`,
   the canonical CTP §8.1 Vector A encoding) continue to verify byte-identical under v1.0.2
-  verifiers. The leaf-prefix encoding (D43.8) is additive — non-empty paths gain new
+  verifiers. The leaf-prefix encoding is additive — non-empty paths gain new
   semantics, empty paths retain their legacy SKIP behaviour.
 - Future minor spec revisions (v3.x.y) may add fields to the `CarveTraceWitnessProof` proto using
   protobuf's compatibility rules; existing verifiers continue to read such files.
@@ -920,7 +920,7 @@ inline. Because `schema_hash` is in the preimage and the preimage is signed, an 
 cannot flip an event between modes without invalidating the producer's signature.
 
 Both modes ship in v0.1.0. The dual-mode design was added in spec v2.4 (PM.01, decisions
-D32–D40) and folded into v3.0 as a first-class section. The chain hash binding is identical
+design-decision–design-decision) and folded into v3.0 as a first-class section. The chain hash binding is identical
 to single-mode: the canonical preimage in §3.3 is unchanged. Only the meaning of the payload
 bytes differs.
 
@@ -957,7 +957,7 @@ confirm content (level "Chain + signatures + content" per §4.3) resolves the UR
 
 Resolving the URI is a verifier-side concern, not a witness-side concern — Witness
 preserves both modes unchanged. The Java reference resolver scaffolding lives in
-`carvetrace-verify`; the `s3://` resolver lives in a separate optional module (D34); HTTPS and
+`carvetrace-verify`; the `s3://` resolver lives in a separate optional module; HTTPS and
 filesystem resolvers ship in the core verifier.
 
 ### §5.3 Choosing between modes
@@ -983,7 +983,7 @@ consume CarveTrace events. Maven Central artefact `ma.aryamind.carvetrace:carvet
 
 The `carvetrace-sdk-java-core` artefact exists alongside a proprietary `carvetrace-sdk-java-pro` module
 holding production-grade extensions (causal context, reorder buffer, fluent producer
-wrapper, aggregation runtime). The split was performed in prompt 07.06; the per-symbol
+wrapper, aggregation runtime). The split was performed in; the per-symbol
 categorisation is at `carvetrace-sdk-java/SDK_SPLIT_DECISION.md`. v0.1.0 ships the core artefact
 shipped; the pro artefact is a placeholder repository with 27 carry-over tests but no
 production-ready extensions yet (post-MVP per §13).
@@ -1019,18 +1019,18 @@ Go's `ecdsa.SignASN1` after explicit `sha256.Sum256`) — the on-wire DER bytes 
 identical. The signer interface choice is a language convention, not a wire-format choice.
 
 Status: shipped in v0.1.0. Originally categorised as proprietary (in `io.carvetrace.store.crypto`)
-and moved to Apache 2.0 in prompt 07.06.2 (2026-05-08) to remove the licensing friction
+and moved to Apache 2.0 in.2 (2026-05-08) to remove the licensing friction
 that blocked third-party language SDK development.
 
-#### Pkcs11EventSigner (D52)
+#### Pkcs11EventSigner
 
 For deployments that need the producer's private key to never leave a tamper-resistant
 boundary (HSM, cloud HSM, SoftHSM2 in development), the open SDK ships
 `io.carvetrace.sdk.pkcs11.Pkcs11EventSigner` alongside the software signer. See §6.5 for the full
 surface; the key invariant: signature bytes are byte-identical to the software path so
-verifiers (Java, Python, Rust, WASM) need no D52-specific code.
+verifiers (Java, Python, Rust, WASM) need no design-decision-specific code.
 
-#### MultiPartyEventSigner (D49.6)
+#### MultiPartyEventSigner
 
 For events that need multiple signers (board approvals, dual-control workflows, M-of-N
 threshold signing), the open SDK provides `io.carvetrace.sdk.multiparty.MultiPartyEventSigner`
@@ -1069,7 +1069,7 @@ The single-party `EventSigner` API is unchanged — single-party callers see no 
 Multi-party callers explicitly opt in via the new types because they need the aggregation
 semantics. Cryptographic verification (does the signature actually decrypt under the
 signer's public key?) is the verifier's job — see
-`io.carvetrace.verify.chain.MultiPartySignatureVerifier` per §3.4 D49.5.
+`io.carvetrace.verify.chain.MultiPartySignatureVerifier` per §3.4 design-decision.
 
 ### §6.2 Event builders and the annotation runtime
 
@@ -1080,23 +1080,23 @@ they do can be reproduced by directly calling `carvetrace-protocol` types.
 
 The annotation surface (`@CarveProducer`, `@CarveConsumer`, `@CarveTraceAggregationProducer`) ships
 in `carvetrace-sdk-java-core` (Apache 2.0, `io.carvetrace.sdk.annotations`). The runtime that interprets
-the annotations ships in `carvetrace-sdk-java-pro` (D44 for aggregation; D47 for the broader
+the annotations ships in `carvetrace-sdk-java-pro` (design-decision for aggregation; design-decision for the broader
 producer + consumer runtime — see Appendix D). The annotations are NOT mere declarative
 markers — they drive a real runtime (resolves M1 contradiction in pre-09.11 §6.2 prose).
 
-**`@CarveProducer` (D47.1, prompt 09.11).** `CarveTraceRuntime.invokeProducer(producerId, shardId,
+**`@CarveProducer` (design-decision).** `CarveTraceRuntime.invokeProducer(producerId, shardId,
 schemaHash, payload)` is the entry point. The runtime's internal `ProducerInvoker` reads the
 current chain head from the configured `ChainHeadStore`, builds the canonical preimage per
 §3.3 with the developer's payload, computes the hash, signs with `EventSigner`, atomically
 CAS-swaps the head, then hands the encoded event to a pluggable `EventSink` (CarveTrace Store via
 gRPC, local Chronicle Queue, or test fixture). `ProducerInvoker` is DISTINCT from
-`AggregationProducerProcessor` (D44.6) — single-event-per-call, no joins, no idempotency
+`AggregationProducerProcessor` — single-event-per-call, no joins, no idempotency
 token derivation. Concurrent producers race on the head CAS; the invoker retries up to 256
 times with `Thread.yield()` between attempts. Phase 8 of 09.11 ships a byte-identity test
 that proves the runtime is a thin wrapper over `HashComputer`, never a parallel
 implementation.
 
-**Multi-party `@CarveProducer` (D49.7).** Methods that require multiple signers
+**Multi-party `@CarveProducer`.** Methods that require multiple signers
 declare additional signer aliases via `coSigners` (REQUIRED_ALL) or `thresholdSigners`
 + `thresholdRequired` (THRESHOLD M-of-N):
 
@@ -1124,44 +1124,44 @@ workflows are out of scope (deferred). When a declared signer alias is not regis
 runtime throws `MultiPartyTimeoutException` so misconfigurations fail fast at first
 invocation rather than silently dropping signatures.
 
-**`@CarveConsumer` (D47.2, prompt 09.11).** `ConsumerDispatcher` (extended from 09.08)
+**`@CarveConsumer` (design-decision).** `ConsumerDispatcher` (extended from 09.08)
 routes events from the source log to the developer's method according to the declared
 `Ordering` mode:
 
 * `Ordering.CHAIN` (default) — direct delivery in arrival order; bypasses the reorder
   buffer.
 * `Ordering.CAUSAL` — events with unmet `intended_after` predecessors park in
-  `ReorderBuffer` (D44.2), then release in causal order. Default
+  `ReorderBuffer`, then release in causal order. Default
   `AnomalyEmittingEvictionPolicy` emits `anomaly.predecessor_missing` on TTL expiry.
 * `Ordering.AGGREGATION` — handled by `AggregationProducerProcessor`, not the dispatcher.
 
-The dispatcher additionally wires `ConsumerCheckpointer` (D47.3) — each successful
+The dispatcher additionally wires `ConsumerCheckpointer` — each successful
 delivery records a checkpoint so consumer position survives restart — and an error reporter
 that emits `consumer.error` lifecycle events when the developer's method throws (Phase 7 of
 09.11; payload schema in `carvetrace-protocol`).
 
-**`@CarveTraceAggregationProducer` (D44.6).** Runtime auto-injects `intended_after` from
+**`@CarveTraceAggregationProducer`.** Runtime auto-injects `intended_after` from
 the consumed input hashes, derives the deterministic idempotency token via
-`IdempotencyTokenDeriver` (D44.3: SHA-256 over lex-sorted concatenation), and writes the
-output event through the producer's dedup-aware pathway. `DeduplicationIndex` (D44.4) ships
+`IdempotencyTokenDeriver` (design-decision: SHA-256 over lex-sorted concatenation), and writes the
+output event through the producer's dedup-aware pathway. `DeduplicationIndex` ships
 in two implementations: `StoreBackedDeduplicationIndex` (RocksDB cf_dedup, when connected to
 CarveTrace Store) and `EmbeddedDeduplicationIndex` (standalone embedded RocksDB, SDK-only).
 
-**`aggregation.partial` lifecycle emission (D44.5 + D44.8 + D44.9 — F-18 closure).**
+**`aggregation.partial` lifecycle emission (design-decision + design-decision + design-decision — F-18 closure).**
 `AggregationProducerProcessor` emits one `aggregation.partial` lifecycle event per
 checkpoint via the `PartialAggregationEmitter` SPI (default
 `DefaultPartialAggregationEmitter` over `CarveTraceRuntime.emitLifecycle(...)`, the same seam
-D47.1c shipped for the F-16 closure). Two ordering rules are normative:
+design-decision.1c shipped for the F-16 closure). Two ordering rules are normative:
 
-* **D44.8 — checkpoint-then-emit.** The processor calls `emitPartial(state, receivedHash)`
+* **design-decision — checkpoint-then-emit.** The processor calls `emitPartial(state, receivedHash)`
   ONLY AFTER `PartialAggregationStore.put(state)` returns successfully. The checkpoint is
   the authoritative durable state; the lifecycle emission is observation. An emit failure
   MUST NOT abort the aggregation step — `DefaultPartialAggregationEmitter` logs the
   failure at `WARNING` and returns normally so the processor continues accepting inputs.
-  This matches the F-17 `external.time-anchor` failure-mode contract (D50.7) and the F-16
-  `consumer.error` halt-asymmetry (D47.2c).
+  This matches the F-17 `external.time-anchor` failure-mode contract and the F-16
+  `consumer.error` halt-asymmetry (design-decision.2c).
 
-* **D44.9 — restart-replay byte-determinism.** A restart that re-loads the partial from
+* **design-decision — restart-replay byte-determinism.** A restart that re-loads the partial from
   RocksDB and re-emits via `AggregationProducerProcessor.recover()` produces a
   byte-identical `AggregationPartial` proto payload to the original emission. The
   determinism is anchored on four fields: `aggregation_id` from
@@ -1169,37 +1169,37 @@ D47.1c shipped for the F-16 closure). Two ordering rules are normative:
   the live path or from the lex-sorted last folded input hash
   (`PartialState.foldedInputHashes()`) on the recover path; `waiting_for` derived from the
   declared input order minus already-folded inputs; and `partial_state` from the internal
-  `CarveEventCodec`-based on-disk encoding (D44.5 — same codec, two transport layers). The
+  `CarveEventCodec`-based on-disk encoding (design-decision — same codec, two transport layers). The
   guarantee is on the proto payload bytes, NOT on the surrounding `CarveEvent` envelope's
   HLC; verifier downstream-duplicate detection compares the payload, not the envelope HLC,
-  matching D44.5's recovery-via-replay model.
+  matching design-decision's recovery-via-replay model.
 
 The `Builder.partialEmitter(...)` method defaults to `PartialAggregationEmitter.noop()` for
 backward compat with pre-09.07.1.3 call sites that don't wire a lifecycle chain. Production
 deployments pass `DefaultPartialAggregationEmitter(declaredInputs, runtime::emitLifecycle)`.
 
-**Persistence interfaces in `carvetrace-sdk-java-core` (D47.3).** `ChainHeadStore` and
+**Persistence interfaces in `carvetrace-sdk-java-core`.** `ChainHeadStore` and
 `ConsumerCheckpointer` interfaces live in core (Apache 2.0) — the cycle-break that mirrors
-09.08's `DeduplicationIndex` placement (D44.4). Two implementations of each ship at v0.1.0:
+09.08's `DeduplicationIndex` placement. Two implementations of each ship at v0.1.0:
 Store-backed (`carvetrace-store`, adapts the existing `cf_heads` and a new `cf_consumer_state` CF)
 and embedded (`carvetrace-sdk-java-pro`, RocksDB `OptimisticTransactionDB` per producer/consumer).
 Both `ChainHeadStore` implementations persist the full `ChainHead` triple (hash + producerSeq
 + hlc) so `ProducerInvoker`'s `prev.producerSeq() + 1` advance is monotonic across writes
-(D47.3 amendment via prompt 09.11.1 — see Appendix D — closing the 09.11 deviation 5 best-effort-zero
+(design-decision amendment via.1 — see Appendix D — closing the 09.11 deviation 5 best-effort-zero
 gap). The `cf_heads` CF carries variable-length values: 32 bytes for entries written via the
 legacy `CasStore.compareAndSwap(String, EventHash, EventHash)` path used by the native-server
 `ProducerContext`, and 48 bytes for entries written via `CasStore.compareAndSwapTriple` used
 by `StoreBackedChainHeadStore`. Readers tolerate both layouts; legacy entries surface
 `producerSeq=0`/`hlc=0` to the triple reader.
 
-**Discovery (D47.5).** `ReflectiveAnnotationScanner` walks classes at runtime via
+**Discovery.** `ReflectiveAnnotationScanner` walks classes at runtime via
 `java.lang.reflect`. Spring Boot 3.x apps install the
-`io.carvetrace:carvetrace-sdk-java-pro-spring-boot-starter` sibling repository (D47.4 revised — see
+`io.carvetrace:carvetrace-sdk-java-pro-spring-boot-starter` sibling repository (design-decision revised — see
 Appendix D); the starter ships an `CarveTraceAutoConfiguration` plus an `CarveTraceBeanPostProcessor`
 that auto-discovers every annotated bean and registers it through
 `CarveTraceAnnotationRegistrar`. Non-Spring apps wire the registrar directly. GraalVM
 native-image applications can pre-generate a manifest at compile time via the optional
-annotation processor module (D47.5).
+annotation processor module.
 
 ### §6.3 Canonical serialisation
 
@@ -1221,9 +1221,9 @@ lives in `carvetrace-verify` (Apache 2.0, transitive dependency); given a public
 and a signature, it returns `true` iff the signature is valid for the preimage under the key.
 
 The same `SignatureVerifier` is used by the standalone `carvetrace-verify` library (§7) and by
-CarveTrace Store internally (per the post-D41 internal/public split).
+CarveTrace Store internally (per the post-design-decision internal/public split).
 
-### §6.5 Hardware-backed signing — Pkcs11EventSigner (D52)
+### §6.5 Hardware-backed signing — Pkcs11EventSigner
 
 For deployments that require the producer's private scalar to never leave a tamper-resistant
 boundary, the SDK core ships `io.carvetrace.sdk.pkcs11.Pkcs11EventSigner` alongside the software
@@ -1251,23 +1251,23 @@ a `KeyStore` of type `"PKCS11"`, and resolves the private-key handle via
 `KeyStore.getKey(keyAlias, null)`. The PIN `char[]` is wiped after `KeyStore.load` returns;
 callers SHOULD also wipe their copy. `sign(byte[])` then routes through
 `Signature.getInstance("SHA256withECDSA", provider)` exactly as the software signer does, so
-the on-the-wire signature bytes are byte-identical (D52.1) and any verifier that holds the
+the on-the-wire signature bytes are byte-identical and any verifier that holds the
 matching public key — Java, Python, Rust, WASM — verifies the signature with no
-D52-specific code.
+design-decision-specific code.
 
-**Wire compatibility (D-CC + D52.1).** This is the load-bearing invariant: the verifier
+**Wire compatibility (D-CC + design-decision).** This is the load-bearing invariant: the verifier
 cannot tell whether a signature was minted by the software or hardware path. The
-cross-implementation harness (§7.7) is therefore unchanged for D52; conformance proofs
+cross-implementation harness (§7.7) is therefore unchanged for design-decision; conformance proofs
 generated by `Pkcs11EventSigner` pass against the Python verifier and the WASM verifier
 without modification.
 
-**Key generation (D52.3).** A companion `Pkcs11KeyGenerator.generate(...)` helper drives the
+**Key generation.** A companion `Pkcs11KeyGenerator.generate(...)` helper drives the
 HSM's on-board ECDSA P-256 key generation via JCA `KeyPairGenerator.getInstance("EC",
 provider)` so the private scalar is created inside the token and never crosses the JNI
 boundary. The returned JCA `PublicKey` feeds into `KeyFingerprint.fingerprint(...)` exactly
 as for software keys.
 
-**Configuration (D52.2).** Customers integrate hardware-backed signing through configuration,
+**Configuration.** Customers integrate hardware-backed signing through configuration,
 not through code. The Spring Boot starter, the Witness server, the Store server, and the
 operator CLI all accept the same shape:
 
@@ -1286,7 +1286,7 @@ The PIN is sourced exclusively from an environment variable named in the YAML so
 never live in config files. Operators wire the env var via Kubernetes Secrets, systemd
 `EnvironmentFile`, or Docker secrets per their orchestrator.
 
-**Cloud HSM compatibility (D52.4).** Validated targets at v0.1.0:
+**Cloud HSM compatibility.** Validated targets at v0.1.0:
 
 - AWS CloudHSM (PKCS#11 library `libCloudHsmPkcs11.so`)
 - Google Cloud HSM (PKCS#11 library plugin)
@@ -1297,7 +1297,7 @@ On-premises HSMs (Thales / Entrust nShield, Utimaco, Yubico HSM, Marvell LiquidS
 work via vendor PKCS#11 libraries. They are architecturally supported but not validated in
 v0.1.0 testing.
 
-**API stability (D52.5).** The public `EventSigner` API (§6.1) is unchanged. Application
+**API stability.** The public `EventSigner` API (§6.1) is unchanged. Application
 code that calls `eventSigner.sign(preimage)` works identically whether the underlying signer
 is the software constructor or `Pkcs11EventSigner.forSlot(...)`. The only customer-facing
 surface for HSM-backing is YAML configuration and the `carvetrace key gen --pkcs11` /
@@ -1308,7 +1308,7 @@ TPM 2.0 native backing (non-PKCS#11), YubiKey native (non-PKCS#11), and distribu
 threshold HSM signing. PKCS#11 covers the largest-installed-base path; the deferred backings
 add per-platform native code that is out of scope for the launch wave.
 
-Status: shipped under D52 (prompt 09.16, 2026-05-10 — see Appendix D).
+Status: shipped under the v0.1 design decision.
 
 ---
 
@@ -1363,7 +1363,7 @@ Pages, gated on `verify.carvetrace.io` domain acquisition).
 
 The WASM verifier is a drag-and-drop static page: drop a `.ctp` file onto the page, see a
 PASS/FAIL verdict in your browser. No upload, no server, no analytics, no tracking — verifiable
-by inspecting your browser's network devtools while you drop a file (per D29 anti-pattern
+by inspecting your browser's network devtools while you drop a file (per the design decision anti-pattern
 rules).
 
 The Rust crate vendors `proto/carvetrace_witness_proof.proto` (a copy of the Java side); to prevent
@@ -1396,8 +1396,8 @@ interchangeable substitutes — they have distinct, complementary roles:
   demonstration at `verify.aryamind.ma`. Mission: let any prospect or auditor confirm,
   in their browser with no install and no upload, that an `.ctp` is cryptographically
   intact on the documented corpus. Scope is intentionally narrower than Java / Python:
-  single-segment + multi-segment Native Mode verification, plus the D49 multi-party
-  canonical preimage (D-WASM-1) and D50 ExternalTimeAnchor codec layer (D-WASM-2)
+  single-segment + multi-segment Native Mode verification, plus the design-decision multi-party
+  canonical preimage (D-WASM-1) and design-decision ExternalTimeAnchor codec layer (D-WASM-2)
   byte-for-byte. **Full RFC 3161 cryptographic verification (TSA signature + CMS cert
   chain) is OUT OF SCOPE for the demo verifier by design** — operators verifying real
   TSA-issued tokens use the Java or Python verifier. The WASM verifier surfaces
@@ -1447,7 +1447,7 @@ content (§4.3 level 3).
 A verifier MAY return `PARTIAL` for axes it could not fully verify (e.g., content
 verification when the resolver couldn't reach S3); `FAILED` for any axis it disproved.
 
-**External time-anchor axis (D50.4).** When the verified chain contains
+**External time-anchor axis.** When the verified chain contains
 `ExternalTimeAnchor` lifecycle events, a verifier MUST surface a per-anchor verdict
 alongside the chain-level result. The Java reference implementation uses a per-event
 attribution string of the form `external_time_anchor_invalid` plus a structured
@@ -1460,27 +1460,27 @@ deterministic-output guarantee: the binary chain PASS/FAIL is unchanged, and the
 result is an additional per-event signal in the same report shape used for per-event
 signature verification.
 
-**Evidence-summary output channel (D53.1).** The structured `VerificationReport`
-remains the developer-facing output. D53 (prompt 09.17 — see Appendix D) adds a parallel
+**Evidence-summary output channel.** The structured `VerificationReport`
+remains the developer-facing output. the v0.1 design decision adds a parallel
 **evidence-summary** projection of the same verification data, intended for non-developer
 audiences (forensic accountants, attorneys, auditors, claim investigators). The summary
-carries the full D53.2 content surface (header with file SHA-256 + verdict, chain of
+carries the full design-decision content surface (header with file SHA-256 + verdict, chain of
 custody with producer fingerprint + HLC range, per-axis cryptographic checks, event
 manifest, trust-model statement, verifier metadata footer) and renders to either HTML
 (`io.carvetrace.verify.evidence.EvidenceSummaryRenderer`) or PDF
-(`EvidenceSummaryPdfRenderer`, OpenHTMLToPDF backend, pure-Java per D53.8). The
+(`EvidenceSummaryPdfRenderer`, OpenHTMLToPDF backend, pure-Java per the design decision). The
 `carvetrace-verify` CLI exposes this via `--summary html|pdf|both`; the `verify.aryamind.ma`
-browser verifier renders the same HTML inline post-verification (D53.4). See §7.9 for
+browser verifier renders the same HTML inline post-verification. See §7.9 for
 the layered presentation architecture.
 
 ### §7.5 Witness Analysis interpretation
 
 Several optional analysis extensions enrich a `.ctp` with derived insights — corroboration
 across redundant producers, commitment-timing analysis for contract events, causal-link
-assessments. These extensions live INSIDE the signed scope of `CarveTraceWitnessProof` (per D28):
+assessments. These extensions live INSIDE the signed scope of `CarveTraceWitnessProof` (per the design decision):
 
 - `ChainProof.causal_links` — repeated `CausalLink`, field 5.
-- `ChainProof.corroboration` — `CorroborationAnalysis`, field 6 (added per D28).
+- `ChainProof.corroboration` — `CorroborationAnalysis`, field 6 (added per the design decision).
 - `ContractProof.commitment_timing_analysis` — `CommitmentTimingAnalysis`, field 8 inside
   `ContractProof`.
 
@@ -1500,8 +1500,8 @@ It exists to keep the spec implementable: if a Python implementation cannot repr
 Java verifier's PASS/FAIL outcomes against the shared corpus, the spec is too ambiguous.
 
 At v0.1.0, the Python verifier ships only the dual-mode primitives (`ContentRef` codec,
-well-known schema_hash, magic constants — per D38). The full verifier (parsing, chain
-verification, signature verification) lands in prompt 09.06.
+well-known schema_hash, magic constants — per the design decision). The full verifier (parsing, chain
+verification, signature verification) lands in.
 
 Customer-facing Python and Go SDKs are post-MVP per §13.5.
 
@@ -1561,7 +1561,7 @@ implementation-correctness escape hatch.
 
 See `SPEC_DECISIONS.md` D-CC1 through D-CC4 for the architectural framing.
 
-### §7.8 Non-existence proofs (D51)
+### §7.8 Non-existence proofs
 
 A "proof of non-existence" asserts that NO event in a chain range matches a caller-supplied
 predicate — the kind of evidence regulated customers need to back claims like "we never
@@ -1574,22 +1574,22 @@ stronger than "the chain the verifier consulted is complete over the range" — 
 events the caller supplied to the prover ARE the producer's actual chain. Cryptographic
 non-membership (sparse Merkle tree commitments over the event-type namespace, RSA or
 bilinear-pairing accumulators with witnesses) is **out of scope for v0.1.0** and deferred to
-v0.2.0 (D51.1). The v0.1.0 surface is correct under the standard model that applies to every
+v0.2.0. The v0.1.0 surface is correct under the standard model that applies to every
 other claim in this spec built on `ProofSubject.event_count` (the `.ctp` envelope tells you
 how many events fall in the range; the prover trusts that count).
 
-**Predicate language (D51.2).** Five primitives plus And/Or composition. Each primitive
+**Predicate language.** Five primitives plus And/Or composition. Each primitive
 operates on a single field of the in-memory `CarveEvent` record; no primitive performs
 external resolution (no schema-namespace lookup, no payload-codec dispatch, no content
 resolver). The Java surface lives in `io.carvetrace.verify.nonexistence.NonExistencePredicate`:
 
 - `SchemaHashMatches(byte[])` — matches when `event.schemaHash` equals the 32-byte target
   byte-for-byte. The CLI accepts both `eventType=<hex>` and `schemaHash=<hex>` as aliases
-  (D51.2: at the on-event level the type is a hash, not a string).
+  (design-decision: at the on-event level the type is a hash, not a string).
 - `IntendedAfterContains(byte[])` — matches when any entry in `event.intendedAfter` equals
   the supplied 32-byte event hash (causal-link query).
 - `SignedBy(byte[])` — matches when the supplied 32-byte producer fingerprint equals the
-  event's primary `producerKeyFingerprint` OR appears in `additionalSigners` (D49 multi-
+  event's primary `producerKeyFingerprint` OR appears in `additionalSigners` (design-decision multi-
   party events).
 - `PayloadContainsPattern(byte[])` — matches when `event.payload` contains the supplied
   byte sequence as a contiguous subsequence. No regex, no UTF-8 decoding, no JSON parsing —
@@ -1600,14 +1600,14 @@ resolver). The Java surface lives in `io.carvetrace.verify.nonexistence.NonExist
   composition. No NOT primitive — the proof's PASS/FAIL semantics already encodes negation;
   double negation would be confusing.
 
-**Prover API (D51.3).** `io.carvetrace.verify.nonexistence.NonExistenceProver.prove(Path ctpFile,
+**Prover API.** `io.carvetrace.verify.nonexistence.NonExistenceProver.prove(Path ctpFile,
 Iterable<CarveEvent> events, long startHlc, long endHlc, NonExistencePredicate predicate)`
 returns a `NonExistenceProof` record. The caller supplies the events explicitly because the
 `.ctp` envelope itself does not carry per-event payloads (it carries Merkle anchors only,
 per §4) — the events live in the producer's own event log or in any source the caller
 trusts.
 
-**Verification semantics (D51.4).** A non-existence proof is VALID iff:
+**Verification semantics.** A non-existence proof is VALID iff:
 
 1. The supplied `.ctp` file verifies normally under §7's pipeline (chain integrity,
    signatures, anchor — call `OwpVerifier.verify` separately first).
@@ -1623,7 +1623,7 @@ means no matching event was found; `predicateMatched == true` (FAIL) means a mat
 WAS found and `matchingEventHash` carries the offending event's 32-byte hash so the caller
 can investigate.
 
-**CLI surface (D51.5).** `carvetrace non-existence verify` (in the proprietary `carvetrace-cli`):
+**CLI surface.** `carvetrace non-existence verify` (in the proprietary `carvetrace-cli`):
 
 ```bash
 carvetrace non-existence verify \
@@ -1636,15 +1636,15 @@ carvetrace non-existence verify \
 `--events` is a directory of binary `CarveEvent` records (one event per file, decoded by
 `CarveEventCodec.decodeAuto`, loaded in filename-sorted order). The predicate DSL is a tiny
 `key=<hex>` atoms-joined-by-`AND`/`OR` grammar; AND binds tighter than OR; no parentheses,
-no NOT. The full grammar is in the command's `--help` and in `SPEC_DECISIONS.md` D51.5.
+no NOT. The full grammar is in the command's `--help` and in `SPEC_DECISIONS.md` design-decision.
 Output: `PASS (no matching event in N examined)` or `FAIL matching event 0x<hash>`. Exit
 codes 0 / 1 / 2 (input error).
 
-See `SPEC_DECISIONS.md` D51.1 through D51.5 for the architectural framing and the
+See `SPEC_DECISIONS.md` design-decision through design-decision for the architectural framing and the
 explicitly-out-of-scope items (cryptographic non-membership, cross-file enumeration, regex
 predicates).
 
-### §7.9 Evidence summary presentation (D53)
+### §7.9 Evidence summary presentation
 
 **Numbering note.** §7.6, §7.7, §7.8 were already taken by Python reference verifier,
 cross-implementation conformance harness, and non-existence proofs respectively. The
@@ -1652,14 +1652,14 @@ evidence-summary section is added at §7.9 to avoid renumbering existing cross-r
 A future major-version edit may renumber §7 monotonically.
 
 The verification-result format described in §7.4 (`VerificationReport`) is the canonical
-developer-facing output of the verifier. D53 (prompt 09.17 — see Appendix D) adds a parallel
+developer-facing output of the verifier. the v0.1 design decision adds a parallel
 **evidence-summary** projection for non-developer audiences — forensic accountants,
 attorneys, claim investigators, internal-audit teams — for whom raw cryptographic
 verdicts and field-attribution strings are insufficient artefacts. This is the layered
-presentation architecture introduced in D53.1: the same verification data, two output
+presentation architecture introduced in design-decision: the same verification data, two output
 shapes; the developer surface stays unchanged.
 
-**Content surface (D53.2).** Six sections, ordered for a forensic-grade chain-of-custody
+**Content surface.** Six sections, ordered for a forensic-grade chain-of-custody
 narrative:
 
 1. **Header** — file analyzed (filename + SHA-256 of file bytes), generation timestamp
@@ -1679,7 +1679,7 @@ narrative:
 6. **Verifier metadata footer** — verifier version, cryptographic suite identifier
    (ECDSA-P256-SHA256), `CTP_SPEC` patch version, this technical-spec patch version.
 
-**Visual discipline (D53.3).** The summary is evidence-grade, not product-UI. Serif body
+**Visual discipline.** The summary is evidence-grade, not product-UI. Serif body
 typography (Georgia / Times New Roman), conservative palette (status-only colour;
 verdict banners use only border + text colour, no fill), 4-byte-grouped hex
 notation for hashes (`0123abcd 4567ef89 ...`), tabular data in real `<table>` elements,
@@ -1689,7 +1689,7 @@ because that's what it is — buyers will evaluate `.ctp` artefacts based on the
 presentation layer's tone.
 
 **Renderers.** `EvidenceSummaryRenderer` produces XHTML with inline CSS — no external
-assets, no JavaScript, no internet dependency. `EvidenceSummaryPdfRenderer` (D53.8) feeds
+assets, no JavaScript, no internet dependency. `EvidenceSummaryPdfRenderer` feeds
 the same XHTML through `com.openhtmltopdf:openhtmltopdf-pdfbox` so the two outputs are
 content-identical — one source of truth for both formats.
 
@@ -1698,30 +1698,30 @@ content-identical — one source of truth for both formats.
 - **CLI** — `carvetrace-verify --summary html|pdf|both --summary-out <path>` opt-in; default
   behaviour (`--summary=none`) is byte-for-byte unchanged from pre-09.17 callers. The
   summary is emitted alongside, not in place of, the existing text/JSON output.
-- **Browser** — `verify.aryamind.ma` (D53.4) renders the same HTML inline post-
+- **Browser** — `verify.aryamind.ma` renders the same HTML inline post-
   verification, with a "Download PDF" button wired to `window.print()` (the `@media
   print` stylesheet hides the drop-zone and action bar so only the evidence panel
   reaches the PDF). A "Copy Summary URL" button is rendered disabled in v0.1.0 with a
   tooltip explaining the v0.2.0 deferral (server-side permalink store is operational
   scope outside the static-site verifier).
-- **Multi-file bundling** — `carvetrace evidence-package` (D53.5, proprietary `carvetrace-cli`)
+- **Multi-file bundling** — `carvetrace evidence-package` (design-decision, proprietary `carvetrace-cli`)
   produces a flat ZIP archive with `manifest.json`, `chain_of_custody.txt`,
   `evidence_summary.{html,pdf}` (combined across all bundled proofs),
   `verify_instructions.md`, original `proofs/<basename>.ctp` files unchanged, optional
   `public_keys/<fingerprint>.pem` extracted producer keys, and an optional
-  `manifest.sig` ECDSA-P256 signature of the manifest (D53.6 — software key via
-  `--custodian-signing-key`, or hardware key via `--pkcs11-*` wired through D52's
+  `manifest.sig` ECDSA-P256 signature of the manifest (design-decision — software key via
+  `--custodian-signing-key`, or hardware key via `--pkcs11-*` wired through design-decision's
   `Pkcs11EventSigner`). The ZIP layout is deliberately not a custom container so any
   operator can extract `proofs/*.ctp` and re-verify with the open verifier.
 
-**License boundary (D53.7).** The single-file evidence summary (`EvidenceSummary` record
+**License boundary.** The single-file evidence summary (`EvidenceSummary` record
 + HTML/PDF renderers + the `--summary` CLI flag + the browser site upgrade) lives in the
 **open** layer (Apache 2.0) because anyone should be able to produce that output from a
 `.ctp` file. Multi-file bundling with chain-of-custody metadata, custodian signing, and
 HSM-backed signing keys lives in the **proprietary** `carvetrace-cli` because it is operational
 work that benefits commercial customers (forensic accounting firms, internal audit teams).
 
-Status: shipped under D53 (prompt 09.17, 2026-05-09 — see Appendix D).
+Status: shipped under the v0.1 design decision.
 
 ---
 
@@ -1734,7 +1734,7 @@ today; CDC, S3 polling, webhooks post-MVP) and produces `.ctp` proof files in cu
 owned storage. Repository `carvetrace-witness`. Coordinates `io.carvetrace:witness-server` (private
 channel only — never Maven Central).
 
-The repository is multi-module per D31:
+The repository is multi-module per the design decision:
 
 - `witness-core` — adapter-agnostic. Defines `EventSource` (input SPI), `ProofWriter`
   (output SPI), `ProofPipeline` that ties them together. Includes `FilesystemProofWriter`
@@ -1744,7 +1744,7 @@ The repository is multi-module per D31:
   configured YAML; uses `ServiceLoader` for runtime SPI discovery.
 - `witness-cli` — picocli wrapper for manual invocation.
 
-**Per-adapter Docker images.** Per D25 + D31, CarveTrace Witness ships as `aryamind/carvetrace-witness:
+**Per-adapter Docker images.** Per design-decision + design-decision, CarveTrace Witness ships as `aryamind/carvetrace-witness:
 {version}-{adapter-flavor}` images. v0.1.0 ships only the `kafka` flavour. Adapter selection
 is build-time; output destination is runtime-selected via the YAML config. **No public
 Docker Hub** (`STRATEGY_DECISIONS.md` §S10) — images deliver via private container
@@ -1753,7 +1753,7 @@ registry or signed `docker save` tarballs.
 #### Witness Analysis generation
 
 Witness instances generate the analysis extensions described in §7.5. The analyzers live in
-`carvetrace-store/internal/witness/analysis` (now under the post-D41 internal package since the
+`carvetrace-store/internal/witness/analysis` (now under the post-design-decision internal package since the
 analyzer is a Witness implementation detail, not a customer API):
 
 - `CausalLinkAssessor` — derives `CausalLink` entries from `intended_after` graphs.
@@ -1866,14 +1866,14 @@ currently included in the durability commitment. Adding or removing a backup is 
 operation in etcd, gated by the predecessor pin (`BackupPromoter.expectedPredecessor`). All
 backups in the active set MUST acknowledge a write before the primary returns ack.
 
-Operational guards (T6.Y, all PUBLIC API per the post-D41 classification):
+Operational guards (T6.Y, all PUBLIC API per the post-design-decision classification):
 `DiskSpaceGuard` (writes blocked at 99% disk), `NodeHealthState` (per-node FAIL/OK),
 `PrimarySelfCheck` (writes refused if not the etcd-recognised primary). These are explicit
 public types so customers can wire dashboards and alerts to them.
 
 #### Public API surface
 
-Per D6 / D41 (PO.03), the public API is `io.carvetrace.store.*` excluding `io.carvetrace.store.internal.*`.
+Per design-decision / design-decision (PO.03), the public API is `io.carvetrace.store.*` excluding `io.carvetrace.store.internal.*`.
 42 PUBLIC API types; 52 INTERNAL implementation types. The full classification is in
 `carvetrace-store/docs/api-classification-FINAL.md`.
 
@@ -1886,25 +1886,25 @@ Three narrow interfaces keep public method signatures clean of internal types:
 - `io.carvetrace.store.codec.CarveEventProtoCodec` — wire-encoding utility for `CarveEvent`,
   callable from public types without crossing into internal packages.
 
-#### Embedded query API (D45 / 09.09)
+#### Embedded query API (design-decision / 09.09)
 
 Native Mode ships an embedded query index at v0.1.0: `io.carvetrace.store.query.QueryBuilder`
 (fluent filter builder) returns `io.carvetrace.store.query.QueryResult` (immutable list of
 primary-event hashes plus a `QueryFilter` discriminator). Three filter primitives ship at
-v0.1.0, each backed by a RocksDB column family (D45.1):
+v0.1.0, each backed by a RocksDB column family:
 
 - `eventType(String)` + `fromHlc/toHlc(long)` — backed by `cf_type_time`.
 - `schemaHash(byte[32])` + `fromHlc/toHlc(long)` — backed by `cf_schema`.
 - `fromSeq/toSeq(long)` — backed by `cf_seq`.
 
 The index is a per-producer RocksDB sidecar in `<data-dir>/<producer>/index/`. Index
-entries are themselves CarveTrace events on a reserved `index/{producer_id}` chain (D45.2), so
-the index is reproducible from chain replay (D45.5) when RocksDB state is missing or
-corrupted. Index writes are synchronous with primary chain appends (D45.6 LOCKED).
+entries are themselves CarveTrace events on a reserved `index/{producer_id}` chain, so
+the index is reproducible from chain replay when RocksDB state is missing or
+corrupted. Index writes are synchronous with primary chain appends (design-decision LOCKED).
 Implementation under `io.carvetrace.store.internal.index.*` (`IndexManager`, `RocksDbIndex`)
-per D45.7.
+per the design decision.
 
-The builder API is **additive-extensible** (D45.4): future v0.2.0+ filter methods (e.g.
+The builder API is **additive-extensible**: future v0.2.0+ filter methods (e.g.
 `producerKeyFingerprint`, `correlationId`, `payloadHash`) will land as new builder methods
 + new column families, never as breaking changes to existing callers. v0.1.0 enforces
 mutually-exclusive filter primitives — a single `QueryBuilder` execute combines exactly
@@ -1912,15 +1912,15 @@ one of `{eventType+time, schemaHash+time, seq range}`. `carvetrace query` CLI ex
 filters offline against a producer's RocksDB index (single-process invariant; producer
 must be offline).
 
-#### Node-to-node mTLS (D46 / 09.10)
+#### Node-to-node mTLS (design-decision / 09.10)
 
 Cluster gRPC traffic is mutually authenticated via self-signed ECDSA P-256 X.509 certs
-(D46.1). Each node persists its cert + private key under `{dataDir}/keys/` and a chain-
-backed node-trust log under `{dataDir}/node-trust/log.dat` (D46.3). The trust log is an
+. Each node persists its cert + private key under `{dataDir}/keys/` and a chain-
+backed node-trust log under `{dataDir}/node-trust/log.dat`. The trust log is an
 CarveTrace chain — every event (`NodeTrustEstablished`, `NodeCertRotated`, `NodeTrustRevoked`)
 is hash-linked and signed, so tampering with any entry breaks the chain.
 
-`TrustEstablishmentPolicy` is a **PUBLIC strategy interface** (D46.2). v0.1.0 ships one
+`TrustEstablishmentPolicy` is a **PUBLIC strategy interface**. v0.1.0 ships one
 default implementation, `TrustOnFirstConnectPolicy` (TOFC, internal), gated by the
 operator-controlled `clusterJoinAllowed` flag on `TlsConfig`. Customers with internal
 PKI plug in their own implementations (e.g. `InternalCAPolicy`,
@@ -1928,7 +1928,7 @@ PKI plug in their own implementations (e.g. `InternalCAPolicy`,
 re-architecting the trust-store substrate. The framework owns the chain-write side-effect
 when a policy returns `TRUST_AND_RECORD`; implementations only decide.
 
-Cert expiry is auto-revoke per D46.6: peer certs presented past `notAfter` are refused at
+Cert expiry is auto-revoke per the design decision: peer certs presented past `notAfter` are refused at
 the handshake AND emit `node.trust-revoked(reason="expired")` for previously-trusted certs
 so customers running clusters past 1-year cert validity don't get unexplained connection
 failures. Explicit revocation (`carvetrace trust revoke-node ... --confirm`) writes
@@ -1936,7 +1936,7 @@ failures. Explicit revocation (`carvetrace trust revoke-node ... --confirm`) wri
 with operator-controlled retire TTL (default 7 days). The chain IS the revocation list —
 no CRL, no OCSP.
 
-`CarveTraceNodeServer.start()` no longer throws on `tlsEnabled=true` (D46.8). When enabled, it
+`CarveTraceNodeServer.start()` no longer throws on `tlsEnabled=true`. When enabled, it
 loads or generates the cert, opens the trust log, builds Netty `SslContext` via
 `MtlsHandshake`, and configures the gRPC server with mTLS + ALPN/HTTP2. When disabled,
 plaintext gRPC is used with a stderr warning. CLI commands `carvetrace rotate-node-key`,
@@ -1953,13 +1953,13 @@ prompt may wire `ArchUnit` / `jdeps` enforcement to fail builds on such imports.
 `intended_after` is the protocol-level primitive for causal ordering: an event's
 `intended_after` field lists the predecessor event hashes the consumer must process before
 this event. The Java reorder buffer (`io.carvetrace.sdk.pro.consumer.ReorderBuffer` interface +
-`CaffeineReorderBuffer` default impl per D44.2) holds events until their `intended_after`
+`CaffeineReorderBuffer` default impl per the design decision) holds events until their `intended_after`
 predecessors arrive, releases them in causal order, and routes TTL-expired events through
 the configured `BufferEvictionPolicy` — default `AnomalyEmittingEvictionPolicy` emits an
-`anomaly.predecessor_missing` event AND delivers the original event (D44.2 anti-pattern:
+`anomaly.predecessor_missing` event AND delivers the original event (design-decision anti-pattern:
 silent drop on TTL is data loss). 30-second TTL default per §9.6.
 
-The reorder buffer ships in `carvetrace-sdk-java-pro` (D44 — see Appendix D). All three ordering modes
+The reorder buffer ships in `carvetrace-sdk-java-pro` (design-decision — see Appendix D). All three ordering modes
 ship at v0.1.0 per v2.3 §T10:
 
 1. **Chain order** (`Ordering.CHAIN`, default) — events delivered in the producer's chain
@@ -1969,7 +1969,7 @@ ship at v0.1.0 per v2.3 §T10:
    predecessors, possibly across producers. Routed through `ReorderBuffer`.
 3. **Aggregation order** (`Ordering.AGGREGATION`) — events grouped by
    `@CarveTraceAggregationProducer` key and delivered exactly-once per group. Shares the
-   multi-input join machinery from D44.6.
+   multi-input join machinery from design-decision.
 
 ### §9.3 Lineage and aggregation guarantees
 
@@ -1977,17 +1977,17 @@ What ships at v0.1.0:
 
 - The protocol substrate: `intended_after` on every event, `CompoundEvent` for atomic
   multi-output per §3.7, schema-bound lineage via `schema_hash`, lifecycle events for
-  schema migration / key rotation / producer registration / aggregation partials per D44.5.
+  schema migration / key rotation / producer registration / aggregation partials per the design decision.
 - The annotation contract: `@CarveTraceAggregationProducer` and `@CarveConsumer` ship in
   `carvetrace-sdk-java-core` (Apache 2.0).
 - The `Ordering` enum (`CHAIN`, `CAUSAL`, `AGGREGATION`) ships in `carvetrace-sdk-java-core` per
-  D44.7.
+  design-decision.
 - `ReorderBuffer` runtime that interprets `intended_after` for consumers — interface plus
-  `CaffeineReorderBuffer` default impl in `carvetrace-sdk-java-pro` (D44.2).
+  `CaffeineReorderBuffer` default impl in `carvetrace-sdk-java-pro`.
 - `AggregationProducerProcessor` runtime that interprets `@CarveTraceAggregationProducer` in
   `carvetrace-sdk-java-pro`, with auto-injected `intended_after` and deterministic idempotency
-  tokens via `IdempotencyTokenDeriver` (D44.3 / D44.6).
-- Exactly-once aggregation guarantee via `DeduplicationIndex` (D44.4) — interface in
+  tokens via `IdempotencyTokenDeriver` (design-decision / design-decision).
+- Exactly-once aggregation guarantee via `DeduplicationIndex` — interface in
   `carvetrace-sdk-java-core`, two implementations in v0.1.0:
   `StoreBackedDeduplicationIndex` (RocksDB cf_dedup, when connected to CarveTrace Store) and
   `EmbeddedDeduplicationIndex` (standalone embedded RocksDB, SDK-only deployments).
@@ -1996,7 +1996,7 @@ What's deferred to post-MVP (§13):
 
 - T13 CRDT gossip layer for cross-region aggregation coordination.
 - Cross-chain aggregation (CarveTrace Connect territory — §13.1).
-- External Mode multi-segment proofs in CarveTrace Witness (D43.9).
+- External Mode multi-segment proofs in CarveTrace Witness.
 
 ### §9.4 Migration: provable, continuous, self-documenting
 
@@ -2107,7 +2107,7 @@ license agreement, NOT as a self-service download channel.
 #### §10.2.1 Operator tooling (carvetrace-cli) delivery
 
 The proprietary `carvetrace-cli` jar reaches operators through three distribution channels per
-D55 (closes M2):
+design-decision (closes M2):
 
 1. **Embedded in container images.** `carvetrace-cli` ships at `/opt/carvetrace/bin/carvetrace-cli.jar`
    inside the `witness-server` and `store-server` container images. Operators invoke via
@@ -2127,12 +2127,12 @@ D55 (closes M2):
 
 Customers SHOULD verify standalone jars (Channel 2) via GPG signature before use. The
 signing key fingerprint is the Aryamind release key recorded in §10.4 and additionally
-documented in `SIGNING_KEY.txt` at the root of each delivery package. Per D55.3, GPG
+documented in `SIGNING_KEY.txt` at the root of each delivery package. Per design-decision, GPG
 verification is treated as a documented prerequisite for `carvetrace-cli` rather than an aside:
 customers running anti-fraud evidence infrastructure should verify their tooling integrity
 on every install.
 
-D55.2 records the recommended channel per customer profile (single-cluster Witness ⇒
+design-decision records the recommended channel per customer profile (single-cluster Witness ⇒
 Channel 1; multi-cluster, audit workstation, forensic laptop, air-gapped ⇒ Channel 2;
 established internal Maven ⇒ Channel 3). Channels 1 and 2 are the canonical v0.1.0
 delivery paths; Channel 3 is documented for completeness.
@@ -2195,7 +2195,7 @@ delivery channels before any breaking change ships.
 | `carvetrace-protocol` | Every public type in `io.carvetrace.protocol.*`. |
 | `carvetrace-verify` | Every public type in `io.carvetrace.verify.*`. |
 | `carvetrace-sdk-java-core` | Every public type in `io.carvetrace.sdk.*` excluding `io.carvetrace.sdk.pro.*`. |
-| `carvetrace-store` | Every public type in `io.carvetrace.store.*` excluding `io.carvetrace.store.internal.*` (per D41 / `api-classification-FINAL.md`). |
+| `carvetrace-store` | Every public type in `io.carvetrace.store.*` excluding `io.carvetrace.store.internal.*` (per the design decision / `api-classification-FINAL.md`). |
 | `carvetrace-witness` | The YAML configuration schema + the `.ctp` output file format. |
 
 The `1.0.0` release commits to:
@@ -2246,7 +2246,7 @@ vectors).
 
 The 09.06 cross-impl prompt is the validation gate: the Python verifier MUST agree with the
 Java verifier byte-for-byte on every fixture. Divergences are spec gaps, not implementation
-bugs — "fix the spec, not the implementation" per D29 + the prompt's own anti-pattern rule.
+bugs — "fix the spec, not the implementation" per the design decision + the prompt's own anti-pattern rule.
 
 ### §12.3 Reference implementations
 
@@ -2268,7 +2268,7 @@ The following features are explicitly **deferred** from v0.1.0. Each entry has a
 trigger that would prompt revisiting; "customer-driven" is the catch-all for items where no
 specific trigger applies. Shipped features that previously occupied slots in this section
 have been removed; the per-section history is preserved in
-`docs/SPEC_DECISIONS.md` (D44 aggregation, D45 query index, D46 mTLS, D47 annotation
+`docs/SPEC_DECISIONS.md` (design-decision aggregation, design-decision query index, design-decision mTLS, design-decision annotation
 runtime) and in Appendix D of this spec.
 
 | Feature | Why deferred | Trigger to revisit | Reference |
@@ -2281,11 +2281,11 @@ runtime) and in Appendix D of this spec.
 | §13.6 Verifiable read replicas + native S3 tiering | v2.3 §T20 detailed protocol (~120 lines). Architecture is designed but not shipped. | First paying Store customer with a multi-TB chain that needs cold-tier S3 + read replicas. | v2.3 §T20 design; future post-MVP design doc. |
 | §13.8 AutoPartition mode (former §T21) | v2.3 §T21 dynamic consumer scaling. | Customer-driven (first customer with consumer scale-out requirement that the manual-partition contract doesn't satisfy). | v2.3 §T21 design. |
 | §13.11 Public Transparency Mode | v2.3 §T16. No paying customer driving the use case; removed entirely from v3.0 body. If a customer ever asks, returns as a separate "CarveTrace Transparency" module in a future spec revision. | Specific external-publication requirement from a paying customer. | v2.3 §T16 design (deprecated). |
-| §13.12 Privacy / selective disclosure primitives | See expanded narrative below. Year-2 deferral for cryptographic-engineering-depth reasons; v0.1.0 by-reference payloads (§5.2) cover basic privacy use cases. | Customer signal will drive prioritisation within year-2; whistleblower-protection / discovery-without-PII / regulatory-verification-without-PII customer pulls. | `docs/carvetrace_technical_spec_v3.0.md` §5.2 (by-reference payloads); SPEC_DECISIONS D32-D40. |
+| §13.12 Privacy / selective disclosure primitives | See expanded narrative below. Year-2 deferral for cryptographic-engineering-depth reasons; v0.1.0 by-reference payloads (§5.2) cover basic privacy use cases. | Customer signal will drive prioritisation within year-2; whistleblower-protection / discovery-without-PII / regulatory-verification-without-PII customer pulls. | `docs/carvetrace_technical_spec_v3.0.md` §5.2 (by-reference payloads); SPEC_DECISIONS design-decision-design-decision. |
 | §13.13 Anomaly detection module (`carvetrace-analyze`) | See expanded narrative below. Analytics work distinct from cryptographic primitives; speculative detectors before customer signal would anchor expectations on patterns that may not match real fraud profiles. | Year-2 evaluation post-customer-driven detector requirements. | n/a (placeholder concept; no repo yet). |
 
-**§13.7, §13.9, §13.10 are removed.** Query index (D45 / 09.09), aggregation
-runtime (D44 / 09.08), and node-to-node mTLS (D46 / 09.10) all shipped at v0.1.0 and no
+**§13.7, §13.9, §13.10 are removed.** Query index (design-decision / 09.09), aggregation
+runtime (design-decision / 09.08), and node-to-node mTLS (design-decision / 09.10) all shipped at v0.1.0 and no
 longer belong in the deferred-features section. Their implementation history is in
 Appendix D and `docs/SPEC_DECISIONS.md`.
 
@@ -2379,37 +2379,37 @@ the spec self-contained:
 
 Every section of v3.0 representing a decision change from v2.3 cross-references the entry
 in `docs/SPEC_DECISIONS.md` that drove the change. The full SPEC_DECISIONS.md log spans
-D1–D41+; the entries directly relevant to v3.0 prose:
+design-decision–design-decision+; the entries directly relevant to v3.0 prose:
 
 | Entry | Decision | v3.0 section |
 |---|---|---|
-| D13 | carvetrace-core → carvetrace-protocol rename + carvetrace-store extraction | §2.1, §3, throughout |
-| D14 | HashComputer goes to carvetrace-protocol, not carvetrace-verify | §3, §6.1 |
-| D15 | Server-side classes in carvetrace-core go to carvetrace-store, not carvetrace-protocol | §9.1 |
-| D20 | SDK / CLI carry-over BUSL dependency on store-server (resolved post-07.06) | §6.1, §9.1 |
-| D21 | Tiered module licensing (open verification + commercial generation) | §2.2 |
-| D22 | carvetrace-connect repositioning (audit D7-CRIT-1) | §13.1 |
-| D25 + D31 | CarveTrace Witness distribution model: per-adapter Docker images | §8.1 |
-| D26 | CTP_SPECIFICATION.md is authoritative; v2.3 §T30 example proto is illustrative | §4.1 |
-| D28 | Witness Analysis Extensions placement: inline within signed scope | §7.5, §8.1 |
-| D29 | WASM verifier: Rust → wasm-pack, separate repo | §7.3 |
-| D30 | verify-comparison: package not submodule; proof-level granularity | §7.1 |
-| D32–D40 | Dual payload mode (PM.01, spec v2.4) | §5 |
-| D41 | Store public API vs internal classification | §9.1 |
-| D43 | Multi-segment Merkle architecture: rotation triggers (D43.1), within-segment anchor semantics (D43.2 R3), byte-identity preservation (D43.5), rotation seam atomicity (D43.6), leaf-prefix path encoding (D43.8), External Mode single-segment scope (D43.9) | §3.7, §4.2, §4.4 |
-| D44 | Aggregation runtime architecture: three ordering modes (D44.1), `ReorderBuffer` interface + Caffeine impl + `AnomalyEmittingEvictionPolicy` (D44.2), idempotency token derivation (D44.3), `DeduplicationIndex` interface + Store-backed and Embedded impls (D44.4), `AggregationPartial` lifecycle event (D44.5), `@CarveTraceAggregationProducer` runtime placement (D44.6), `Ordering.CAUSAL` consumer runtime (D44.7). **F-18 wiring closures (D44.8 + D44.9, prompt 09.07.1.3, 2026-05-10):** `AggregationProducerProcessor` emits `aggregation.partial` after each persisted checkpoint via the `PartialAggregationEmitter` SPI (default `DefaultPartialAggregationEmitter` over `CarveTraceRuntime.emitLifecycle(...)`); checkpoint-then-emit ordering with emit failures isolated (D44.8); replay re-emission produces a byte-identical `AggregationPartial` proto payload via `PartialState.foldedInputHashes()` supplying a deterministic `received_hash` on the `recover()` path (D44.9). | §3.7, §6.2, §9.2, §9.3 |
-| D45 | Embedded query index architecture: three RocksDB column families (D45.1), index-as-chain replay invariant (D45.2), per-producer index isolation (D45.3), additive-extensible builder API (D45.4), restart rebuild from chain replay (D45.5), synchronous index writes (D45.6 LOCKED), public/internal package classification (D45.7) | §9.1, §13.7 |
-| D46 | Node-to-node mTLS: cert generation per D46.1 (ECDSA P-256 self-signed X.509), `TrustEstablishmentPolicy` PUBLIC strategy + TOFC default (D46.2), trust-store-as-CarveTrace-log (D46.3), trust-store distribution via cluster join (D46.4), cert rotation with retire TTL (D46.5), cert expiry auto-revoke (D46.6 NEW vs v2.3), compromise handling via chain-as-revocation-list (D46.7), `CarveTraceNodeServer.start()` throw fix (D46.8), public/internal package classification (D46.9) | §9.1, §13.10 |
-| D47 | Annotation runtime: `@CarveProducer` runtime via `ProducerInvoker` (D47.1, distinct from `AggregationProducerProcessor`), `@CarveConsumer` via extended `ConsumerDispatcher` (D47.2), `ChainHeadStore` + `ConsumerCheckpointer` interfaces in carvetrace-sdk-java-core (D47.3 cycle-break mirroring D44.4; embedded impls use RocksDB not MapDB; D47.3 amended via prompt 09.11.1 — `StoreBackedChainHeadStore` persists the full `ChainHead` triple via the new `CasStore.compareAndSwapTriple` method, closing the 09.11 deviation 5 best-effort-zero gap), Spring Boot integration via `carvetrace-sdk-java-pro-spring-boot-starter` sibling repository (D47.4 revised in prompt 09.11.0a — supersedes the deviation-3 documentation-only approach shipped in 09.11), reflection default + opt-in compile-time scanner (D47.5), public/internal classification (D47.6). **F-16 wiring closures (D47.1c, D47.2c, D47.4c, D47.5c — prompt 09.07.1.1, 2026-05-09):** `CarveTraceRuntime.emitLifecycle(...)` + `CarveTraceAnnotationRegistrar` emit `producer.registered` once per producer-id (D47.1c); `ConsumerDispatcher.halted` + composed registrar reporter emit `consumer.error` AND halt the dispatcher on first handler exception (D47.2c); `CarveTraceRuntime.shutdown()` / `AutoCloseable` + Spring `CarveTraceRuntimeShutdownLifecycle` (`SmartLifecycle` + `DisposableBean`) emit `producer.suspended` per registered producer-id on graceful shutdown (D47.4c); spec §6.2 prose verified accurate post-fix (D47.5c). Wiring-fixes inside the existing D47 surface, not new architecture. The five `@Disabled` integration tests landed in `carvetrace-sdk-java-pro-spring-boot-starter` (09.07.1) re-enabled and pass green. | §6.2 |
+| design-decision | carvetrace-core → carvetrace-protocol rename + carvetrace-store extraction | §2.1, §3, throughout |
+| design-decision | HashComputer goes to carvetrace-protocol, not carvetrace-verify | §3, §6.1 |
+| design-decision | Server-side classes in carvetrace-core go to carvetrace-store, not carvetrace-protocol | §9.1 |
+| design-decision | SDK / CLI carry-over BUSL dependency on store-server (resolved post-07.06) | §6.1, §9.1 |
+| design-decision | Tiered module licensing (open verification + commercial generation) | §2.2 |
+| design-decision | carvetrace-connect repositioning (audit design-decision-CRIT-1) | §13.1 |
+| design-decision + design-decision | CarveTrace Witness distribution model: per-adapter Docker images | §8.1 |
+| design-decision | CTP_SPECIFICATION.md is authoritative; v2.3 §T30 example proto is illustrative | §4.1 |
+| design-decision | Witness Analysis Extensions placement: inline within signed scope | §7.5, §8.1 |
+| design-decision | WASM verifier: Rust → wasm-pack, separate repo | §7.3 |
+| design-decision | verify-comparison: package not submodule; proof-level granularity | §7.1 |
+| design-decision–design-decision | Dual payload mode (PM.01, spec v2.4) | §5 |
+| design-decision | Store public API vs internal classification | §9.1 |
+| design-decision | Multi-segment Merkle architecture: rotation triggers, within-segment anchor semantics (design-decision R3), byte-identity preservation, rotation seam atomicity, leaf-prefix path encoding, External Mode single-segment scope | §3.7, §4.2, §4.4 |
+| design-decision | Aggregation runtime architecture: three ordering modes, `ReorderBuffer` interface + Caffeine impl + `AnomalyEmittingEvictionPolicy`, idempotency token derivation, `DeduplicationIndex` interface + Store-backed and Embedded impls, `AggregationPartial` lifecycle event, `@CarveTraceAggregationProducer` runtime placement, `Ordering.CAUSAL` consumer runtime. **F-18 wiring closures (design-decision + design-decision.1.3, 2026-05-10):** `AggregationProducerProcessor` emits `aggregation.partial` after each persisted checkpoint via the `PartialAggregationEmitter` SPI (default `DefaultPartialAggregationEmitter` over `CarveTraceRuntime.emitLifecycle(...)`); checkpoint-then-emit ordering with emit failures isolated; replay re-emission produces a byte-identical `AggregationPartial` proto payload via `PartialState.foldedInputHashes()` supplying a deterministic `received_hash` on the `recover()` path. | §3.7, §6.2, §9.2, §9.3 |
+| design-decision | Embedded query index architecture: three RocksDB column families, index-as-chain replay invariant, per-producer index isolation, additive-extensible builder API, restart rebuild from chain replay, synchronous index writes (design-decision LOCKED), public/internal package classification | §9.1, §13.7 |
+| design-decision | Node-to-node mTLS: cert generation per the design decision (ECDSA P-256 self-signed X.509), `TrustEstablishmentPolicy` PUBLIC strategy + TOFC default, trust-store-as-CarveTrace-log, trust-store distribution via cluster join, cert rotation with retire TTL, cert expiry auto-revoke (design-decision NEW vs v2.3), compromise handling via chain-as-revocation-list, `CarveTraceNodeServer.start()` throw fix, public/internal package classification | §9.1, §13.10 |
+| design-decision | Annotation runtime: `@CarveProducer` runtime via `ProducerInvoker` (design-decision, distinct from `AggregationProducerProcessor`), `@CarveConsumer` via extended `ConsumerDispatcher`, `ChainHeadStore` + `ConsumerCheckpointer` interfaces in carvetrace-sdk-java-core (design-decision cycle-break mirroring design-decision; embedded impls use RocksDB not MapDB; design-decision amended via.1 — `StoreBackedChainHeadStore` persists the full `ChainHead` triple via the new `CasStore.compareAndSwapTriple` method, closing the 09.11 deviation 5 best-effort-zero gap), Spring Boot integration via `carvetrace-sdk-java-pro-spring-boot-starter` sibling repository (design-decision revised in.0a — supersedes the deviation-3 documentation-only approach shipped in 09.11), reflection default + opt-in compile-time scanner, public/internal classification. **F-16 wiring closures (design-decision.1c, design-decision.2c, design-decision.4c, design-decision.5c —.1.1, 2026-05-09):** `CarveTraceRuntime.emitLifecycle(...)` + `CarveTraceAnnotationRegistrar` emit `producer.registered` once per producer-id (design-decision.1c); `ConsumerDispatcher.halted` + composed registrar reporter emit `consumer.error` AND halt the dispatcher on first handler exception (design-decision.2c); `CarveTraceRuntime.shutdown()` / `AutoCloseable` + Spring `CarveTraceRuntimeShutdownLifecycle` (`SmartLifecycle` + `DisposableBean`) emit `producer.suspended` per registered producer-id on graceful shutdown (design-decision.4c); spec §6.2 prose verified accurate post-fix (design-decision.5c). Wiring-fixes inside the existing design-decision surface, not new architecture. The five `@Disabled` integration tests landed in `carvetrace-sdk-java-pro-spring-boot-starter` (09.07.1) re-enabled and pass green. | §6.2 |
 | D-CC | Three-way verifier conformance (Java + Python + WASM) on shared 28-fixture corpus (D-CC1), corpus stays in carvetrace-verify-python (D-CC2), WASM runs via Node.js target not browser (D-CC3), customer-facing byte-identical guarantee in carvetrace-verify README (D-CC4). Closes 09.02.1 / closes the validation-gate cross-impl item before 09.07. | §7.7 |
-| D49 | Multi-party signing extension: REQUIRED_ALL + THRESHOLD event semantics (D49.1, D49.2), canonical preimage extension with multi_party_indicator + additional_signers + optional threshold_required (D49.3, NONE preserves D43.5 byte-identity), signature-list storage layer (D49.4), per-mode verification semantics with binary PASS/FAIL (D49.5), MultiPartyEventSigner + MultiPartySignedEvent.aggregate API in carvetrace-sdk-java-core (D49.6), @CarveProducer.coSigners + thresholdSigners + thresholdRequired annotation surface with synchronous in-process aggregator (D49.7). Closes 09.13. Cross-impl conformance vectors at `carvetrace-verify-python/tests/fixtures/multi-party-vectors.json` (Java + Python + WASM three-way agreement post-09.07.2 — see D-WASM-1). | §3.1, §3.3, §3.4, §6.1, §6.2 |
-| D50 | External time anchoring: `external.time-anchor` lifecycle event with RFC 3161 token + chain-head digest + TSA identity + HLC (D50.1), TSA configuration surface with default DigiCert + FreeTSA + customer-TSA endpoints (D50.2), opt-in cadence-driven scheduler with non-blocking TSA-failure handling (D50.3), event-level verification with attribution `external_time_anchor_invalid` and HLC-vs-genTime consistency check (D50.4), bundled-roots + custom + JVM-fallback trust model with revocation deferred to v0.2.0 (D50.5), `carvetrace anchor` CLI commands trigger / status / verify (D50.6). Closes 09.14. Cross-impl conformance vectors at `carvetrace-verify-python/tests/fixtures/anchor-vectors.json` (Java + Python + WASM codec-layer three-way agreement post-09.07.2 — see D-WASM-2; full RFC 3161 token verification in WASM partial per D-WASM-3). | §3.7, §3.8, §7.4 |
-| D-WASM | WASM verifier multi-party + anchor closure (closes F-15): D49 multi-party canonical preimage ported byte-for-byte to Rust (D-WASM-1), D50 ExternalTimeAnchor codec layer ported byte-for-byte to Rust (D-WASM-2), full RFC 3161 TimeStampToken verification in WASM partial for v0.1.0 with documented `EXTERNAL_TIME_ANCHOR_INVALID` reason for real-looking tokens (D-WASM-3, deferred to v0.1.x follow-up pending wasm32-friendly RFC 3161 / CMS Rust crate), bundled DigiCert + FreeTSA roots + browser-side `add_trust_root` API deferred to D-WASM-3 finalisation (D-WASM-4). Cross-impl conformance vectors C, D, E (multi-party) + F, G (anchor) reach three-way Java + Python + WASM agreement on documented `preimage_hex`, `expected_hash`, codec field values, and placeholder-token MALFORMED verdict. Closes 09.07.2. | §7.3 |
-| D51 | Enumeration-based proofs of non-existence: model = walk supplied events, filter to HLC range, confirm none match (D51.1, cryptographic non-membership deferred to v0.2.0); five-primitive predicate language `SchemaHashMatches` / `IntendedAfterContains` / `SignedBy` / `PayloadContainsPattern` + `And` / `Or` composition, no NOT, no external resolution (D51.2 — `EventTypeMatches` and `SchemaHashMatches` collapse to one primitive at the implementation level since the on-event field is a 32-byte hash, not a string); `NonExistenceProver.prove(Path, Iterable<CarveEvent>, long, long, NonExistencePredicate)` API (D51.3 — events parameter added vs the prompt's draft signature because the `.ctp` does not carry per-event payloads); range-coverage check throws `IllegalArgumentException` rather than returning false-positive PASS on out-of-range queries (D51.4); `carvetrace non-existence verify` CLI with tiny `key=<hex>` AND/OR DSL (D51.5). Closes 09.15. Implemented in `io.carvetrace.verify.nonexistence` (Apache 2.0) + `io.carvetrace.cli.nonexistence` (proprietary). | §7.8 |
-| D52 | Hardware-backed key management via PKCS#11: opt-in `Pkcs11EventSigner` in `carvetrace-sdk-java-core` whose signature bytes are byte-identical to the software signer (D52.1, verifiers unchanged → D-CC unaffected); shared YAML configuration shape across Witness / Store / Spring starter with PIN sourced from env var, never inline (D52.2); on-HSM key generation via JCA `KeyPairGenerator.getInstance("EC", provider)` so the private scalar is created inside the token (D52.3); validated targets AWS CloudHSM + Google Cloud HSM + Azure Dedicated HSM + SoftHSM2, on-prem HSMs architecturally supported but unvalidated (D52.4); public `EventSigner` API unchanged so customer application code is identical regardless of where the key lives (D52.5); SoftHSM2-gated tests via `@EnabledIfSoftHsmAvailable` keep the build green when SoftHSM2 isn't installed (D52.6). Closes 09.16. Cross-impl conformance unchanged because the wire signature is unchanged. | §3.6, §6.1, §6.5 |
-| D53 | Evidence summary presentation layer over `.ctp` verification: `EvidenceSummary` record as a parallel projection of `VerificationReport` for non-developer audiences (D53.1); six-section content surface — header / chain of custody / cryptographic checks / event manifest / trust model / verifier footer (D53.2); evidence-grade visual discipline — serif body, status-only colour, grouped-hex hashes, no decorative gradients / shadows (D53.3); browser verifier `verify.aryamind.ma` upgrade to render the same HTML inline post-verification with `window.print()` Download-PDF button (D53.4); `carvetrace evidence-package` CLI for multi-file ZIP bundling with chain-of-custody metadata (D53.5); custodian signing leverages D52's `Pkcs11EventSigner` when `--pkcs11-*` flags are set, software key path otherwise (D53.6); license boundary — single-file summary in open layer (Apache 2.0), multi-file bundling + custodian signing in proprietary `carvetrace-cli` (D53.7); PDF rendering via `com.openhtmltopdf:openhtmltopdf-pdfbox` (D53.8 — pure Java, no native deps); golden-file HTML tests with volatile-field stripping plus PDF structural-validity tests via PDFBox (D53.9). Closes 09.17. Implemented in `io.carvetrace.verify.evidence` (Apache 2.0) + `io.carvetrace.cli.evidence` (proprietary) + `verify.aryamind.ma` (web). | §7.4, §7.9 |
-| D48 | Post-09.06.5 implementation decisions consolidation: cross-reference entry collecting D44 (aggregation runtime), D45 (query index), D46 (mTLS), D47 (annotation runtime), D49 (multi-party signing), D50 (external time anchoring), D51 (proof of non-existence), D52 (PKCS#11 hardware keys) as the v0.1.0 commercial layer architecture. Each decision was implemented via a corresponding 09.x prompt with cross-impl harness validation where wire format was affected. Closes 09.12 v2. Numerically lower than D49–D52 because the consolidation slot was reserved at the five-review synthesis time but execution-time ordering shipped D49–D52 individually first. | This appendix; §13 cleanup; STRATEGY_DECISIONS S1, S5, S20, S21, S22 (via §11). |
-| D54 | Resilience patterns. Witness-side (D54.1–D54.4, prompt 09.05): pattern selection per dependency (Resilience4j retry + per-attempt timeout around `EventSource.start` Kafka/CDC poll and `ProofWriter.write` S3/filesystem write; circuit breaker intentionally not used at the witness boundary in v0.1.0); optional `resilience:` YAML config block; `WitnessMetrics` SPI with five operational counters (`carvetrace_witness_kafka_poll_retries_total`, `carvetrace_witness_kafka_poll_failures_total`, `carvetrace_witness_s3_write_retries_total`, `carvetrace_witness_s3_write_failures_total`, `carvetrace_witness_s3_write_timeouts_total`); decorator placement in `witness-core` so adapters and sinks remain free of resilience concerns. SDK-side closure (D54.5 deferred at 09.05; closed at 09.07.3 under D54.7–D54.9 as a no-op): the SDK does not ship a gRPC client in v0.1.0 (no `CarveTraceClient`, no `ManagedChannel`, no protobuf stub), so there is no gRPC call site to wrap; integration with `carvetrace-store` is in-process via `ProducerContext`. A forward-compatible kit ships under `io.carvetrace.sdk.pro.resilience` (`DefaultGrpcResilienceConfig`, `RetryableSinkClassifier` with conservative don't-retry-unknown default per D54.8, `ResilientEventSink` decorator) for customers who later wire a remote `EventSink`; `CarveTraceMetrics` (D47.6) gains `recordSinkRetry` / `recordSinkTimeout` / `recordSinkCircuitBreakerTransition` so Spring Boot starter Micrometer wrappers re-expose `carvetrace_sdk_grpc_retries_total` / `carvetrace_sdk_grpc_circuit_breaker_state` / `carvetrace_sdk_grpc_timeouts_total` (D54.9). D54.6 documents the witness-side increment in Appendix D; D54.7 closure is a no-op. Closes F-13. | §1, §6.2 |
+| design-decision | Multi-party signing extension: REQUIRED_ALL + THRESHOLD event semantics, canonical preimage extension with multi_party_indicator + additional_signers + optional threshold_required (design-decision, NONE preserves design-decision byte-identity), signature-list storage layer, per-mode verification semantics with binary PASS/FAIL, MultiPartyEventSigner + MultiPartySignedEvent.aggregate API in carvetrace-sdk-java-core, @CarveProducer.coSigners + thresholdSigners + thresholdRequired annotation surface with synchronous in-process aggregator. Closes 09.13. Cross-impl conformance vectors at `carvetrace-verify-python/tests/fixtures/multi-party-vectors.json` (Java + Python + WASM three-way agreement post-09.07.2 — see D-WASM-1). | §3.1, §3.3, §3.4, §6.1, §6.2 |
+| design-decision | External time anchoring: `external.time-anchor` lifecycle event with RFC 3161 token + chain-head digest + TSA identity + HLC, TSA configuration surface with default DigiCert + FreeTSA + customer-TSA endpoints, opt-in cadence-driven scheduler with non-blocking TSA-failure handling, event-level verification with attribution `external_time_anchor_invalid` and HLC-vs-genTime consistency check, bundled-roots + custom + JVM-fallback trust model with revocation deferred to v0.2.0, `carvetrace anchor` CLI commands trigger / status / verify. Closes 09.14. Cross-impl conformance vectors at `carvetrace-verify-python/tests/fixtures/anchor-vectors.json` (Java + Python + WASM codec-layer three-way agreement post-09.07.2 — see D-WASM-2; full RFC 3161 token verification in WASM partial per D-WASM-3). | §3.7, §3.8, §7.4 |
+| D-WASM | WASM verifier multi-party + anchor closure (closes F-15): design-decision multi-party canonical preimage ported byte-for-byte to Rust (D-WASM-1), design-decision ExternalTimeAnchor codec layer ported byte-for-byte to Rust (D-WASM-2), full RFC 3161 TimeStampToken verification in WASM partial for v0.1.0 with documented `EXTERNAL_TIME_ANCHOR_INVALID` reason for real-looking tokens (D-WASM-3, deferred to v0.1.x follow-up pending wasm32-friendly RFC 3161 / CMS Rust crate), bundled DigiCert + FreeTSA roots + browser-side `add_trust_root` API deferred to D-WASM-3 finalisation (D-WASM-4). Cross-impl conformance vectors C, D, E (multi-party) + F, G (anchor) reach three-way Java + Python + WASM agreement on documented `preimage_hex`, `expected_hash`, codec field values, and placeholder-token MALFORMED verdict. Closes 09.07.2. | §7.3 |
+| design-decision | Enumeration-based proofs of non-existence: model = walk supplied events, filter to HLC range, confirm none match (design-decision, cryptographic non-membership deferred to v0.2.0); five-primitive predicate language `SchemaHashMatches` / `IntendedAfterContains` / `SignedBy` / `PayloadContainsPattern` + `And` / `Or` composition, no NOT, no external resolution (design-decision — `EventTypeMatches` and `SchemaHashMatches` collapse to one primitive at the implementation level since the on-event field is a 32-byte hash, not a string); `NonExistenceProver.prove(Path, Iterable<CarveEvent>, long, long, NonExistencePredicate)` API (design-decision — events parameter added vs the prompt's draft signature because the `.ctp` does not carry per-event payloads); range-coverage check throws `IllegalArgumentException` rather than returning false-positive PASS on out-of-range queries; `carvetrace non-existence verify` CLI with tiny `key=<hex>` AND/OR DSL. Closes 09.15. Implemented in `io.carvetrace.verify.nonexistence` (Apache 2.0) + `io.carvetrace.cli.nonexistence` (proprietary). | §7.8 |
+| design-decision | Hardware-backed key management via PKCS#11: opt-in `Pkcs11EventSigner` in `carvetrace-sdk-java-core` whose signature bytes are byte-identical to the software signer (design-decision, verifiers unchanged → D-CC unaffected); shared YAML configuration shape across Witness / Store / Spring starter with PIN sourced from env var, never inline; on-HSM key generation via JCA `KeyPairGenerator.getInstance("EC", provider)` so the private scalar is created inside the token; validated targets AWS CloudHSM + Google Cloud HSM + Azure Dedicated HSM + SoftHSM2, on-prem HSMs architecturally supported but unvalidated; public `EventSigner` API unchanged so customer application code is identical regardless of where the key lives; SoftHSM2-gated tests via `@EnabledIfSoftHsmAvailable` keep the build green when SoftHSM2 isn't installed. Closes 09.16. Cross-impl conformance unchanged because the wire signature is unchanged. | §3.6, §6.1, §6.5 |
+| design-decision | Evidence summary presentation layer over `.ctp` verification: `EvidenceSummary` record as a parallel projection of `VerificationReport` for non-developer audiences; six-section content surface — header / chain of custody / cryptographic checks / event manifest / trust model / verifier footer; evidence-grade visual discipline — serif body, status-only colour, grouped-hex hashes, no decorative gradients / shadows; browser verifier `verify.aryamind.ma` upgrade to render the same HTML inline post-verification with `window.print()` Download-PDF button; `carvetrace evidence-package` CLI for multi-file ZIP bundling with chain-of-custody metadata; custodian signing leverages design-decision's `Pkcs11EventSigner` when `--pkcs11-*` flags are set, software key path otherwise; license boundary — single-file summary in open layer (Apache 2.0), multi-file bundling + custodian signing in proprietary `carvetrace-cli`; PDF rendering via `com.openhtmltopdf:openhtmltopdf-pdfbox` (design-decision — pure Java, no native deps); golden-file HTML tests with volatile-field stripping plus PDF structural-validity tests via PDFBox. Closes 09.17. Implemented in `io.carvetrace.verify.evidence` (Apache 2.0) + `io.carvetrace.cli.evidence` (proprietary) + `verify.aryamind.ma` (web). | §7.4, §7.9 |
+| design-decision | Post-09.06.5 implementation decisions consolidation: cross-reference entry collecting design-decision (aggregation runtime), design-decision (query index), design-decision (mTLS), design-decision (annotation runtime), design-decision (multi-party signing), design-decision (external time anchoring), design-decision (proof of non-existence), design-decision (PKCS#11 hardware keys) as the v0.1.0 commercial layer architecture. Each decision was implemented via a corresponding 09.x prompt with cross-impl harness validation where wire format was affected. Closes 09.12 v2. Numerically lower than design-decision–design-decision because the consolidation slot was reserved at the five-review synthesis time but execution-time ordering shipped design-decision–design-decision individually first. | This appendix; §13 cleanup; STRATEGY_DECISIONS S1, S5, S20, S21, S22 (via §11). |
+| design-decision | Resilience patterns. Witness-side (design-decision–design-decision): pattern selection per dependency (Resilience4j retry + per-attempt timeout around `EventSource.start` Kafka/CDC poll and `ProofWriter.write` S3/filesystem write; circuit breaker intentionally not used at the witness boundary in v0.1.0); optional `resilience:` YAML config block; `WitnessMetrics` SPI with five operational counters (`carvetrace_witness_kafka_poll_retries_total`, `carvetrace_witness_kafka_poll_failures_total`, `carvetrace_witness_s3_write_retries_total`, `carvetrace_witness_s3_write_failures_total`, `carvetrace_witness_s3_write_timeouts_total`); decorator placement in `witness-core` so adapters and sinks remain free of resilience concerns. SDK-side closure (design-decision deferred at 09.05; closed at 09.07.3 under design-decision–design-decision as a no-op): the SDK does not ship a gRPC client in v0.1.0 (no `CarveTraceClient`, no `ManagedChannel`, no protobuf stub), so there is no gRPC call site to wrap; integration with `carvetrace-store` is in-process via `ProducerContext`. A forward-compatible kit ships under `io.carvetrace.sdk.pro.resilience` (`DefaultGrpcResilienceConfig`, `RetryableSinkClassifier` with conservative don't-retry-unknown default per the design decision, `ResilientEventSink` decorator) for customers who later wire a remote `EventSink`; `CarveTraceMetrics` gains `recordSinkRetry` / `recordSinkTimeout` / `recordSinkCircuitBreakerTransition` so Spring Boot starter Micrometer wrappers re-expose `carvetrace_sdk_grpc_retries_total` / `carvetrace_sdk_grpc_circuit_breaker_state` / `carvetrace_sdk_grpc_timeouts_total`. design-decision documents the witness-side increment in Appendix D; design-decision closure is a no-op. Closes F-13. | §1, §6.2 |
 
 #### Sidebar — design alternative considered: fastest-ack quorum replication (former §T23)
 
@@ -2441,7 +2441,7 @@ all-ack latency cost in production.
 - **Anchor** — a Merkle root checkpoint within a `ChainProof.anchors[]` array.
 - **Boundary event** — for a multi-segment proof, the last leaf of segment N (whose append
   triggered rotation creating segment N+1's lifecycle event); seeds the within-segment
-  Merkle inclusion path for that segment per D43.2 R3.
+  Merkle inclusion path for that segment per the design decision R3.
 - **`.carvetrace` contact card** — out-of-band cross-organisation trust establishment file
   (post-MVP, §13.1).
 - **`.ctp` proof file** — CarveTrace Witness Proof; portable, verifiable, self-contained proof of
@@ -2464,9 +2464,9 @@ all-ack latency cost in production.
   must process before this event; protocol-level primitive for causal ordering.
 - **Lifecycle event** — first-class event types for producer state changes: schema
   evolution, key compromise, suspend/decommission/transfer.
-- **Multi-segment Merkle** — D43 protocol extension where a proof spanning multiple
+- **Multi-segment Merkle** — design-decision protocol extension where a proof spanning multiple
   producer segments carries one anchor per segment; each non-final anchor's path proves
-  the boundary event sits in that segment's tree. Native Mode only in v0.1.0 per D43.9.
+  the boundary event sits in that segment's tree. Native Mode only in v0.1.0 per the design decision.
 - **Native Mode** — CarveTrace Store ingestion: applications write events directly via the SDK,
   Store chain-hashes / signs / replicates them.
 - **Preimage** — the byte sequence (per §3.3) that BOTH the SHA-256 hash AND the ECDSA
@@ -2476,9 +2476,9 @@ all-ack latency cost in production.
   Four Principles.
 - **Segment rotation** — CarveTrace Store's per-producer transition from one Chronicle Queue
   segment to the next, triggered by soft-cap byte threshold (default 128 MiB) or
-  configurable UTC hour-of-day per D43.1. Each rotation seals the prior segment's Merkle
+  configurable UTC hour-of-day per the design decision. Each rotation seals the prior segment's Merkle
   tree and emits a `SegmentRotation` lifecycle event as leaf 0 of the new segment.
-- **Validation gate** — the prompt 09.07 alignment audit + 09.06 cross-impl + license
+- **Validation gate** — the alignment audit + 09.06 cross-impl + license
   boundary + headers + LICENSE files + READMEs checks. Gates publication of v0.1.0
   artefacts.
 - **Witness proof** — the `.ctp` file produced by CarveTrace Witness or by `carvetrace witness` CLI
@@ -2509,9 +2509,9 @@ A summary of structural changes from v2.3 to v3.0. The full per-section drift au
 - EventSigner placement documented (§6.1): Apache 2.0 reference primitive in
   `carvetrace-sdk-java-core` (moved out of proprietary in 07.06.2).
 - Store public API split documented (§9.1): `io.carvetrace.store.*` public, `io.carvetrace.store.internal.*`
-  internal; per D6 / D41 / `api-classification-FINAL.md`.
+  internal; per the design decision / design-decision / `api-classification-FINAL.md`.
 - Dual payload mode added (§5): inline + by-reference, both shipped at v0.1.0 (PM.01 /
-  D32–D40).
+  design-decision–design-decision).
 - §13 "Out of MVP scope" added: 11 deferred features with explicit trigger-to-revisit
   columns.
 - §T16 Public Transparency Mode removed entirely.
@@ -2555,29 +2555,29 @@ evidence pointer. Cumulative validation evidence: 28/28 cross-impl harness three
 agreement (Java + Python + WASM); 120/120 carvetrace-protocol tests; 157/157 carvetrace-sdk-java-pro
 tests; 381/381 carvetrace-store tests; per-CLI suites green. Per-finding closure log lives
 in `carvetrace-verify-python/findings.md`; per-prompt evidence is preserved in
-`docs/SPEC_DECISIONS.md` (D43–D55, D-CC, D-WASM) and per-repo git history.
+`docs/SPEC_DECISIONS.md` (design-decision–design-decision, D-CC, D-WASM) and per-repo git history.
 
 | Date | Prompt | Decision(s) | Summary | Sections touched | Wire-format impact |
 |---|---|---|---|---|---|
-| 2026-05-09 | 09.06.5 | D43 | Native Mode multi-segment Merkle: rotation triggers (D43.1), within-segment anchor semantics (D43.2 R3), byte-identity preservation (D43.5), rotation seam atomicity (D43.6), leaf-prefix path encoding (D43.8), External Mode single-segment scope (D43.9). Cross-impl harness 28/28. | §3.7, §4.1, §4.2, §4.4 | Additive; CTP §5.2 patched 1.0.0 → 1.0.2. D43.5 byte-identity preserved. |
-| 2026-05-09 | 09.08 | D44 | Aggregation runtime: `ReorderBuffer` interface + Caffeine impl + `AnomalyEmittingEvictionPolicy` (D44.2), `IdempotencyTokenDeriver` (D44.3), `DeduplicationIndex` interface with Store-backed and Embedded impls (D44.4), `AggregationPartial` lifecycle event (D44.5), `@CarveTraceAggregationProducer` runtime (D44.6), `Ordering.CAUSAL` consumer runtime (D44.7). Closes §13.9 deferral. T13 CRDT gossip remains out of scope. | §6.2, §9.2, §9.3 | None at the wire. New lifecycle event type added. |
-| 2026-05-09 | 09.09 | D45 | Embedded query index: three RocksDB column families (D45.1), index-as-chain replay invariant (D45.2), per-producer isolation (D45.3), additive-extensible builder API (D45.4), restart rebuild from chain replay (D45.5), synchronous index writes (D45.6), public/internal classification (D45.7). Public `QueryBuilder` / `QueryResult` API + `carvetrace query` CLI subcommand. Closes §13.7 deferral. | §9.1 | None — derived index, not a wire change. |
-| 2026-05-08 | 09.10 | D46 | Node-to-node mTLS: ECDSA P-256 self-signed X.509 certs per node (D46.1), `TrustEstablishmentPolicy` PUBLIC strategy + TOFC default (D46.2), trust-store-as-CarveTrace-log (D46.3), trust-store distribution via cluster join (D46.4), cert rotation with retire TTL (D46.5), cert auto-revoke on expiry (D46.6 — NEW vs v2.3), compromise handling via chain-as-revocation-list (D46.7), `CarveTraceNodeServer.start()` throw fix (D46.8), public/internal classification (D46.9). CLI commands: `carvetrace rotate-node-key`, `carvetrace trust list-nodes`, `carvetrace trust revoke-node`, `carvetrace cluster join`. Closes §13.10 deferral and M3 / F-9. | §9.1 | None — transport security, not chain wire. |
-| 2026-05-08 | 09.11 / 09.11.0a / 09.11.1 | D47 | Annotation runtime: `@CarveProducer` runtime via `ProducerInvoker` (D47.1, distinct from `AggregationProducerProcessor`), `@CarveConsumer` via extended `ConsumerDispatcher` (D47.2), `ChainHeadStore` + `ConsumerCheckpointer` interfaces in `carvetrace-sdk-java-core` (D47.3 cycle-break mirroring D44.4; amended in 09.11.1 — `StoreBackedChainHeadStore` persists the full `ChainHead` triple via `CasStore.compareAndSwapTriple`, closing 09.11 deviation 5 best-effort-zero), Spring Boot integration via `carvetrace-sdk-java-pro-spring-boot-starter` sibling repository (D47.4 revised in 09.11.0a), reflection default + opt-in compile-time scanner (D47.5), public/internal classification (D47.6). Resolves M1 contradiction in pre-09.11 §6.2. | §6.2 | None — runtime placement, not wire. |
-| 2026-05-09 | 09.02.1 | D-CC | Three-way verifier conformance (Java + Python + WASM) on shared 28-fixture corpus (D-CC1), corpus stays in `carvetrace-verify-python` (D-CC2), WASM runs via Node.js target not browser (D-CC3), customer-facing byte-identical guarantee in `carvetrace-verify` README (D-CC4). Phase 3 ports D43.8 leaf-prefix path encoding into the WASM verifier; conformance reaches 28/28 three-way. | §7.7 | None — conformance contract over the existing wire. |
-| 2026-05-09 | 09.13 | D49 | Multi-party signing: REQUIRED_ALL + THRESHOLD event semantics (D49.1, D49.2), canonical preimage extension with `multi_party_indicator` + `additional_signers` + optional `threshold_required` (D49.3 — NONE preserves D43.5 byte-identity), signature-list storage layer (D49.4), per-mode verification semantics with binary PASS/FAIL (D49.5), `MultiPartyEventSigner` + `MultiPartySignedEvent.aggregate` API in `carvetrace-sdk-java-core` (D49.6), `@CarveProducer.coSigners` + `thresholdSigners` + `thresholdRequired` annotation surface with synchronous in-process aggregator (D49.7). Vectors at `carvetrace-verify-python/tests/fixtures/multi-party-vectors.json`. | §3.1, §3.3, §3.4, §6.1, §6.2 | Additive multi-party block when opted in; CTP patched 1.0.2 → 1.1.0. NONE-mode events remain byte-identical. |
-| 2026-05-10 | 09.14 | D50 | External time anchoring: `external.time-anchor` lifecycle event with RFC 3161 token + chain-head digest + TSA identity + HLC (D50.1), TSA configuration surface with default DigiCert + FreeTSA + customer-TSA endpoints (D50.2), opt-in cadence-driven scheduler with non-blocking TSA-failure handling (D50.3), event-level verification with attribution `external_time_anchor_invalid` (D50.4), bundled-roots + custom + JVM-fallback trust model (D50.5), `carvetrace anchor` CLI commands trigger / status / verify (D50.6). Vectors at `carvetrace-verify-python/tests/fixtures/anchor-vectors.json`; full RFC 3161 verification gated to Java + Python in v0.1.0. | §3.7, §3.8, §7.4 | Additive lifecycle event type; CTP patched 1.1.0 → 1.1.1 (new §7 anchor verification step). Chains without anchoring remain byte-identical. |
-| 2026-05-10 | 09.15 | D51 | Enumeration-based proofs of non-existence: walk-and-filter prover model (D51.1, cryptographic non-membership deferred to v0.2.0); five-primitive predicate language `SchemaHashMatches` / `IntendedAfterContains` / `SignedBy` / `PayloadContainsPattern` + `And` / `Or` (D51.2); `NonExistenceProver.prove(Path, Iterable<CarveEvent>, long, long, NonExistencePredicate)` API (D51.3); range-coverage check throws on out-of-range queries (D51.4); `carvetrace non-existence verify` CLI with `key=<hex>` AND/OR DSL (D51.5). Implemented in `io.carvetrace.verify.nonexistence` (Apache 2.0) + `io.carvetrace.cli.nonexistence` (proprietary). | §7.8 | None — verifier-side, no wire change. |
-| 2026-05-10 | 09.16 | D52 | Hardware-backed key management via PKCS#11: opt-in `Pkcs11EventSigner` in `carvetrace-sdk-java-core` whose signature bytes are byte-identical to the software signer (D52.1, verifiers unchanged → D-CC unaffected); shared YAML configuration shape across Witness / Store / Spring starter with PIN sourced from env var (D52.2); on-HSM key generation via JCA `KeyPairGenerator.getInstance("EC", provider)` (D52.3); validated targets AWS CloudHSM + Google Cloud HSM + Azure Dedicated HSM + SoftHSM2, on-prem HSMs architecturally supported but unvalidated (D52.4); public `EventSigner` API unchanged (D52.5); SoftHSM2-gated tests via `@EnabledIfSoftHsmAvailable` (D52.6). | §3.6, §6.1, §6.5 | None — signature bytes are byte-identical to the software path. |
-| 2026-05-10 | 09.12 v2 | D48 | Post-09.06.5 implementation decisions consolidation: cross-reference entry collecting D44 (aggregation runtime), D45 (query index), D46 (mTLS), D47 (annotation runtime), D49 (multi-party signing), D50 (external time anchoring), D51 (proof of non-existence), D52 (PKCS#11 hardware keys) as the v0.1.0 commercial-layer architecture. Strategic positioning locked: S1 / S5 / S20 / S21 / S22. §13.7, §13.9, §13.10 removed (shipped); §13.1 reframed to v0.2.0 commitment; §13.12 (privacy) and §13.13 (anomaly detection) added. | Appendix D; §13 cleanup; STRATEGY_DECISIONS S1, S5, S20, S21, S22. | None. |
-| 2026-05-09 | 09.17 | D53, D-WASM | Evidence summary presentation layer: `EvidenceSummary` parallel projection of `VerificationReport` for non-developer audiences (D53.1); six-section content surface — header / chain of custody / cryptographic checks / event manifest / trust model / verifier footer (D53.2); evidence-grade visual discipline (D53.3); browser verifier renders the HTML inline post-verification with `window.print()` Download-PDF button (D53.4); `carvetrace evidence-package` CLI for multi-file ZIP bundling (D53.5); custodian signing leverages D52's `Pkcs11EventSigner` when `--pkcs11-*` flags are set, software key path otherwise (D53.6); license boundary — single-file summary in open layer, multi-file bundling in proprietary `carvetrace-cli` (D53.7); PDF rendering via `com.openhtmltopdf:openhtmltopdf-pdfbox` (D53.8); golden-file HTML tests + PDFBox structural-validity tests (D53.9). D-WASM-1/2/3/4 closes F-15 by porting D49 multi-party preimage and D50 anchor codec to Rust/WASM (full RFC 3161 in WASM deferred). | §7.4, §7.9, §7.3 | Presentation-layer only. CTP bumped 1.1.1 → 1.1.2 to reference the evidence summary as a legitimate verifier output mode (verification procedure bytes unchanged). |
-| 2026-05-10 | 09.05 (Witness) + 09.07.3 (SDK) | D54 | Resilience patterns. Witness-side (D54.1–D54.4): Resilience4j retry + per-attempt timeout around `EventSource.start` Kafka/CDC poll and `ProofWriter.write` S3/filesystem write; circuit breaker not used at the witness boundary in v0.1.0; optional `resilience:` YAML config block; `WitnessMetrics` SPI with five operational counters; decorator placement in `witness-core`. SDK-side closure (D54.5 deferred at 09.05; closed at 09.07.3 under D54.7–D54.9 as no-op): SDK does not ship a gRPC client in v0.1.0. Forward-compatible kit ships under `io.carvetrace.sdk.pro.resilience` (`DefaultGrpcResilienceConfig`, `RetryableSinkClassifier` with conservative don't-retry-unknown default per D54.8, `ResilientEventSink` decorator); `CarveTraceMetrics` (D47.6) gains `recordSinkRetry` / `recordSinkTimeout` / `recordSinkCircuitBreakerTransition` (D54.9). Closes F-13. | §1, §6.2 | None. |
-| 2026-05-10 | 09.07.4 | D55 | `carvetrace-cli` distribution channels: container-embedded (Channel 1), standalone signed jar in delivery package (Channel 2), customer-internal Maven (Channel 3) per D55.1; per-customer-profile selection matrix (D55.2); GPG verification documented as prerequisite (D55.3). Closes M2. | §10.2.1, §10.3 | None. |
-| 2026-05-09 | 09.07.1.1 | D47.1c, D47.2c, D47.4c, D47.5c | F-16 closure (lifecycle-event emission wiring inside the existing D47 surface). `CarveTraceRuntime.emitLifecycle(...)` + `CarveTraceAnnotationRegistrar` emit `producer.registered` once per producer-id (D47.1c); `ConsumerDispatcher.halted` + composed registrar reporter emit `consumer.error` AND halt the dispatcher on first handler exception (D47.2c); `CarveTraceRuntime.shutdown()` / `AutoCloseable` + Spring `CarveTraceRuntimeShutdownLifecycle` (`SmartLifecycle` + `DisposableBean`) emit `producer.suspended` per registered producer-id on graceful shutdown (D47.4c); §6.2 prose verified accurate post-fix (D47.5c). Five `@Disabled` integration tests in `carvetrace-sdk-java-pro-spring-boot-starter` re-enabled and pass green. | §6.2 | None — wiring fix inside an existing surface. |
-| 2026-05-10 | 09.07.1.2 | D50.7–D50.12 | F-17 closure (production wire-up of D50 external time anchoring on the Store side). `CarveTraceNodeServer.start(...)` constructs a `DefaultStoreChainHeadProvider`, an `HttpStoreTsaClient` posting RFC 3161 `TimeStampReq` to the configured TSA, and a `DefaultStoreAnchorEmitter` that builds the anchor payload via `ExternalTimeAnchorCodec.encode(...)` and appends it through the new `ProducerContext.writeLifecycleEvent(payload, schemaHash)` API. `CarveTraceNodeServerConfig.Builder` defaults `timeAnchoring` to enabled with FreeTSA primary + DigiCert fallback at 24h cadence (D50.8). Operator-facing stderr notice fires under bundled defaults (D50.10). `MockTsaServer` in tests via BC TSP behind JDK `HttpServer` on 127.0.0.1 (D50.9). Phase 9 broader-codec re-audit (D50.12) surfaces F-18 (`AggregationPartialCodec` lacks production caller). | §3.8, §9.5 | None — anchors continue to be ordinary chain leaves with the existing schema hash; cross-impl conformance vectors remain green. |
-| 2026-05-10 | 09.07.1.3 | D44.8, D44.9 | F-18 closure (production wire-up of `aggregation.partial` lifecycle emission on the SDK side). `AggregationProducerProcessor` fires the new `PartialAggregationEmitter` SPI after every persisted checkpoint and once per replay during `recover()`. Default `DefaultPartialAggregationEmitter` routes through `CarveTraceRuntime.emitLifecycle(...)` (same seam as D47.1c). D44.8 — checkpoint-then-emit (emit failures log/meter and continue; checkpoint is durable source of truth). D44.9 — replay byte-determinism (a restart that re-emits via `recover()` produces a byte-identical `AggregationPartial` proto payload, anchored on `PartialState.foldedInputHashes()` accessor). On-disk RocksDB checkpoint format (D44.5) unchanged at format version 1. `AggregationProducerProcessor.Builder.partialEmitter(...)` defaults to `noop()` for backward compat. Four new tests in `AggregationPartialEmissionTest`; existing 153 SDK pro tests stay green. Phase 6 broader-codec re-audit confirmed every lifecycle codec in `carvetrace-protocol` now has at least one production caller. | §6.2 | None — no on-disk format change, no wire-format change to existing events, no cross-impl harness fixture refresh required. |
-| 2026-05-11 | 09.07.6 | F-19 closure (Witness-side anchor scaffolding deletion) | Witness-side D50 anchor scaffolding shipped in 09.14 Phase 4 (`AnchorEmitter`, `ChainHeadProvider`, `TsaClient`, `HttpTsaClient`, `TimeAnchorScheduler`, `TimeAnchoringConfig` under `io.carvetrace.witness.core.anchor`) had no production implementations and was never wired into `WitnessServerApplication.run(...)`. Inspection established that wiring is structurally blocked at the v0.1.0 CTP file format (no per-leaf `schema_hash` field on the witness path → anchor leaves cannot be discovered by `OwpVerifier` / `Rfc3161AnchorVerifier`). Per the "wire it or delete it" rule, the witness-side scaffolding was deleted; v0.1.0 anchoring ships only on the Store side (D50.7) where it is end-to-end verifiable. §2 narrative updated to "periodic anchor scheduler in Store" (was "in Witness and Store"). Re-introduction scheduled with a witness CTP format bump (post-MVP, customer-driven). | §2 | None. Store-side anchoring (D50.7) untouched. |
-| 2026-05-11 | 08.05 | D20 RESOLVED | D20 documentation closure. The original D20 carry-over (Apache `carvetrace-sdk-java` / `carvetrace-cli` depending on commercial `io.carvetrace:store-server` at compile time) was already structurally closed by 07.06 (SDK split — `EventProducer` moved to `carvetrace-sdk-java-pro`; `carvetrace-sdk-java-core` has zero `io.carvetrace.store.*` imports) and 09.03 (`carvetrace-cli` flipped to proprietary commercial per `STRATEGY_DECISIONS.md` §S6, making the CLI's continued direct dependency on `io.carvetrace:store-server` commercial → commercial). 08.05 only updates `SPEC_DECISIONS.md` D20 from open to RESOLVED. No `ProducerContext` interface extracted to `carvetrace-protocol` (the original D20 plan): post-07.06 there is no Apache 2.0 caller; D41 / PO.03 already narrowed `ProducerContext.segments()`'s return type to the new `SegmentDirectory` PUBLIC interface. D6-FINDING-1 already RESOLVED at PO.03 / D41. | (none — bookkeeping only) | None. |
+| 2026-05-09 | 09.06.5 | design-decision | Native Mode multi-segment Merkle: rotation triggers, within-segment anchor semantics (design-decision R3), byte-identity preservation, rotation seam atomicity, leaf-prefix path encoding, External Mode single-segment scope. Cross-impl harness 28/28. | §3.7, §4.1, §4.2, §4.4 | Additive; CTP §5.2 patched 1.0.0 → 1.0.2. design-decision byte-identity preserved. |
+| 2026-05-09 | 09.08 | design-decision | Aggregation runtime: `ReorderBuffer` interface + Caffeine impl + `AnomalyEmittingEvictionPolicy`, `IdempotencyTokenDeriver`, `DeduplicationIndex` interface with Store-backed and Embedded impls, `AggregationPartial` lifecycle event, `@CarveTraceAggregationProducer` runtime, `Ordering.CAUSAL` consumer runtime. Closes §13.9 deferral. T13 CRDT gossip remains out of scope. | §6.2, §9.2, §9.3 | None at the wire. New lifecycle event type added. |
+| 2026-05-09 | 09.09 | design-decision | Embedded query index: three RocksDB column families, index-as-chain replay invariant, per-producer isolation, additive-extensible builder API, restart rebuild from chain replay, synchronous index writes, public/internal classification. Public `QueryBuilder` / `QueryResult` API + `carvetrace query` CLI subcommand. Closes §13.7 deferral. | §9.1 | None — derived index, not a wire change. |
+| 2026-05-08 | 09.10 | design-decision | Node-to-node mTLS: ECDSA P-256 self-signed X.509 certs per node, `TrustEstablishmentPolicy` PUBLIC strategy + TOFC default, trust-store-as-CarveTrace-log, trust-store distribution via cluster join, cert rotation with retire TTL, cert auto-revoke on expiry (design-decision — NEW vs v2.3), compromise handling via chain-as-revocation-list, `CarveTraceNodeServer.start()` throw fix, public/internal classification. CLI commands: `carvetrace rotate-node-key`, `carvetrace trust list-nodes`, `carvetrace trust revoke-node`, `carvetrace cluster join`. Closes §13.10 deferral and M3 / F-9. | §9.1 | None — transport security, not chain wire. |
+| 2026-05-08 | 09.11 / 09.11.0a / 09.11.1 | design-decision | Annotation runtime: `@CarveProducer` runtime via `ProducerInvoker` (design-decision, distinct from `AggregationProducerProcessor`), `@CarveConsumer` via extended `ConsumerDispatcher`, `ChainHeadStore` + `ConsumerCheckpointer` interfaces in `carvetrace-sdk-java-core` (design-decision cycle-break mirroring design-decision; amended in 09.11.1 — `StoreBackedChainHeadStore` persists the full `ChainHead` triple via `CasStore.compareAndSwapTriple`, closing 09.11 deviation 5 best-effort-zero), Spring Boot integration via `carvetrace-sdk-java-pro-spring-boot-starter` sibling repository (design-decision revised in 09.11.0a), reflection default + opt-in compile-time scanner, public/internal classification. Resolves M1 contradiction in pre-09.11 §6.2. | §6.2 | None — runtime placement, not wire. |
+| 2026-05-09 | 09.02.1 | D-CC | Three-way verifier conformance (Java + Python + WASM) on shared 28-fixture corpus (D-CC1), corpus stays in `carvetrace-verify-python` (D-CC2), WASM runs via Node.js target not browser (D-CC3), customer-facing byte-identical guarantee in `carvetrace-verify` README (D-CC4). Phase 3 ports design-decision leaf-prefix path encoding into the WASM verifier; conformance reaches 28/28 three-way. | §7.7 | None — conformance contract over the existing wire. |
+| 2026-05-09 | 09.13 | design-decision | Multi-party signing: REQUIRED_ALL + THRESHOLD event semantics, canonical preimage extension with `multi_party_indicator` + `additional_signers` + optional `threshold_required` (design-decision — NONE preserves design-decision byte-identity), signature-list storage layer, per-mode verification semantics with binary PASS/FAIL, `MultiPartyEventSigner` + `MultiPartySignedEvent.aggregate` API in `carvetrace-sdk-java-core`, `@CarveProducer.coSigners` + `thresholdSigners` + `thresholdRequired` annotation surface with synchronous in-process aggregator. Vectors at `carvetrace-verify-python/tests/fixtures/multi-party-vectors.json`. | §3.1, §3.3, §3.4, §6.1, §6.2 | Additive multi-party block when opted in; CTP patched 1.0.2 → 1.1.0. NONE-mode events remain byte-identical. |
+| 2026-05-10 | 09.14 | design-decision | External time anchoring: `external.time-anchor` lifecycle event with RFC 3161 token + chain-head digest + TSA identity + HLC, TSA configuration surface with default DigiCert + FreeTSA + customer-TSA endpoints, opt-in cadence-driven scheduler with non-blocking TSA-failure handling, event-level verification with attribution `external_time_anchor_invalid`, bundled-roots + custom + JVM-fallback trust model, `carvetrace anchor` CLI commands trigger / status / verify. Vectors at `carvetrace-verify-python/tests/fixtures/anchor-vectors.json`; full RFC 3161 verification gated to Java + Python in v0.1.0. | §3.7, §3.8, §7.4 | Additive lifecycle event type; CTP patched 1.1.0 → 1.1.1 (new §7 anchor verification step). Chains without anchoring remain byte-identical. |
+| 2026-05-10 | 09.15 | design-decision | Enumeration-based proofs of non-existence: walk-and-filter prover model (design-decision, cryptographic non-membership deferred to v0.2.0); five-primitive predicate language `SchemaHashMatches` / `IntendedAfterContains` / `SignedBy` / `PayloadContainsPattern` + `And` / `Or`; `NonExistenceProver.prove(Path, Iterable<CarveEvent>, long, long, NonExistencePredicate)` API; range-coverage check throws on out-of-range queries; `carvetrace non-existence verify` CLI with `key=<hex>` AND/OR DSL. Implemented in `io.carvetrace.verify.nonexistence` (Apache 2.0) + `io.carvetrace.cli.nonexistence` (proprietary). | §7.8 | None — verifier-side, no wire change. |
+| 2026-05-10 | 09.16 | design-decision | Hardware-backed key management via PKCS#11: opt-in `Pkcs11EventSigner` in `carvetrace-sdk-java-core` whose signature bytes are byte-identical to the software signer (design-decision, verifiers unchanged → D-CC unaffected); shared YAML configuration shape across Witness / Store / Spring starter with PIN sourced from env var; on-HSM key generation via JCA `KeyPairGenerator.getInstance("EC", provider)`; validated targets AWS CloudHSM + Google Cloud HSM + Azure Dedicated HSM + SoftHSM2, on-prem HSMs architecturally supported but unvalidated; public `EventSigner` API unchanged; SoftHSM2-gated tests via `@EnabledIfSoftHsmAvailable`. | §3.6, §6.1, §6.5 | None — signature bytes are byte-identical to the software path. |
+| 2026-05-10 | 09.12 v2 | design-decision | Post-09.06.5 implementation decisions consolidation: cross-reference entry collecting design-decision (aggregation runtime), design-decision (query index), design-decision (mTLS), design-decision (annotation runtime), design-decision (multi-party signing), design-decision (external time anchoring), design-decision (proof of non-existence), design-decision (PKCS#11 hardware keys) as the v0.1.0 commercial-layer architecture. Strategic positioning locked: S1 / S5 / S20 / S21 / S22. §13.7, §13.9, §13.10 removed (shipped); §13.1 reframed to v0.2.0 commitment; §13.12 (privacy) and §13.13 (anomaly detection) added. | Appendix D; §13 cleanup; STRATEGY_DECISIONS S1, S5, S20, S21, S22. | None. |
+| 2026-05-09 | 09.17 | design-decision, D-WASM | Evidence summary presentation layer: `EvidenceSummary` parallel projection of `VerificationReport` for non-developer audiences; six-section content surface — header / chain of custody / cryptographic checks / event manifest / trust model / verifier footer; evidence-grade visual discipline; browser verifier renders the HTML inline post-verification with `window.print()` Download-PDF button; `carvetrace evidence-package` CLI for multi-file ZIP bundling; custodian signing leverages design-decision's `Pkcs11EventSigner` when `--pkcs11-*` flags are set, software key path otherwise; license boundary — single-file summary in open layer, multi-file bundling in proprietary `carvetrace-cli`; PDF rendering via `com.openhtmltopdf:openhtmltopdf-pdfbox`; golden-file HTML tests + PDFBox structural-validity tests. D-WASM-1/2/3/4 closes F-15 by porting design-decision multi-party preimage and design-decision anchor codec to Rust/WASM (full RFC 3161 in WASM deferred). | §7.4, §7.9, §7.3 | Presentation-layer only. CTP bumped 1.1.1 → 1.1.2 to reference the evidence summary as a legitimate verifier output mode (verification procedure bytes unchanged). |
+| 2026-05-10 | 09.05 (Witness) + 09.07.3 (SDK) | design-decision | Resilience patterns. Witness-side (design-decision–design-decision): Resilience4j retry + per-attempt timeout around `EventSource.start` Kafka/CDC poll and `ProofWriter.write` S3/filesystem write; circuit breaker not used at the witness boundary in v0.1.0; optional `resilience:` YAML config block; `WitnessMetrics` SPI with five operational counters; decorator placement in `witness-core`. SDK-side closure (design-decision deferred at 09.05; closed at 09.07.3 under design-decision–design-decision as no-op): SDK does not ship a gRPC client in v0.1.0. Forward-compatible kit ships under `io.carvetrace.sdk.pro.resilience` (`DefaultGrpcResilienceConfig`, `RetryableSinkClassifier` with conservative don't-retry-unknown default per the design decision, `ResilientEventSink` decorator); `CarveTraceMetrics` gains `recordSinkRetry` / `recordSinkTimeout` / `recordSinkCircuitBreakerTransition`. Closes F-13. | §1, §6.2 | None. |
+| 2026-05-10 | 09.07.4 | design-decision | `carvetrace-cli` distribution channels: container-embedded (Channel 1), standalone signed jar in delivery package (Channel 2), customer-internal Maven (Channel 3) per the design decision; per-customer-profile selection matrix; GPG verification documented as prerequisite. Closes M2. | §10.2.1, §10.3 | None. |
+| 2026-05-09 | 09.07.1.1 | design-decision.1c, design-decision.2c, design-decision.4c, design-decision.5c | F-16 closure (lifecycle-event emission wiring inside the existing design-decision surface). `CarveTraceRuntime.emitLifecycle(...)` + `CarveTraceAnnotationRegistrar` emit `producer.registered` once per producer-id (design-decision.1c); `ConsumerDispatcher.halted` + composed registrar reporter emit `consumer.error` AND halt the dispatcher on first handler exception (design-decision.2c); `CarveTraceRuntime.shutdown()` / `AutoCloseable` + Spring `CarveTraceRuntimeShutdownLifecycle` (`SmartLifecycle` + `DisposableBean`) emit `producer.suspended` per registered producer-id on graceful shutdown (design-decision.4c); §6.2 prose verified accurate post-fix (design-decision.5c). Five `@Disabled` integration tests in `carvetrace-sdk-java-pro-spring-boot-starter` re-enabled and pass green. | §6.2 | None — wiring fix inside an existing surface. |
+| 2026-05-10 | 09.07.1.2 | design-decision–design-decision | F-17 closure (production wire-up of design-decision external time anchoring on the Store side). `CarveTraceNodeServer.start(...)` constructs a `DefaultStoreChainHeadProvider`, an `HttpStoreTsaClient` posting RFC 3161 `TimeStampReq` to the configured TSA, and a `DefaultStoreAnchorEmitter` that builds the anchor payload via `ExternalTimeAnchorCodec.encode(...)` and appends it through the new `ProducerContext.writeLifecycleEvent(payload, schemaHash)` API. `CarveTraceNodeServerConfig.Builder` defaults `timeAnchoring` to enabled with FreeTSA primary + DigiCert fallback at 24h cadence. Operator-facing stderr notice fires under bundled defaults. `MockTsaServer` in tests via BC TSP behind JDK `HttpServer` on 127.0.0.1. Phase 9 broader-codec re-audit surfaces F-18 (`AggregationPartialCodec` lacks production caller). | §3.8, §9.5 | None — anchors continue to be ordinary chain leaves with the existing schema hash; cross-impl conformance vectors remain green. |
+| 2026-05-10 | 09.07.1.3 | design-decision, design-decision | F-18 closure (production wire-up of `aggregation.partial` lifecycle emission on the SDK side). `AggregationProducerProcessor` fires the new `PartialAggregationEmitter` SPI after every persisted checkpoint and once per replay during `recover()`. Default `DefaultPartialAggregationEmitter` routes through `CarveTraceRuntime.emitLifecycle(...)` (same seam as design-decision.1c). design-decision — checkpoint-then-emit (emit failures log/meter and continue; checkpoint is durable source of truth). design-decision — replay byte-determinism (a restart that re-emits via `recover()` produces a byte-identical `AggregationPartial` proto payload, anchored on `PartialState.foldedInputHashes()` accessor). On-disk RocksDB checkpoint format unchanged at format version 1. `AggregationProducerProcessor.Builder.partialEmitter(...)` defaults to `noop()` for backward compat. Four new tests in `AggregationPartialEmissionTest`; existing 153 SDK pro tests stay green. Phase 6 broader-codec re-audit confirmed every lifecycle codec in `carvetrace-protocol` now has at least one production caller. | §6.2 | None — no on-disk format change, no wire-format change to existing events, no cross-impl harness fixture refresh required. |
+| 2026-05-11 | 09.07.6 | F-19 closure (Witness-side anchor scaffolding deletion) | Witness-side design-decision anchor scaffolding shipped in 09.14 Phase 4 (`AnchorEmitter`, `ChainHeadProvider`, `TsaClient`, `HttpTsaClient`, `TimeAnchorScheduler`, `TimeAnchoringConfig` under `io.carvetrace.witness.core.anchor`) had no production implementations and was never wired into `WitnessServerApplication.run(...)`. Inspection established that wiring is structurally blocked at the v0.1.0 CTP file format (no per-leaf `schema_hash` field on the witness path → anchor leaves cannot be discovered by `OwpVerifier` / `Rfc3161AnchorVerifier`). Per the "wire it or delete it" rule, the witness-side scaffolding was deleted; v0.1.0 anchoring ships only on the Store side where it is end-to-end verifiable. §2 narrative updated to "periodic anchor scheduler in Store" (was "in Witness and Store"). Re-introduction scheduled with a witness CTP format bump (post-MVP, customer-driven). | §2 | None. Store-side anchoring untouched. |
+| 2026-05-11 | 08.05 | design-decision RESOLVED | design-decision documentation closure. The original design-decision carry-over (Apache `carvetrace-sdk-java` / `carvetrace-cli` depending on commercial `io.carvetrace:store-server` at compile time) was already structurally closed by 07.06 (SDK split — `EventProducer` moved to `carvetrace-sdk-java-pro`; `carvetrace-sdk-java-core` has zero `io.carvetrace.store.*` imports) and 09.03 (`carvetrace-cli` flipped to proprietary commercial per `STRATEGY_DECISIONS.md` §S6, making the CLI's continued direct dependency on `io.carvetrace:store-server` commercial → commercial). 08.05 only updates `SPEC_DECISIONS.md` design-decision from open to RESOLVED. No `ProducerContext` interface extracted to `carvetrace-protocol` (the original design-decision plan): post-07.06 there is no Apache 2.0 caller; design-decision / PO.03 already narrowed `ProducerContext.segments()`'s return type to the new `SegmentDirectory` PUBLIC interface. design-decision-FINDING-1 already RESOLVED at PO.03 / design-decision. | (none — bookkeeping only) | None. |
 
 **Tagging deferral.** This document is the v3.0 baseline + post-v3.0 in-place
 absorption. The git tag for v3.0 is gated on the 09.07 alignment audit closure
@@ -2586,8 +2586,8 @@ later operation. Customer-visible spec stays at v3.0 — wire-format compatibili
 unchanged across the post-v3.0 additions tabulated above (cross-impl harness 28/28
 three-way agreement is the executable proof).
 
-**Per-prompt evidence pointers.** `docs/SPEC_DECISIONS.md` (D43–D55, D-CC, D-WASM,
-D48), per-repo git history, `carvetrace-verify-python/findings.md` closure log.
+**Per-prompt evidence pointers.** `docs/SPEC_DECISIONS.md` (design-decision–design-decision, D-CC, D-WASM,
+design-decision), per-repo git history, `carvetrace-verify-python/findings.md` closure log.
 
 
 ---

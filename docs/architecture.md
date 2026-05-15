@@ -94,7 +94,7 @@ v3.0 fixtures pass v3.1 verifiers byte-for-byte.
 - **Signature:** ECDSA P-256 (secp256r1)
 - **Key fingerprint:** SHA-256 of DER `SubjectPublicKeyInfo`
 - **HLC:** Hybrid Logical Clock, monotonically increasing per producer
-- **Multi-party signing:** D49 — `NONE` (single signer, default), `REQUIRED_ALL`, `THRESHOLD`
+- **Multi-party signing:**  `NONE` (single signer, default), `REQUIRED_ALL`, `THRESHOLD`
 
 ## Test invariants
 
