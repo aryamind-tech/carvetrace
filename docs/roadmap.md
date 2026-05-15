@@ -62,6 +62,51 @@ doc summarises across them.
 - **Helm chart publication to Artifact Hub** — skeleton ships in repo
   but not packaged or pushed.
 
+## v0.2.2 — shipped 2026-05-15
+
+- **Embedded web UI** in `carvetrace-cli` via the new `serve`
+  subcommand. Single fat JAR distribution: customer runs
+  `java -jar carvetrace-cli.jar serve --carve-data <path>` and a
+  Spring Boot server starts with an embedded React + Vite + TypeScript
+  SPA. Local-only by default (binds 127.0.0.1).
+- **`carvetrace-ui-web`** new repo: React 18 + Vite 5 + TypeScript +
+  Tailwind. 10 pages (Dashboard, Events, Event detail, Reconcile
+  wizard, Reconcile result, Reports, Verify, Prove event, TSA
+  anchoring, Settings). Industry-standard tooling, no exotic
+  dependencies. Bundle size ~290 KB JS / 17 KB CSS.
+- **8 REST controllers** in `carvetrace-cli/server/controller/`:
+  Events, Chain, Reconcile, Reports, Verify, Prove-event, Anchor,
+  Settings. RFC 7807 problem-detail error responses.
+- **3 documentation files** at `carvetrace/docs/`: web-ui-guide.md
+  (user), web-ui-api.md (REST reference), web-ui-development.md
+  (extension guide).
+- **Maven `frontend-maven-plugin`** integration so `mvn package`
+  downloads Node 20, builds the SPA, copies to
+  `classpath:/static/`, and shades into the single fat JAR
+  (`target/onde`, ~137 MB).
+
+### v0.2.2 — known deferrals
+
+- **Reconcile/Report/Spotlight/Manual-anchor REST endpoints** return
+  stubbed responses. Architecture wired (job submission, async
+  execution, polling, download URLs); full integration of
+  `ReconcileRunner` / `CanonicalReportBuilder` / `SpotlightProofBuilder`
+  / `TsaAnchorService` deferred to v0.2.3.
+- **Verify-with-public-key** flow on the web UI — use
+  `carvetrace verify --public-key` CLI for full attestation crypto
+  until v0.2.3.
+- **`/actuator/prometheus`** exposure has a transitive-dep wiring
+  issue in this shaded build (`PrometheusScrapeEndpoint` doesn't
+  register). The producer-side metrics catalogued in
+  `observability-guide.md` still fire; for production Prometheus
+  scrape use the producer JVM + Spring Boot starter, not the `serve`
+  server.
+- **WebSocket progress streaming** — reserved at `/ws/v1/**` but not
+  wired. Reconcile/Report result pages poll via HTTP every second
+  instead. Switch to WebSocket lands in v0.3 once long-ops genuinely
+  exceed 2-second thresholds.
+- **No authentication** — local-only is the v0.2.2 security model.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

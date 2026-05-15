@@ -20,6 +20,17 @@ It boots a sample producer, captures 25 synthetic AI-inference events,
 emits a `.ctp` witness-proof, then verifies the proof with the standalone
 CLI. The script's tail prints the verification verdict.
 
+## Web UI (v0.2.2)
+
+For a browser-based view of a running producer's chain:
+
+```bash
+java -jar carvetrace-cli.jar serve --carve-data /var/lib/carvetrace
+```
+
+Opens at `http://127.0.0.1:8080/`. Local-only by default. See
+[`docs/web-ui-guide.md`](docs/web-ui-guide.md) for the full guide.
+
 ## Repo map
 
 This is the meta-repo. The product surface is split across sibling
@@ -56,6 +67,9 @@ directories under `/home/othman/projects/carvetrace-*`:
 | [`docs/cloud/azure-deployment.md`](docs/cloud/azure-deployment.md) | Azure-specific guide. |
 | [`docs/cloud/gcp-deployment.md`](docs/cloud/gcp-deployment.md) | GCP-specific guide. |
 | [`docs/cloud/kubernetes-deployment.md`](docs/cloud/kubernetes-deployment.md) | Cloud-agnostic Kubernetes. |
+| [`docs/web-ui-guide.md`](docs/web-ui-guide.md) | Embedded web UI (`serve` command) user guide. |
+| [`docs/web-ui-api.md`](docs/web-ui-api.md) | Web UI REST API reference. |
+| [`docs/web-ui-development.md`](docs/web-ui-development.md) | Web UI developer / extension guide. |
 | [`docs/roadmap.md`](docs/roadmap.md) | What's shipped / deferred / pending. |
 | [`docs/onde-decommission.md`](docs/onde-decommission.md) | 2026-05-15 Onde→CarveTrace migration runbook. |
 
