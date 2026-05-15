@@ -19,6 +19,75 @@ follow RFC 7807 Problem Details:
 }
 ```
 
+## Authentication and roles
+
+CarveTrace v0.2.3 enforces role-based access control via reverse-proxy
+auth headers ; see [`auth-deployment-guide.md`](auth-deployment-guide.md).
+
+Three roles : VIEWER (read-only), OPERATOR (run/generate), ADMIN
+(system operations). Each endpoint tags the minimum role required.
+
+Auth-related error envelopes :
+
+```json
+// 401 — no auth headers reached the server.
+{
+  "type": "https://carvetrace.com/errors/unauthorized",
+  "title": "Authentication required",
+  "status": 401,
+  "detail": "Authentication required. Configure a reverse proxy with SSO + role group claims, or run with --bind 127.0.0.1 for local-only access.",
+  "instance": "/api/v1/reconcile"
+}
+
+// 403 — authenticated but role is insufficient.
+{
+  "type": "https://carvetrace.com/errors/forbidden",
+  "title": "Insufficient permissions",
+  "status": 403,
+  "detail": "This operation requires the OPERATOR role. Your assigned role is VIEWER.",
+  "instance": "/api/v1/reconcile",
+  "requiredRole": "OPERATOR",
+  "currentRole": "VIEWER"
+}
+```
+
+### `GET /api/v1/auth/me`
+
+Returns the current user, role, group memberships, and the flat list of
+operation names the SPA queries via `useCanPerform`.
+
+```json
+{
+  "username": "alice@example.com",
+  "role": "OPERATOR",
+  "groups": ["compliance-officers"],
+  "permittedOperations": [
+    "view_events", "view_reports", "view_anchors", "view_settings",
+    "verify_file", "run_reconcile", "generate_report", "generate_spotlight"
+  ]
+}
+```
+
+### Role matrix
+
+| Endpoint                                            | Method | Role     |
+|-----------------------------------------------------|--------|----------|
+| `/api/v1/auth/me`                                   | GET    | any auth |
+| `/api/v1/events`, `/{hash}`, `/by-tx/*`             | GET    | VIEWER   |
+| `/api/v1/chain/status`                              | GET    | VIEWER   |
+| `/api/v1/verify`                                    | POST   | VIEWER   |
+| `/api/v1/reconcile`                                 | POST   | OPERATOR |
+| `/api/v1/reconcile/{id}`, `/history`                | GET    | VIEWER   |
+| `/api/v1/reports`                                   | POST   | OPERATOR |
+| `/api/v1/reports/{id}`, `/history`, `/{id}/download`| GET    | VIEWER   |
+| `/api/v1/prove-event`                               | POST   | OPERATOR |
+| `/api/v1/prove-event/{id}/download`                 | GET    | VIEWER   |
+| `/api/v1/anchors`, `/latest`                        | GET    | VIEWER   |
+| `/api/v1/anchors/manual`                            | POST   | ADMIN    |
+| `/api/v1/settings`                                  | GET    | VIEWER   |
+| `/actuator/health`                                  | GET    | public   |
+| `/actuator/**`                                      | GET    | ADMIN    |
+
 ## Events
 
 ### `GET /api/v1/events`

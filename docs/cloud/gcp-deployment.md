@@ -147,3 +147,22 @@ helm install carvetrace-prod ./deploy/helm/carvetrace \
   --set podAnnotations."monitoring\.googleapis\.com/port"=8080 \
   --set podAnnotations."monitoring\.googleapis\.com/path"=/actuator/prometheus
 ```
+
+## Authentication and RBAC (v0.2.3)
+
+GCP-native paths :
+
+1. **Cloud Run + IAP** (Identity-Aware Proxy). IAP forwards
+   `X-Goog-Authenticated-User-Email` ; pair it with an `oauth2-proxy`
+   sidecar configured for the Google provider to convert into the canonical
+   `X-Auth-Request-*` headers CarveTrace expects.
+
+2. **GKE + oauth2-proxy sidecar**. Same pattern as the Kubernetes guide ;
+   bind CarveTrace to `127.0.0.1` and let the proxy handle the OIDC flow
+   against Google Workspace.
+
+Group claims in Google Workspace require either Cloud Identity Premium
+(for group membership claims via the Cloud Identity API + the
+`--google-group` oauth2-proxy flag) OR a domain-wide single-role model
+via `oauth2-proxy --email-domain=example.com`. See the Google Workspace
+section of [`../auth-deployment-guide.md`](../auth-deployment-guide.md).

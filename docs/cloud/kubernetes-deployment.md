@@ -192,6 +192,51 @@ templated values for image / storage / secrets / monitoring. The
 README in that directory documents the configurable surface; customers
 adapt for their cluster.
 
+## Authentication and RBAC (v0.2.3)
+
+The producer pod ships an embedded web UI which v0.2.3 exposes behind
+RBAC. The recommended Kubernetes pattern is to deploy `oauth2-proxy` as
+a sidecar in the same pod and route ingress through it ; CarveTrace
+itself binds to `127.0.0.1` so the proxy is the only thing that can
+reach it.
+
+```yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.6.0
+          args:
+            - --provider=oidc
+            - --oidc-issuer-url=https://your-idp.example.com
+            - --upstream=http://127.0.0.1:8080/
+            - --http-address=0.0.0.0:4180
+            - --set-xauthrequest=true
+            - --scope=openid profile email groups
+          envFrom:
+            - secretRef: { name: oauth2-proxy-secrets }
+          ports:
+            - { containerPort: 4180 }
+
+        - name: carvetrace
+          image: aryamind/carvetrace-cli:0.2.3
+          args:
+            - serve
+            - --carve-data=/data
+            - --bind=127.0.0.1
+            - --rbac-enabled
+            - --rbac-header-source=oauth2-proxy
+```
+
+The Service points at port 4180 (the proxy). The full IdP-specific setup
+(Okta / Azure AD / Keycloak / Google) + the role/group mapping live in
+[`../auth-deployment-guide.md`](../auth-deployment-guide.md).
+
+For a Traefik-native cluster, use a `forwardAuth` middleware against
+oauth2-proxy and point `--rbac-header-source=traefik` so CarveTrace reads
+`X-Forwarded-User` + `X-Forwarded-Groups`.
+
 ## What's NOT in v0.2.0
 
 - **Operator** (CRD + controller for declarative producer lifecycle) —

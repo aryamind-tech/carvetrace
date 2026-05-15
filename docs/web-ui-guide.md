@@ -1,8 +1,34 @@
 # CarveTrace Web UI — user guide
 
-CarveTrace v0.2.2 ships with an embedded web UI inside `carvetrace-cli`.
+CarveTrace v0.2.3 ships with an embedded web UI inside `carvetrace-cli`.
 The same fat JAR that customers use as the operator CLI also serves a
-local browser interface for compliance officers and DevOps.
+local browser interface for compliance officers and DevOps. Enterprise
+deployments authenticate against your existing SSO via a reverse proxy
+(oauth2-proxy / Traefik forward-auth / nginx auth_request) ; the embedded
+server reads the proxy-injected headers and enforces a three-tier role
+model (VIEWER / OPERATOR / ADMIN). See
+[`auth-deployment-guide.md`](auth-deployment-guide.md) for the proxy
+setup, the IdP-specific walkthroughs, and the role/group mapping.
+
+## Authentication and access control
+
+* **Local development** (default) : `--bind 127.0.0.1` with no auth headers
+  auto-promotes the request to ADMIN. The TopBar shows `local-dev / ADMIN`.
+
+* **Enterprise deployment** : run behind a reverse proxy. The proxy
+  authenticates the user against your IdP (Okta / Azure AD / Keycloak /
+  Google) and forwards `X-Auth-Request-User` + `X-Auth-Request-Groups`
+  (oauth2-proxy convention) or `X-Forwarded-User` + `X-Forwarded-Groups`
+  (Traefik convention) headers. CarveTrace maps the user's groups to a
+  role via the `carvetrace.rbac.role-mappings` block in `application.yml`.
+
+* **Refusal contract** : binding to a non-loopback address with RBAC
+  disabled refuses to start unless you explicitly pass `--i-accept-no-auth`
+  (dangerous, dev-only). See the StartupSecurityCheck error message for
+  the three safe deployment patterns.
+
+The Settings page surfaces the resolved role + producer fingerprint so
+operators can quickly verify their identity.
 
 ## Quick start
 
@@ -21,6 +47,12 @@ Optional flags:
 --producer-id default        Default producer id label.
 --shard-id 0                 Shard id label.
 --public-key <pem>           Optional PEM public key for verify-with-signature flows.
+--signing-key <pem>          Optional PEM private key (PKCS#8). Required for /reports
+                             to emit signed canonical reports.
+--tsa-provider name=url      Repeatable. Required for /anchors/manual.
+--rbac-enabled               Enable RBAC (default true ; negate with --no-rbac-enabled).
+--rbac-header-source         oauth2-proxy | traefik | custom (default oauth2-proxy).
+--i-accept-no-auth           DANGEROUS — allow non-loopback bind without RBAC.
 ```
 
 Press Ctrl+C to stop the server cleanly.

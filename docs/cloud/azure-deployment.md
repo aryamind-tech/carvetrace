@@ -140,3 +140,24 @@ helm install carvetrace-prod ./deploy/helm/carvetrace \
   --set secret.csi.provider=azure \
   --set secret.csi.providerClass=carvetrace-keys
 ```
+
+## Authentication and RBAC (v0.2.3)
+
+Azure-native pattern : **App Service** Easy Auth in front of the CarveTrace
+container forwards Azure AD identity headers. For the AKS path (preferred
+when you also run other workloads), deploy `oauth2-proxy` as a sidecar
+with the Microsoft Entra ID provider and bind CarveTrace to `127.0.0.1`.
+
+```
+oauth2-proxy args:
+  --provider=oidc
+  --oidc-issuer-url=https://login.microsoftonline.com/<tenant>/v2.0
+  --client-id=<carvetrace-app-id>
+  --scope=openid profile email groups
+```
+
+Map Entra ID security groups to CarveTrace roles in `carvetrace.rbac.role-mappings`.
+See [`../auth-deployment-guide.md`](../auth-deployment-guide.md) for the
+Azure AD walkthrough, including the **Token configuration → Add groups
+claim** step which is required so group claims actually land in the ID
+token.

@@ -107,6 +107,50 @@ doc summarises across them.
   exceed 2-second thresholds.
 - **No authentication** — local-only is the v0.2.2 security model.
 
+## v0.2.3 — shipped 2026-05-15
+
+Reverse-proxy authentication + three-tier RBAC (CARVETRACE.AUTH.SHIP).
+
+- **Spring Security** integrated into the embedded `serve` server with
+  a header-based `AuthHeaderFilter` reading `oauth2-proxy` /
+  `traefik forward-auth` / `custom` header sources.
+- **Three roles** : VIEWER (read-only), OPERATOR (run/generate),
+  ADMIN (system operations). Mapped from IdP groups via
+  `carvetrace.rbac.role-mappings` in `application.yml`.
+- **`@PreAuthorize` matrix** on every controller method enforces the
+  contract. RFC 7807 401/403 responses include `requiredRole` +
+  `currentRole` so the frontend can render specific UX.
+- **Audit logging** : dedicated `AUDIT` SLF4J logger emits one-line
+  JSON records on every access decision + every mutating operation
+  (RECONCILE_SUBMITTED / REPORT_SUBMITTED / SPOTLIGHT_GENERATED /
+  TSA_ANCHOR_MANUAL).
+- **Frontend role-aware UI** : SPA polls `GET /api/v1/auth/me`,
+  conditionally renders action buttons via `useCanPerform`, shows
+  `InsufficientPermissions` on locked pages, displays the user + role
+  in the TopBar.
+- **Startup security check** : refuses to start on a non-loopback bind
+  with RBAC disabled unless the operator explicitly passes
+  `--i-accept-no-auth`.
+- **Documentation** : `auth-deployment-guide.md` covers three proxy
+  patterns (oauth2-proxy sidecar, Traefik forwardAuth, nginx
+  auth_request) + four IdP walkthroughs (Okta, Azure AD, Keycloak,
+  Google Workspace). Cloud guides (AWS / Azure / GCP / Kubernetes)
+  each get an auth-integration section pointing at the right cloud-
+  native path.
+- **Tests** : +44 backend (RoleTest, AuthHeaderFilterTest,
+  EndpointAuthorizationTest, AuthControllerTest, StartupSecurityCheckTest,
+  AuditLoggerTest) ; +7 frontend (vitest + @testing-library) for the
+  AuthContext + InsufficientPermissions surface.
+
+### v0.2.3 — known deferrals
+
+- **No fine-grained per-resource ACLs.** Role-tier model is intentionally
+  simple ; resource-level permissions wait for customer feedback in
+  v0.3+.
+- **Frontend test coverage** focused on the AuthContext + hooks layer.
+  Page-level conditional rendering is verified manually via the smoke
+  matrix in `/tmp/carvetrace-auth-shipped.md`.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

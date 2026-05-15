@@ -156,3 +156,24 @@ helm install carvetrace-prod ./deploy/helm/carvetrace \
 ```
 
 See `deploy/helm/carvetrace/values.yaml` for the full surface.
+
+## Authentication and RBAC (v0.2.3)
+
+Two AWS-native paths to put SSO in front of the embedded web UI :
+
+1. **ALB + Cognito User Pool**. Attach a Cognito User Pool to the ALB
+   listener (`actions[0].type = authenticate-cognito`). The ALB forwards
+   `X-Amzn-Oidc-Identity` + `X-Amzn-Oidc-Data` headers ; for the
+   v0.2.3 contract, run an `oauth2-proxy` sidecar that translates these
+   into the canonical `X-Auth-Request-*` headers, OR use
+   `--rbac-header-source=custom` + the AWS header names.
+
+2. **ALB + IAM Identity Center via SAML**. Same shape, but SAML-backed.
+   The user-pool path is simpler if you don't already have a SAML IdP.
+
+For EKS clusters, follow the Kubernetes pattern in
+[`kubernetes-deployment.md`](kubernetes-deployment.md#authentication-and-rbac-v023)
+with `oauth2-proxy` as a sidecar.
+
+Full IdP setup + role/group mapping live in
+[`../auth-deployment-guide.md`](../auth-deployment-guide.md).

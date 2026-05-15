@@ -149,3 +149,54 @@ fully closed:
 The only known-but-deferred technical item is
 `carvetrace_reconcile_anomalies_total{anomaly_type}` (V021.CLEANUP Phase 3.4
 documented this as scheduled for v0.2.2).
+
+## Auth configuration required before customer rollout (v0.2.3)
+
+CarveTrace v0.2.3 introduces three-tier RBAC via reverse-proxy authentication.
+Before rolling out to a customer, the operator must :
+
+1. **Decide on the SSO provider.** Okta / Azure AD / Keycloak / Google
+   Workspace are all supported via OIDC. The customer's existing IdP is the
+   right answer ; CarveTrace doesn't add its own user store.
+
+2. **Configure the IdP application.**
+   - Register an OIDC client with redirect URI
+     `https://<host>/oauth2/callback`.
+   - Ensure the ID token carries a `groups` claim. For Azure AD this requires
+     adding a groups claim under **Token configuration** ; for Okta it
+     requires a groups claim filter in the application's Sign-On settings ;
+     for Keycloak it requires a Group Membership protocol mapper ; for Google
+     Workspace it requires Cloud Identity Premium OR a single-role
+     email-domain model. See [`auth-deployment-guide.md`](auth-deployment-guide.md).
+
+3. **Choose the proxy pattern.**
+   - Kubernetes : `oauth2-proxy` sidecar (recommended).
+   - Traefik : `forwardAuth` middleware against an `oauth2-proxy` service.
+   - Bare-metal / VM : nginx `auth_request` against `oauth2-proxy`.
+
+4. **Map the IdP groups to CarveTrace roles** in `application.yml` :
+   ```yaml
+   carvetrace.rbac.role-mappings:
+     VIEWER:   { groups: [<idp-viewer-group>] }
+     OPERATOR: { groups: [<idp-operator-group>] }
+     ADMIN:    { groups: [<idp-admin-group>] }
+   ```
+
+5. **Test the auth flow before going live.** Use the Phase 7 smoke pattern :
+   ```bash
+   curl -H "X-Auth-Request-User: test@example.com" \
+        -H "X-Auth-Request-Groups: <idp-admin-group>" \
+        http://<bind>:8080/api/v1/auth/me | jq
+   ```
+   Verify the response carries the expected role + `permittedOperations`.
+
+6. **Confirm safe-startup contract.** With RBAC enabled, the
+   StartupSecurityCheck must log
+   `StartupSecurityCheck : public bind (...), RBAC enabled — proxy expected
+   to inject ... authentication headers.` at INFO level. If you see the
+   REFUSING TO START message, fix the config before exposing the port.
+
+7. **Verify audit-log shipping.** The dedicated `AUDIT` SLF4J logger emits
+   single-line JSON records on every access decision + every mutating
+   operation. Wire your log shipper (Fluent Bit, Vector, etc.) to route
+   the `AUDIT` logger to the customer's SIEM.
