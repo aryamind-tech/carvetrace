@@ -2420,6 +2420,35 @@ This section lists factual issues discovered while producing this inventory. Non
 were fixed during inventory production (per the no-modification rule). Each is a
 candidate for v0.1.1 or v0.2 cleanup.
 
+### v0.1.2 ship — RESOLVED issues
+
+Additional items resolved in v0.1.2 (on top of the v0.1.1 fixes below) :
+
+- **Issue 12.5 — Type-index keys used ISO_8859_1 + UTF-8 round-trip on
+  binary hash.** RESOLVED via hex encoding of the hash in the key suffix.
+  Pinned by `TypeIndexHexEncodingTest`.
+- **Issue 12.7 — No public-key auto-discovery convention.**
+  RESOLVED via `PublicKeyDiscovery` helper + integration into
+  `VerifyCommand`. Tries 5 conventional locations before requiring an
+  explicit `--public-key`. Pinned by `PublicKeyDiscoveryTest`.
+- **v0.1.1 limitation — Python verifier limited to JSON envelope.**
+  RESOLVED in `carvetrace-verify-python/report/multi_format.py` — adds
+  HTML / Markdown / JSON parsers (stdlib only) + PDF parser (optional
+  `pypdf` dep). Pinned by `run_multi_format_tests.py` (12 tests).
+- **v0.1.1 limitation — Sample AI app outbox publisher was a no-op stub.**
+  RESOLVED — `sample-ai-inference` now wires a real publisher backed by
+  `RocksDbProducerContext.writeEvent()` when the data-dir property is
+  set ; falls back to stub for tests.
+- **v0.1.1 limitation — TSA trust roots not pinned in
+  `TsaAnchorVerifier`.** RESOLVED via 3-arg
+  `verify(anchor, expectedChainRoot, trustStore)` overload + new
+  `Reason.UNTRUSTED_TSA_CERT`. Self-validating mode preserved as the
+  2-arg overload. Pinned by `TsaAnchorVerifierTrustStoreTest`.
+- **v0.1.1 cosmetic — `OwpFileReader.MAGIC` only accepted OWP1.**
+  RESOLVED — reader now also accepts CTP1 (forward-compat) ; writer
+  continues to emit OWP1 (cross-impl harness preserved). Pinned by
+  `OwpFileReaderMagicTest`.
+
 ### v0.1.1 ship — RESOLVED issues
 
 The following items from the recon documents (REPORT.RECON, RECONCILE.RECON,

@@ -132,13 +132,19 @@ What TSA anchors do NOT protect against :
 
 ## Limitations + future work
 
-v0.1.1 limitations :
+v0.1.2 limitations (down from v0.1.1) :
 
-- Trust roots NOT yet pinned in `TsaAnchorVerifier` — uses self-validating
-  mode (the embedded cert verifies its own signature). Production
-  deployments expecting forensic-grade evidence should additionally pin
-  TSA roots via the existing `TsaTrustStore` API once Phase 4.x adds the
-  pinning hook.
+- ~~Trust roots NOT yet pinned in `TsaAnchorVerifier`.~~ **RESOLVED in v0.1.2.**
+  `TsaAnchorVerifier.verify(anchor, expectedChainRoot, trustStore)` accepts a
+  `TsaTrustStore`. When supplied, the embedded TSA cert MUST equal a cert in
+  the store OR have an issuer DN matching a trusted cert's subject DN ;
+  otherwise rejected with `Reason.UNTRUSTED_TSA_CERT`. The 2-arg overload is
+  preserved for back-compat self-validating mode (useful for in-process test
+  TSAs and dev environments).
+- Full X.509 chain building (CertPathValidator-based path construction with
+  intermediate cert support) deferred to v0.2 — the v0.1.2 issuer-DN match
+  + exact-cert-equality check is sufficient for the typical "pin a small set
+  of well-known TSA root certs" usage pattern.
 - Anchor files persist as flat `.tsaa` per file — at PT1M intervals over
   years this accumulates many small files. v0.2 will add a rollup format.
 - No automatic anchor pruning — operators MUST rotate the anchors dir
