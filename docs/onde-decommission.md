@@ -28,8 +28,8 @@ technical fork.
 | `onde-store` | none — server-side product | ARCHIVED (pre-2026-05-15) |
 | `onde-connect` | none — connector framework, retired | ARCHIVED (pre-2026-05-15) |
 | `onde-contracts` | none — commercial legal artefacts, retained out of repo | ARCHIVED (pre-2026-05-15) |
-| `onde` (meta-repo) | `carvetrace/` (partial mirror) | OPERATOR DECISION — audit/site/tools content not yet fully ported |
-| `onde-license-issuer` | none yet | OPERATOR DECISION — CarveTrace commercial licensing model is TBD |
+| `onde` (meta-repo) | `carvetrace/` (partial mirror) | ARCHIVED 2026-05-15 (V021.CLEANUP Phase 5) — see `/home/othman/projects/onde/ARCHIVE.md` |
+| `onde-license-issuer` | none yet | PENDING OPERATOR DECISION — CarveTrace commercial licensing model is TBD |
 
 ## Repo-archive convention
 
@@ -129,6 +129,18 @@ they were NOT performed by the ONDE.MIGRATE work order.
 - Any prior customer comms that pointed at `verify.onde.io` or
   `https://onde.io` should get a redirect / followup once the new
   domain is registered.
+
+## Operator queue items still pending
+
+### `onde-license-issuer/`
+
+Pre-staged tree for Onde's commercial license issuance pipeline. Not
+archived because CarveTrace's commercial licensing model is pending
+Discovery calls. May be repurposed as `carvetrace-license-issuer/`
+after the commercial model is defined, or retired entirely.
+
+Current state: on disk, no git init, no `ARCHIVE.md` marker. Operator
+decides fate during commercial planning.
 
 ## What WAS done (code-side, no remote impact)
 
