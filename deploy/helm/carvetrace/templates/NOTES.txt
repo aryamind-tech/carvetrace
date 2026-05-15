@@ -1,0 +1,43 @@
+CarveTrace producer deployed!
+
+Release name: {{ .Release.Name }}
+Replicas:     {{ .Values.replicas }} (= number of shards)
+
+Inspect the StatefulSet:
+  kubectl -n {{ .Release.Namespace }} get statefulset {{ include "carvetrace.fullname" . }}
+
+Watch the pods come up:
+  kubectl -n {{ .Release.Namespace }} get pods -l app={{ include "carvetrace.name" . }} -w
+
+Tail the producer logs:
+  kubectl -n {{ .Release.Namespace }} logs -f {{ include "carvetrace.fullname" . }}-0
+
+{{- if .Values.metrics.serviceMonitor.enabled }}
+
+A ServiceMonitor was deployed for Prometheus Operator. Verify your
+Prometheus instance is scraping:
+  kubectl -n {{ .Release.Namespace }} get servicemonitor {{ include "carvetrace.fullname" . }}
+{{- end }}
+
+Manual smoke test — verify a generated proof works end-to-end:
+  kubectl -n {{ .Release.Namespace }} exec {{ include "carvetrace.fullname" . }}-0 -- \
+    java -jar /app/app.jar verify /var/lib/carvetrace/proofs/latest.ctp
+
+For the full operator runbook, see:
+  carvetrace/docs/cloud-deployment-guide.md
+  carvetrace/docs/cloud/kubernetes-deployment.md
+
+{{- if eq .Values.secret.mode "external" }}
+
+NOTE: secret.mode=external. This chart expects a Kubernetes Secret named
+"{{ .Values.secret.name }}" to exist in the namespace before install.
+The Secret must carry a key "producer-key.pem" with the PEM-encoded
+producer signing key.
+{{- end }}
+
+{{- if not .Values.persistence.storageClass }}
+
+WARNING: persistence.storageClass is empty. The cluster's default
+StorageClass will be used. For production deployments, pick an explicit
+storage class — see the per-cloud guides under carvetrace/docs/cloud/.
+{{- end }}

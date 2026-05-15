@@ -1,0 +1,17 @@
+apiVersion: v2
+name: carvetrace
+description: Reference Helm chart skeleton for deploying a CarveTrace producer.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - carvetrace
+  - witness-proof
+  - audit-trail
+  - cryptographic-evidence
+home: https://github.com/aryamind-tech/carvetrace
+sources:
+  - https://github.com/aryamind-tech/carvetrace
+maintainers:
+  - name: Aryamind SARL
+    email: ops@aryamind.ma

@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "carvetrace.fullname" . }}
+  labels: {{- include "carvetrace.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "carvetrace.fullname" . }}
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {{- include "carvetrace.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "carvetrace.selectorLabels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "carvetrace.serviceAccountName" . }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: producer
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - containerPort: {{ .Values.service.port }}
+              name: http
+            - containerPort: {{ .Values.service.managementPort }}
+              name: management
+          env:
+            - {name: CARVETRACE_DATA_DIR,    value: {{ .Values.config.dataDir | quote }}}
+            - {name: CARVETRACE_LOG_FORMAT,  value: {{ .Values.config.logFormat | quote }}}
+            - {name: SPRING_PROFILES_ACTIVE, value: {{ .Values.config.springProfile | quote }}}
+            - {name: JAVA_TOOL_OPTIONS,      value: {{ .Values.java.toolOptions | quote }}}
+            {{- if and (eq .Values.secret.mode "external") .Values.secret.name }}
+            - name: CARVETRACE_PRODUCER_KEY_FILE
+              value: /etc/carvetrace/keys/producer-key.pem
+            {{- end }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: {{ .Values.config.dataDir }}}
+            - {name: keys, mountPath: /etc/carvetrace/keys, readOnly: true}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.readiness.path }}
+              port: management
+            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: management
+            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+          {{- if .Values.startupProbe.enabled }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.startupProbe.path }}
+              port: management
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+          {{- end }}
+      volumes:
+        - name: keys
+        {{- if eq .Values.secret.mode "csi" }}
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.secret.csi.providerClass | quote }}
+        {{- else }}
+          secret:
+            secretName: {{ .Values.secret.name }}
+            defaultMode: 0400
+        {{- end }}
+  {{- if .Values.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels: {{- include "carvetrace.labels" . | nindent 10 }}
+      spec:
+        accessModes: {{- toYaml .Values.persistence.accessModes | nindent 10 }}
+        {{- if .Values.persistence.storageClass }}
+        storageClassName: {{ .Values.persistence.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size | quote }}
+  {{- end }}

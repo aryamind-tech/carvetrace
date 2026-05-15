@@ -1,0 +1,125 @@
+# Default values for the CarveTrace Helm chart skeleton.
+# This is a STARTING POINT — adapt per your cluster + cloud provider.
+# See carvetrace/docs/cloud/kubernetes-deployment.md for guidance.
+
+# Container image. Operator must override with their registry + tag.
+image:
+  repository: ghcr.io/aryamind-tech/carvetrace-producer
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# Number of StatefulSet replicas = number of chain shards. Each replica
+# owns exactly one shard (single-writer-per-shard invariant). Do not set
+# to 0 or > number-of-shards.
+replicas: 1
+
+# Resource requests + limits. Producer is mostly memory-bound (RocksDB
+# block cache); 512Mi-1Gi is the v0.2.0 default range.
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+# Persistent storage for the chain log.
+persistence:
+  enabled: true
+  size: 20Gi
+  # Set to your cluster's storage class. Examples:
+  #   AWS:   carvetrace-ebs-gp3
+  #   Azure: carvetrace-managed-premium
+  #   GCP:   carvetrace-pd-ssd
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+
+# Producer config — passed as environment variables.
+config:
+  dataDir: /var/lib/carvetrace
+  logFormat: json   # set to 'text' for human-readable logs in dev
+  springProfile: production
+
+# JVM tuning passed via JAVA_TOOL_OPTIONS.
+java:
+  toolOptions: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0"
+
+# Secret — producer signing key.
+# Three modes:
+#  - vanilla: deploys a Kubernetes Secret from the key.pem on disk (DEV ONLY).
+#  - csi:     mounts via Secrets Store CSI Driver (cloud-native path).
+#  - external: assumes a Secret named secret.name exists in the namespace.
+secret:
+  mode: external      # one of: vanilla | csi | external
+  name: carvetrace-producer-keys
+  # For mode=csi:
+  csi:
+    enabled: false
+    provider: aws     # one of: aws | azure | gcp | vault
+    providerClass: carvetrace-keys
+
+# ServiceAccount. Used to attach cloud-native workload identity annotations.
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+    # AWS: eks.amazonaws.com/role-arn: arn:aws:iam::<acct>:role/carvetrace-producer
+    # Azure: azure.workload.identity/client-id: <client-id>
+    # GCP: iam.gke.io/gcp-service-account: carvetrace@<project>.iam.gserviceaccount.com
+
+# Pod-level annotations (e.g., GMP scrape, vault injector).
+podAnnotations: {}
+
+# Pod security context.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+
+# Container security context.
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  readOnlyRootFilesystem: true
+
+# Service exposure. v0.2.0 producers are typically internal-only.
+service:
+  type: ClusterIP
+  port: 8080
+  managementPort: 8081
+
+# Prometheus scraping via ServiceMonitor (requires Prometheus Operator).
+metrics:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    labels: {}
+
+# NetworkPolicy egress lock-down.
+networkPolicy:
+  enabled: false
+  allowedDownstreamHosts: []   # e.g., ["kafka.kafka.svc.cluster.local"]
+  allowedExternalCIDRs:        # narrow this in production
+    - 0.0.0.0/0
+
+# Health checks. Adjust per environment.
+probes:
+  readiness:
+    path: /actuator/health/readiness
+    initialDelaySeconds: 10
+    periodSeconds: 5
+  liveness:
+    path: /actuator/health/liveness
+    initialDelaySeconds: 30
+    periodSeconds: 10
+
+# Liveness / startup tolerance for slow boots on cold cache.
+startupProbe:
+  enabled: false
+  path: /actuator/health/liveness
+  failureThreshold: 30
+  periodSeconds: 10
