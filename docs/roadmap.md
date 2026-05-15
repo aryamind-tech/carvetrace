@@ -1,0 +1,106 @@
+# CarveTrace roadmap
+
+Snapshot of what's shipped, what's in-flight, and what's deferred.
+Authoritative dates + commit refs live in the per-version shipping
+reports under `/tmp/carvetrace-*-shipped.md` (per Claude session); this
+doc summarises across them.
+
+## v0.1.x — shipped
+
+### v0.1.0 (2026-05-13 pivot from Onde)
+- Reconcile (`carvetrace reconcile`) — diff `.ctp` vs source-of-truth.
+- Three operational modes: live embedded, bridge, batch migration.
+- Java SDK + verifier + CLI + sample apps.
+
+### v0.1.1
+- Foundation crypto fixes (issues 12.1, 12.4 RESOLVED).
+- `carvetrace reconcile --carve-data` (RocksDB secondary mode).
+- `CanonicalReport` proto + Attestation.
+- 4 multi-format renderers (HTML / PDF / MD / JSON).
+- `carvetrace report` (periodic chain audit).
+- `carvetrace prove-event` (single-event spotlight + Merkle proof).
+- `carvetrace verify` (unified offline verifier).
+- TSA RFC 3161 stack (`TsaClient`, `TsaAnchorService`,
+  `CarveTsaAutoConfiguration`, `TsaAnchorVerifier`).
+- `@CarveOutboxProducer` (JPA-backed outbox in Spring Boot starter).
+
+### v0.1.2
+- `OwpFileReader` forward-compat: accepts both `OWP1` and `CTP1` magic.
+- Multi-format report renderer in `carvetrace-verify-python`.
+
+## v0.2.0 — shipped 2026-05-15
+
+- **WASM Verifier SPA** — Rust+WebAssembly drag-and-drop verifier at
+  `carvetrace-verify-wasm/`. Forked from `onde-verify-wasm` during the
+  ONDE.MIGRATE work order. 35/35 cargo tests green.
+- **OWP→CTP no-back-compat rebrand** — every `Onde*` / `Owp*`
+  identifier flipped to `Carve*` / `Ctp*` (REBRAND.SHIP). Proto
+  package `onde.witness.v1` → `carvetrace.witness.v1`. Magic byte
+  `OWP1` → `CTP1` with no back-compat. Cross-impl harness GREEN on
+  regenerated fixtures (4 valid + 18 tampered).
+- **Observability foundation** — `/actuator/carvetrace` endpoint,
+  Grafana dashboard JSON, `observability-guide.md`.
+- **Cloud deployment story** — `cloud-deployment-guide.md` overview +
+  AWS / Azure / GCP / Kubernetes guides + Helm chart skeleton at
+  `deploy/helm/carvetrace/` + Dockerfiles for sample-ai-inference and
+  carvetrace-cli.
+- **Onde decommissioning** — 12 `onde-*` repos archived (`ARCHIVE.md`
+  markers). `onde-decommission.md` operator runbook.
+
+### v0.2.0 — known deferrals
+
+- **Comprehensive Micrometer instrumentation** of producer / TSA /
+  outbox / reconcile / verifier / chain-state metrics. Catalogued in
+  `observability-guide.md`; Counter/Timer registrations not yet wired
+  in source. Dashboard panels reading "No data" until the v0.2.x
+  follow-up lands.
+- **V02-V06 cross-impl corpus** (sample-payments + witness-demo-events).
+  Original fixtures came from Onde Witness server (archived). Corpus
+  shrunk from 28 → 22 fixtures.
+- **WASM SPA hosting on `verify.carvetrace.com`** — domain not
+  registered; deploy workflow has TODO_OPERATOR_DOMAIN marker.
+- **Helm chart publication to Artifact Hub** — skeleton ships in repo
+  but not packaged or pushed.
+
+## v0.2.x — candidate (no commitment)
+
+- Wire the deferred Micrometer Counter/Timer/Gauge registrations across
+  producer / TSA / outbox / reconcile / verifier / chain-state.
+- Regenerate or replace the V02-V06 cross-impl fixtures.
+- Publish the Helm chart to Artifact Hub (operator-side step).
+- Resolve project-wide Checkstyle `*`-import violations.
+- Configurable JSON logging format (CARVETRACE_LOG_FORMAT) — partially
+  scaffolded in `cloud-deployment-guide.md`, needs the actual Logback
+  / Spring profile config.
+
+## v0.3+ — pending (operator-driven prioritisation)
+
+Ordered by customer impact / market unlock:
+
+- **Python SDK production** — currently `carvetrace-verify-python` is
+  the cross-impl reference verifier only. A producer-side Python SDK
+  unlocks Python data pipelines (ML training, ETL) as first-class
+  CarveTrace producers.
+- **Vault / KMS native integrations** — HashiCorp Vault, AWS KMS,
+  Azure Key Vault, GCP KMS direct integrations for the signing key
+  (today the key is mounted as a file or env var).
+- **AI Lifecycle event schemas** — predefined event types for AI
+  training / inference attestation (model fingerprint, training data
+  hash, inference inputs, etc.) per upcoming EU AI Act Article 12
+  guidance.
+- **Annex III tagging** — surface for AI Act Annex III high-risk
+  classification on individual events.
+- **Premium compliance schemas per sector** — finance (PCI / SOX
+  alignment), healthcare (HIPAA audit-trail alignment), legal
+  (eDiscovery-friendly evidence packages).
+- **Customer dashboard UI** — embedded multi-tenant view (current
+  Grafana approach is operator-only).
+- **RocksDB backup tooling CLI** — opinionated `carvetrace backup` /
+  `carvetrace restore` commands wrapping the cloud-snapshot patterns.
+- **Multi-tenancy** — first-class concept of "tenant" with chain
+  partitioning and per-tenant key management.
+- **Distributed chain-head store** — replace RocksDB-local-only with a
+  remote-store adapter (Postgres / DynamoDB / Spanner) to unlock
+  serverless deployment and multi-replica producers.
+- **Kubernetes Operator** — CRD + controller for declarative
+  CarveTrace producer / verifier lifecycle.

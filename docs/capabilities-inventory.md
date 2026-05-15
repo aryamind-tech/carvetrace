@@ -2305,7 +2305,58 @@ Kafka pipelines, CarveTrace is portable.
   `tsa-anchoring-guide.md`, plus updates to `reconcile-guide.md` and this
   inventory.
 
-### Pending v0.2
+### Completed in v0.2.0 (2026-05-15)
+
+- ✅ **WASM Verifier SPA** — `carvetrace-verify-wasm` Rust+WebAssembly
+  drag-and-drop verifier, forked from `onde-verify-wasm` during the
+  Onde→CarveTrace migration. CTP1 magic, evidence-grade visual
+  discipline, locked-down CSP, Playwright deploy gate, cross-impl
+  conformance harness. 35/35 tests passing. Build artefacts under
+  `carvetrace-verify-wasm/target/dist/` deployable to any static host.
+- ✅ **OWP→CTP no-back-compat rebrand** (CARVETRACE.REBRAND.SHIP) —
+  dropped legacy OWP1 magic and `Onde*` / `Owp*` Java identifiers in
+  favour of `CTP1` / `Carve*` / `Ctp*` throughout. Proto namespace
+  `onde.witness.v1` → `carvetrace.witness.v1`. Content-type
+  `application/onde.witness.v1` → `application/carvetrace.witness.v1`.
+  28 cross-impl fixtures regenerated (4 valid + 18 tampered after
+  V02-V06 corpus drop). Verified across Java (211 tests in
+  carvetrace-verify), Rust (35 tests in carvetrace-verify-wasm),
+  Python (22/22 corpus matches).
+- ✅ **Observability foundation** — `/actuator/carvetrace` endpoint +
+  Grafana dashboard JSON (`carvetrace/docs/grafana/carvetrace-dashboard.json`)
+  + `observability-guide.md`. Three per-consumer metrics exposed
+  immediately; full producer/TSA/outbox/reconcile/verifier/chain-state
+  instrumentation catalogued but deferred to v0.2.x (Counter/Timer
+  registrations not yet wired in source).
+- ✅ **Cloud deployment story** — `cloud-deployment-guide.md` overview +
+  per-cloud guides (AWS / Azure / GCP / cloud-agnostic Kubernetes) +
+  reference Helm chart skeleton at `deploy/helm/carvetrace/` +
+  cloud-ready Dockerfiles for `sample-ai-inference` and `carvetrace-cli`.
+  Configurable env vars (`CARVETRACE_DATA_DIR`, `CARVETRACE_LOG_FORMAT`,
+  `CARVETRACE_NODE_URL`, `CARVETRACE_PRODUCER_KEY_FILE`,
+  `JAVA_TOOL_OPTIONS`).
+- ✅ **Onde decommissioning** — 12 `onde-*` repos archived locally
+  (`ARCHIVE.md` marker + final commit). `carvetrace/docs/onde-decommission.md`
+  is the operator-facing decommissioning runbook (Cloudflare /
+  GitHub / Maven / DNS queue + rollback procedure).
+
+### Deferred from v0.2 to v0.2.x / v0.3
+
+- **Comprehensive Micrometer instrumentation** of producer / TSA /
+  outbox / reconcile / verifier / chain-state. Catalogued in
+  `observability-guide.md`; Counter/Timer registrations land in a
+  follow-up commit when MeterRegistry-injection wrappers are written.
+- **V02–V06 cross-impl corpus** (sample-payments-static-site-demo +
+  witness-demo-events 1-100). The original fixtures were Onde Witness
+  server outputs; Onde Witness is archived. A replacement emitter could
+  be a long-running witness-demo generator inside `carvetrace-cli` or
+  `sample-ai-inference`.
+- **Helm chart publication to Artifact Hub** — skeleton ships in repo
+  but is not packaged or pushed.
+- **WASM SPA hosting on `verify.carvetrace.com`** — the domain is a
+  `TODO_OPERATOR_DOMAIN` (not registered as of 2026-05-15).
+
+### Pending v0.3+
 
 Ordered by customer impact / market unlock.
 
