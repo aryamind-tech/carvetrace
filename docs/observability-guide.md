@@ -5,28 +5,23 @@ deployment. Covers metric naming conventions, the recommended Spring
 Boot configuration, the supplied dashboard JSON, and a starter set of
 PromQL queries.
 
-## Current state (v0.2.0)
+## Current state (v0.2.1)
 
 CarveTrace embeds Micrometer as a compile-scope dependency in
-`carvetrace-sdk-java-pro`. The Spring Boot starter
-(`carvetrace-sdk-spring-boot-starter`) registers a
-`/actuator/carvetrace` Spring Actuator endpoint exposing per-consumer
-metrics + an aggregate view. Adding
-`io.micrometer:micrometer-registry-prometheus` to the application
-classpath wires the same metrics to the `/actuator/prometheus`
-endpoint (standard Spring Boot 3.x behaviour, no extra code).
+`carvetrace-sdk-java-pro`, `carvetrace-sdk-adapter-rocksdb`,
+`carvetrace-sdk-spring-boot-starter`, `carvetrace-verify`, and
+`carvetrace-cli`. The Spring Boot starter registers a
+`/actuator/carvetrace` endpoint exposing per-consumer aggregate
+metrics. Adding `io.micrometer:micrometer-registry-prometheus` to the
+application classpath wires the same metrics to the
+`/actuator/prometheus` endpoint (standard Spring Boot 3.x behaviour,
+no extra code).
 
-The **comprehensive per-component instrumentation** described below
-(producer / TSA / outbox / reconcile / verifier / chain-state metrics
-with the full label set) is a v0.2.x follow-up: the dashboard JSON +
-this guide are operator-ready, but the underlying timer / counter
-registrations are not all wired in v0.2.0 source. Customers who deploy
-the dashboard today will see the per-consumer metrics from
-`/actuator/carvetrace` populated; the producer-throughput,
-TSA-anchoring, outbox, reconcile, and chain-state panels will display
-"No data" until the corresponding `Counter` / `Timer` / `Gauge`
-registrations land. The deferred work is tracked in the V02.SHIP
-shipping report.
+**v0.2.1 — comprehensive metrics are wired.** Producer, TSA, outbox,
+reconcile, and verify operations all register `Counter` / `Timer` /
+`Gauge` meters against `Metrics.globalRegistry` (no-op until an
+application binds a real registry, then live). The dashboard panels
+populate immediately once a Prometheus registry is bound.
 
 ## Enabling Prometheus scraping
 
@@ -77,58 +72,59 @@ CarveTrace follows the standard Prometheus naming rules + the
   `provider`, `status`, `verdict`, `anomaly_type` — to keep cardinality
   bounded for Prometheus.
 
-## Metric catalogue (v0.2.0 target)
+## Metric catalogue (v0.2.1 shipped)
 
 These are the metrics the dashboard JSON queries against. Lines marked
-**(v0.2.0)** are already exposed; lines marked **(follow-up)** are
-registered placeholders in the dashboard but not yet wired in source.
+**(v0.2.1)** are wired in source. The `(deferred)` row for anomalies
+remains a follow-up because the anomaly-type breakdown requires drilling
+into `ReconcileResult` detail; the verdict-tagged counter is shipped.
 
 ### Producer (carvetrace-sdk-java-pro + carvetrace-sdk-adapter-rocksdb)
 
 | metric | type | tags | notes |
 |---|---|---|---|
-| `carvetrace_events_written_total` | counter | `producer_id`, `shard_id` | follow-up |
-| `carvetrace_writeEvent_duration_seconds` | timer (histogram) | `producer_id` | follow-up |
-| `carvetrace_writeEvent_errors_total` | counter | `producer_id` | follow-up |
+| `carvetrace_events_written_total` | counter | `producer_id`, `shard_id` | v0.2.1 |
+| `carvetrace_writeEvent_duration_seconds` | timer (histogram) | `producer_id` | v0.2.1 |
+| `carvetrace_writeEvent_errors_total` | counter | `producer_id` | v0.2.1 |
 
 ### TSA anchoring (carvetrace-verify TsaAnchorService + the starter scheduler)
 
 | metric | type | tags | notes |
 |---|---|---|---|
-| `carvetrace_tsa_anchors_total` | counter | `provider`, `status` | follow-up |
-| `carvetrace_tsa_anchor_duration_seconds` | timer | `provider` | follow-up |
-| `carvetrace_tsa_anchor_age_seconds` | gauge | `producer_id`, `shard_id` | follow-up |
+| `carvetrace_tsa_anchors_total` | counter | `provider`, `status` | v0.2.1 |
+| `carvetrace_tsa_anchor_duration_seconds` | timer | `provider` | v0.2.1 |
+| `carvetrace_tsa_anchor_age_seconds` | gauge | `producer_id`, `shard_id` | v0.2.1 |
 
 ### Outbox (carvetrace-sdk-spring-boot-starter CarveOutboxAspect + OutboxScheduler)
 
 | metric | type | tags | notes |
 |---|---|---|---|
-| `carvetrace_outbox_pending_count` | gauge | (none) | follow-up |
-| `carvetrace_outbox_published_total` | counter | `producer_id`, `status` | follow-up |
-| `carvetrace_outbox_publish_duration_seconds` | timer | (none) | follow-up |
-| `carvetrace_outbox_publish_lag_seconds` | histogram | (none) | follow-up |
+| `carvetrace_outbox_pending_count` | gauge | (none) | v0.2.1 |
+| `carvetrace_outbox_published_total` | counter | `producer_id`, `status` | v0.2.1 |
+| `carvetrace_outbox_publish_duration_seconds` | timer | (none) | v0.2.1 |
+| `carvetrace_outbox_publish_lag_seconds` | histogram | (none) | v0.2.1 |
 
 ### Reconcile (carvetrace-cli reconcile command + carvetrace-verify ComparisonEngine)
 
 | metric | type | tags | notes |
 |---|---|---|---|
-| `carvetrace_reconcile_runs_total` | counter | `verdict` | follow-up |
-| `carvetrace_reconcile_duration_seconds` | timer | (none) | follow-up |
-| `carvetrace_reconcile_anomalies_total` | counter | `anomaly_type` | follow-up |
+| `carvetrace_reconcile_runs_total` | counter | `verdict` | v0.2.1 |
+| `carvetrace_reconcile_duration_seconds` | timer | (none) | v0.2.1 |
+| `carvetrace_reconcile_anomalies_total` | counter | `anomaly_type` | deferred |
 
 ### Verifier (carvetrace-cli verify command)
 
 | metric | type | tags | notes |
 |---|---|---|---|
-| `carvetrace_verify_operations_total` | counter | `format`, `verdict` | follow-up |
-| `carvetrace_verify_duration_seconds` | timer | `format` | follow-up |
+| `carvetrace_verify_operations_total` | counter | `format`, `verdict` | v0.2.1 |
+| `carvetrace_verify_duration_seconds` | timer | `format` | v0.2.1 |
 
 ### Chain state (polled gauges in carvetrace-sdk-adapter-rocksdb)
 
 | metric | type | tags | notes |
 |---|---|---|---|
-| `carvetrace_chain_seq_current` | gauge | `producer_id`, `shard_id` | follow-up |
-| `carvetrace_chain_size_bytes` | gauge | `producer_id`, `shard_id` | follow-up |
+| `carvetrace_chain_seq_current` | gauge | `producer_id`, `shard_id` | v0.2.1 |
+| `carvetrace_chain_size_bytes` | gauge | `producer_id`, `shard_id` | v0.2.1 |
 
 ### Per-consumer (currently exposed via /actuator/carvetrace, v0.2.0)
 
@@ -285,18 +281,14 @@ text/plain exposition, compatible with all of them.
 
 ## What's deferred
 
-Per the V02.SHIP shipping report, the actual `Counter` / `Timer` /
-`Gauge` registrations across producer, TSA, outbox, reconcile, verifier,
-and chain-state components are a v0.2.x follow-up. The MicrometerMeter
-infrastructure (`MicrometerWitnessMetrics` in
-`carvetrace-sdk-java-pro/src/main/java/io/carvetrace/sdk/packager/resilience/`)
-is in place to extend; new metrics land by:
+- **`carvetrace_reconcile_anomalies_total{anomaly_type}`** — the
+  verdict-tagged `_runs_total` counter ships in v0.2.1 (see catalogue
+  above). The per-anomaly-type breakdown requires drilling into
+  `ReconcileResult` to enumerate per-event anomaly classifications;
+  scheduled for v0.2.2.
 
-1. Injecting a `MeterRegistry` bean (provided by the Prometheus
-   registry on the classpath).
-2. Registering a `Counter` / `Timer` per the catalogue above.
-3. Wrapping the operation (e.g., `writeEvent`) so the timer covers the
-   business logic without changing its surface.
-
-Until then, the dashboard surfaces the three actuator-endpoint metrics
-out of the box.
+All other metrics in the catalogue are wired and emit through
+`Metrics.globalRegistry`. Applications that bind a Prometheus registry
+(via `micrometer-registry-prometheus` + Spring Boot auto-config) see
+the values populate in `/actuator/prometheus` immediately, no source
+changes needed.
