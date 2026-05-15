@@ -60,7 +60,7 @@ CarveMigrator.MigrationResult result = m.run();
 | `carvetrace-sdk-java-core` | Public SPI : `EventSource`, `EventSink`, `ChainHeadStore`, `ProducerContext`, `@PII`, `Pseudonymizer`, `@CarveOversight` | Apache 2.0 |
 | `carvetrace-sdk-java-pro` | Production runtime : `EventProducer`, `CarveSession`, `CarveRetention`, `CarveBridge`, `CarveMigrator`, `CarvePackager`, `OversightEmitter`, `PiiWalker` | Proprietary |
 | `carvetrace-sdk-spring-boot-starter` | Spring Boot 3.x auto-config for the runtime | Proprietary |
-| `carvetrace-verify` | Java reference verifier (.ctp + back-compat .owp) | Apache 2.0 |
+| `carvetrace-verify` | Java reference verifier (.ctp + back-compat .ctp) | Apache 2.0 |
 | `carvetrace-verify-python` | Python cross-impl verifier + harness driver | Apache 2.0 |
 | `carvetrace-cli` | Operator CLI : `retention apply`, `evidence`, `key`, lifecycle | Apache 2.0 |
 | `carvetrace-sdk-adapter-kafka` | `KafkaEventSource` (live mode) | Apache 2.0 |

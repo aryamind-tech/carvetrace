@@ -145,7 +145,7 @@ Source `onde-*` repos remain intact alongside, with `ARCHIVE.md` markers — see
 - **Path:** `/home/othman/projects/carvetrace-verify`
 - **License:** Apache 2.0
 - **Maven:** `ma.aryamind.carvetrace:carvetrace-verify:0.1.0-SNAPSHOT`
-- **Role:** Java reference verifier — `.ctp` + back-compat `.owp` file reader, chain
+- **Role:** Java reference verifier — `.ctp` + back-compat `.ctp` file reader, chain
   + signature + anchor verification
 - **Internal deps:** `carvetrace-protocol`
 - **LOC main:** 5 842, **LOC test:** 4 626, **Tests:** 155, **Public classes:** 39
@@ -674,7 +674,7 @@ methods become signed event sources without manual SDK plumbing.
 
 **Gotchas:**
 - Annotations are `@Retention(RUNTIME)` — the Spring starter scans them via reflection
-  in `OndeAnnotationRegistrar`. They do nothing without the starter on the classpath
+  in `CarveAnnotationRegistrar`. They do nothing without the starter on the classpath
   AND a properly-configured `ProducerContext` bean.
 - `@CarveOversight` runtime emit hook is deferred to a follow-up — the annotation
   itself is in place + documented but no auto-emit yet ; current pattern is to call
@@ -949,45 +949,45 @@ these bytes.
 
 ---
 
-### `OwpFile` + `OwpFileReader`
+### `CtpFile` + `CtpFileReader`
 
 - **Repo:** `carvetrace-verify`
 - **Paths:**
-  - `src/main/java/io/carvetrace/verify/OwpFile.java` (record)
-  - `src/main/java/io/carvetrace/verify/OwpFileReader.java`
+  - `src/main/java/io/carvetrace/verify/CtpFile.java` (record)
+  - `src/main/java/io/carvetrace/verify/CtpFileReader.java`
 - **License:** Apache 2.0
 
 **Public surface:**
 ```java
-public record OwpFile(/* magic, header, payload, trailing... */) { }
+public record CtpFile(/* magic, header, payload, trailing... */) { }
 
-public final class OwpFileReader {
-    public static final byte[] MAGIC = {0x4F, 0x57, 0x50, 0x31};  // "OWP1"
+public final class CtpFileReader {
+    public static final byte[] MAGIC = {0x43, 0x54, 0x50, 0x31};  // "CTP1"
     public static final String EXPECTED_ALGORITHM = "SHA256";
-    public static final String EXPECTED_CONTENT_TYPE = "application/onde.witness.v1";
+    public static final String EXPECTED_CONTENT_TYPE = "application/carvetrace.witness.v1";
     public static final String DEFAULT_ENCODING = "identity";
-    public static OwpFile read(InputStream in) throws OwpParseException, IOException;
-    public static OwpFile read(byte[] bytes) throws OwpParseException, IOException;
+    public static CtpFile read(InputStream in) throws CtpParseException, IOException;
+    public static CtpFile read(byte[] bytes) throws CtpParseException, IOException;
 }
 ```
 
 **Minimal usage:**
 ```java
-OwpFile file = OwpFileReader.read(Files.newInputStream(Paths.get("evidence.ctp")));
-VerificationReport report = OwpVerifier.verify(file);
+CtpFile file = CtpFileReader.read(Files.newInputStream(Paths.get("evidence.ctp")));
+VerificationReport report = CtpVerifier.verify(file);
 ```
 
 **Tests proving it works:**
 - `carvetrace-verify/src/test/java/.../OwpFileReaderTest.java`
-- `carvetrace-verify/src/test/java/.../OwpVerifierTest.java`
+- `carvetrace-verify/src/test/java/.../CtpVerifierTest.java`
 - `carvetrace-verify/src/test/java/.../evidence/EvidenceSummaryRendererTest.java`
 
 **Article 12 use case:** Auditor's read-only entry point. Open a `.ctp` (or back-compat
-`.owp`) file, run verification, render a human-readable report.
+`.ctp`) file, run verification, render a human-readable report.
 
 **Gotchas:**
-- File format magic: **`.ctp` = "CTP1"** (new files), **`.owp` = "OWP1"** (legacy
-  back-compat). `OwpFileReader.MAGIC` is still "OWP1" ; the renamed `.ctp` writer
+- File format magic: **`.ctp` = "CTP1"** (new files), **`.ctp` = "CTP1"** (legacy
+  back-compat). `CtpFileReader.MAGIC` is still "CTP1" ; the renamed `.ctp` writer
   emits "CTP1" but the reader accepts both for back-compat.
 - The file format embeds the **producer's DER `SubjectPublicKeyInfo`** in the
   header — verifiers don't need an external key registry for single-producer chains.
@@ -1020,7 +1020,7 @@ boolean ok = v.verify(canonicalPreimage, event.producerSignature());
 - `carvetrace-verify/src/test/java/.../crypto/SignatureVerifierTest.java` — 4 tests
   (valid sig verifies, wrong key rejects, tampered preimage rejects, garbage signature rejects)
 
-**Article 12 use case:** Crypto primitive used by `OwpVerifier` and `MultiPartySignatureVerifier`.
+**Article 12 use case:** Crypto primitive used by `CtpVerifier` and `MultiPartySignatureVerifier`.
 
 **Gotchas:**
 - Verifies **SHA256withECDSA** specifically. Other algorithms not supported.
@@ -1090,7 +1090,7 @@ WASM is what makes the chain portable across verifiers.
 
 **Minimal usage:**
 ```python
-from carvetrace_verify.owp import parser
+from carvetrace_verify.ctp import parser
 from carvetrace_verify.canonical import preimage
 
 with open("evidence.ctp", "rb") as f:
@@ -1523,9 +1523,9 @@ carvetrace retention apply \
 - `CarveBeanPostProcessor` — scans `@CarveProducer` / `@CarveConsumer` /
   `@CarveOversight` on application beans, wraps methods with the SDK runtime
 - `CarveProperties` — binds `carvetrace:` prefix in `application.yml`
-- `CarveRuntimeShutdownLifecycle` — closes `OndeRuntime` cleanly on Spring context shutdown
+- `CarveRuntimeShutdownLifecycle` — closes `CarveRuntime` cleanly on Spring context shutdown
 - `CarveSessionSupport` — conditional auto-config for `Pseudonymizer` + `PiiAwareWrite` + `OversightEmitter`
-- `CarveMetricsActuatorEndpoint` — Spring Boot Actuator endpoint for `OndeMetrics`
+- `CarveMetricsActuatorEndpoint` — Spring Boot Actuator endpoint for `CarveMetrics`
 
 ### Minimal `application.yml`
 
@@ -1908,7 +1908,7 @@ are application-side — the SDK doesn't yet provide built-in trigger primitives
 - **Files:**
   - `expected.json` — 28 fixture verdicts (verified+failed cases)
   - `cross_impl_report.json` — Java/Python/WASM agreement matrix
-  - `valid/` — 7+ valid `.owp` files
+  - `valid/` — 7+ valid `.ctp` files
   - `tampered/` — 21+ deliberately-tampered files
 - **Fixtures dir for parsed inputs:**
   - `/home/othman/projects/onde-verify-python/tests/fixtures/`
@@ -1921,10 +1921,10 @@ are application-side — the SDK doesn't yet provide built-in trigger primitives
 
 | Category | Count |
 |---|---|
-| Valid `.owp` files (golden) | 7 |
-| Tampered `.owp` files (file format) | 7 |
-| Tampered `.owp` files (header) | 4 |
-| Tampered `.owp` files (chain/signature) | 10 |
+| Valid `.ctp` files (golden) | 7 |
+| Tampered `.ctp` files (file format) | 7 |
+| Tampered `.ctp` files (header) | 4 |
+| Tampered `.ctp` files (chain/signature) | 10 |
 | **Total fixtures** | **28** |
 
 ### Invariants tested
@@ -1935,7 +1935,7 @@ are application-side — the SDK doesn't yet provide built-in trigger primitives
 2. **Expected hash** — SHA-256 of preimage matches `expected_hash` in fixture
 3. **Multi-party signature aggregation** — `REQUIRED_ALL` + `THRESHOLD` modes produce
    identical multi-party preimage bytes
-4. **`.owp` file parse verdict** — each tampered file produces the same `verdict` +
+4. **`.ctp` file parse verdict** — each tampered file produces the same `verdict` +
    `first_failure_step` + `attribution` across all 3 implementations
 
 ### How to run
@@ -1954,7 +1954,7 @@ pip install pytest pytest-html
 pytest tests/ -v
 ```
 
-**WASM (browser-based):** Open `onde-verify-wasm/tests/fixtures/*.owp` in the WASM
+**WASM (browser-based):** Open `onde-verify-wasm/tests/fixtures/*.ctp` in the WASM
 verifier playground (browser).
 
 ### Which test fails on canonical encoding drift
@@ -1975,7 +1975,7 @@ code lives.
 ### onde-witness (entire repo)
 
 - **Status:** ARCHIVED — `/home/othman/projects/onde-witness/ARCHIVE.md`
-- **Reason:** Witness was a standalone product (Kafka-bridge → `.owp` files). In
+- **Reason:** Witness was a standalone product (Kafka-bridge → `.ctp` files). In
   CarveTrace, this is the **bridge mode** of `CarveBridge` + `CarvePackager`. The
   three narrow REPURPOSE exceptions were : `ProofPipeline` → `CarvePackager` ;
   `FilesystemProofWriter` → `carvetrace-sdk-adapter-file` ; `S3ProofSink` →
@@ -2070,14 +2070,14 @@ means :
   receive the same byte-identical chain semantics but must do out-of-band hash
   exchange for cross-producer audit.
 
-### .ctp file format — versioning, compatibility .owp lecture
+### .ctp file format — versioning, compatibility .ctp lecture
 
 - New files emitted by `CarvePackager` carry the magic `"CTP1"` (4 bytes).
-- The `OwpFileReader` accepts BOTH `"OWP1"` and `"CTP1"` magic for back-compat
+- The `CtpFileReader` accepts BOTH `"CTP1"` and `"CTP1"` magic for back-compat
   reading of legacy Onde files.
 - The on-disk format is otherwise byte-identical between OWP1 and CTP1 — only the
   magic changed.
-- Production-grade .ctp evidence files include : OndeWitnessProof CBOR header +
+- Production-grade .ctp evidence files include : CtpWitnessProof CBOR header +
   protobuf body + ECDSA signature over the canonical preimage.
 
 ### Sonatype staging deferred — qu'est-ce qui est publié, qu'est-ce qui ne l'est pas
@@ -2444,10 +2444,10 @@ Additional items resolved in v0.1.2 (on top of the v0.1.1 fixes below) :
   `verify(anchor, expectedChainRoot, trustStore)` overload + new
   `Reason.UNTRUSTED_TSA_CERT`. Self-validating mode preserved as the
   2-arg overload. Pinned by `TsaAnchorVerifierTrustStoreTest`.
-- **v0.1.1 cosmetic — `OwpFileReader.MAGIC` only accepted OWP1.**
+- **v0.1.1 cosmetic — `CtpFileReader.MAGIC` only accepted OWP1.**
   RESOLVED — reader now also accepts CTP1 (forward-compat) ; writer
   continues to emit OWP1 (cross-impl harness preserved). Pinned by
-  `OwpFileReaderMagicTest`.
+  `CtpFileReaderMagicTest`.
 
 ### v0.1.1 ship — RESOLVED issues
 
@@ -2471,12 +2471,12 @@ RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
   `generated_at_hlc` + Producer/Creator/ID pinning. Pinned by
   `RenderersTest.pdf_render_is_byte_reproducible`.
 
-### Minor: `OwpFileReader.MAGIC` is still `"OWP1"`
+### Minor: `CtpFileReader.MAGIC` is still `"CTP1"`
 
-- **Where:** `carvetrace-verify/src/main/java/io/carvetrace/verify/OwpFileReader.java:47`
-- **Issue:** The constant is `{0x4F, 0x57, 0x50, 0x31}` = "OWP1". The renamed
+- **Where:** `carvetrace-verify/src/main/java/io/carvetrace/verify/CtpFileReader.java:47`
+- **Issue:** The constant is `{0x43, 0x54, 0x50, 0x31}` = "CTP1". The renamed
   `.ctp` writer emits "CTP1" but the reader's primary `MAGIC` constant still says
-  "OWP1". The reader DOES accept both for back-compat (verified in
+  "CTP1". The reader DOES accept both for back-compat (verified in
   `EvidenceSummaryRendererTest` golden fixtures), but the constant name is now
   misleading.
 - **Fix:** Rename to `LEGACY_OWP_MAGIC` + add `CTP_MAGIC = {0x43, 0x54, 0x50, 0x31}`,
@@ -2496,28 +2496,28 @@ RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
   internally) or delete them with a commit message explaining why. Low priority —
   doesn't affect compile or run.
 
-### Minor: `CarvePackager` v0 emits `.ctp` but the proto outer-class-name is `OndeWitnessProof`
+### Minor: `CarvePackager` v0 emits `.ctp` but the proto outer-class-name is `CtpWitnessProof`
 
 - **Where:** `carvetrace-protocol/src/main/proto/` — there's no dedicated `.ctp`
-  proto outer name ; everything still uses `OndeWitnessProof`.
+  proto outer name ; everything still uses `CtpWitnessProof`.
 - **Issue:** Brand-consistency — the proto outer class names weren't renamed during
   the pivot to avoid changing wire bytes (which would break the cross-impl harness).
 - **Fix:** Document this explicitly in the spec v3.1 as a known back-compat decision.
-  Already done in part — the spec mentions `OndeWitnessProof` in §6.
+  Already done in part — the spec mentions `CtpWitnessProof` in §6.
 
-### Minor: `OndeAggregationProducer` annotation not renamed
+### Minor: `CarveAggregationProducer` annotation not renamed
 
-- **Where:** `carvetrace-sdk-java-core/src/main/java/io/carvetrace/sdk/annotations/OndeAggregationProducer.java`
+- **Where:** `carvetrace-sdk-java-core/src/main/java/io/carvetrace/sdk/annotations/CarveAggregationProducer.java`
 - **Issue:** Per Decision 1 of the pivot, only `OndeProducer/Consumer/Oversight`
-  → `CarveProducer/Consumer/Oversight` were renamed. `OndeAggregationProducer` keeps
+  → `CarveProducer/Consumer/Oversight` were renamed. `CarveAggregationProducer` keeps
   its old name. The Spring runtime scanner reads both.
 - **Fix:** Rename to `CarveAggregationProducer` for brand consistency. Low priority.
 
-### Minor: Spring starter's `OndeAnnotationRegistrar` not renamed
+### Minor: Spring starter's `CarveAnnotationRegistrar` not renamed
 
 - **Where:** `carvetrace-sdk-java-pro/src/main/java/io/carvetrace/sdk/pro/runtime/`
 - **Issue:** Per Decision 1, only the 5 explicitly-named classes + 3 annotations
-  were renamed. `OndeAnnotationRegistrar`, `OndeRuntime`, `OndeBridge` (different from `CarveBridge`)
+  were renamed. `CarveAnnotationRegistrar`, `CarveRuntime`, `OndeBridge` (different from `CarveBridge`)
   keep their `Onde*` names.
 - **Fix:** Decide whether to rename for brand consistency or document as "internal
   class names retain Onde* prefix to minimize blast radius".

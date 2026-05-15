@@ -113,23 +113,23 @@ from the leaf index.
 
 ## 6. `.ctp` file format (witness proof envelope)
 
-The `.ctp` file layout (from `OWP_SPECIFICATION.md` §3) :
+The `.ctp` file layout (from `CTP_SPECIFICATION.md` §3) :
 
 ```
-[magic 4 bytes]    Either "OWP1" (0x4F 0x57 0x50 0x31, current writer) or "CTP1"
+[magic 4 bytes]    Either "CTP1" (0x4F 0x57 0x50 0x31, current writer) or "CTP1"
                    (0x43 0x54 0x50 0x31, accepted by v0.1.2+ readers for forward-compat)
 [CBOR header]      Canonical CBOR (RFC 8949 §4.2.1) map with these keys :
                      v   = 1                              (uint, schema version)
                      len = <payload length in bytes>      (uint, big-endian when serialized)
                      alg = "SHA256"                       (text)
                      h   = SHA-256(payload)               (bytes, exactly 32 bytes)
-                     ct  = "application/onde.witness.v1"  (text, content type)
+                     ct  = "application/carvetrace.witness.v1"  (text, content type)
                      enc = "identity"                     (text, payload encoding ; v1 supports
                                                           identity only)
-[protobuf payload] An OndeWitnessProof message (proto3 wire format), exactly `len` bytes.
+[protobuf payload] An CtpWitnessProof message (proto3 wire format), exactly `len` bytes.
 ```
 
-The `OndeWitnessProof` message contains the chain segment metadata (event count,
+The `CtpWitnessProof` message contains the chain segment metadata (event count,
 from_hash, to_hash, the Merkle anchors + sibling paths, the producer identity, and
 the producer's ECDSA signature over the message bytes excluding the `proof_signature`
 field).
@@ -299,7 +299,7 @@ A new-language verifier MUST :
 
 1. Implement SHA-256 + ECDSA P-256 / SHA-256 verification.
 2. Decode CBOR for the `.ctp` header (use a stdlib or well-tested library).
-3. Decode proto3 wire format for `OndeWitnessProof`, `CanonicalReport`, `Attestation`,
+3. Decode proto3 wire format for `CtpWitnessProof`, `CanonicalReport`, `Attestation`,
    `SpotlightProof`, `TsaAnchor`. Either use a generated proto binding or hand-roll
    a wire-format scanner for the specific fields it needs.
 4. Implement the Merkle root + sibling-path verification per §4 + §5.

@@ -14,7 +14,7 @@ are open-source vs commercial.
 | `carvetrace-sdk-adapter-jdbc` | JDBC event source for batch migration (`JdbcEventSource`, `JdbcChainHeadStore`). |
 | `carvetrace-sdk-adapter-s3` | S3 event sink for raw signed events (`S3EventSink`). |
 | `carvetrace-sdk-adapter-file` | Filesystem event sink + chain head store. |
-| `carvetrace-verify` | Java offline verifier : `OwpFileReader`, `OwpVerifier`, Merkle primitives, evidence-summary HTML/PDF renderers, v0.1.1 `CanonicalReport` + `Attestation` builder/signer/verifier, v0.1.1 spotlight builder/verifier, RFC 3161 TSA client + anchor service + verifier, multi-format report renderers (HTML/PDF/MD/JSON). |
+| `carvetrace-verify` | Java offline verifier : `CtpFileReader`, `CtpVerifier`, Merkle primitives, evidence-summary HTML/PDF renderers, v0.1.1 `CanonicalReport` + `Attestation` builder/signer/verifier, v0.1.1 spotlight builder/verifier, RFC 3161 TSA client + anchor service + verifier, multi-format report renderers (HTML/PDF/MD/JSON). |
 | `carvetrace-verify-python` | Python cross-implementation verifier : .ctp file parsing, canonical preimage hashing, Merkle, signature verification, v0.1.2 multi-format report envelope verification (HTML/MD/JSON ; PDF via optional pypdf). |
 | `carvetrace-cli` | Operator CLI : `carvetrace reconcile`, `carvetrace report`, `carvetrace prove-event`, `carvetrace verify`, `carvetrace retention`, `carvetrace anchor`, etc. |
 | `carvetrace-samples/sample-spring-boot-kafka` | Quickstart Spring Boot sample. |
@@ -26,7 +26,7 @@ are open-source vs commercial.
 
 | Module | Description |
 |---|---|
-| `carvetrace-sdk-java-pro` | Production runtime : `OndeRuntime`, `EventProducer` fluent builder, bridge-mode runtime (`CarveBridge`), batch migrator (`CarveMigrator`), `CarvePackager` for `.ctp` rotation, multi-party signing, oversight emitter, compound events, causal context propagation, resilience (`ResilientEventSink`), aggregation (`OndeAggregationProducer`). |
+| `carvetrace-sdk-java-pro` | Production runtime : `CarveRuntime`, `EventProducer` fluent builder, bridge-mode runtime (`CarveBridge`), batch migrator (`CarveMigrator`), `CarvePackager` for `.ctp` rotation, multi-party signing, oversight emitter, compound events, causal context propagation, resilience (`ResilientEventSink`), aggregation (`CarveAggregationProducer`). |
 | `carvetrace-sdk-spring-boot-starter` | Spring Boot integration : `@CarveProducer` aspect, `@CarveOutboxProducer` aspect (v0.1.1), `OutboxScheduler` + JPA entity (v0.1.1), `CarveTsaAutoConfiguration` for periodic TSA anchoring (v0.1.1), `CarveAutoConfiguration` for the full runtime + lifecycle. |
 
 ## Features by tier
@@ -38,7 +38,7 @@ are open-source vs commercial.
 | `ProducerContext` interface + RocksDB impl | ✓ | ✓ |
 | RocksDB envelope persistence (Issue 12.1 fix in v0.1.1) | ✓ | ✓ |
 | Reading + iterating chains via `RocksDbCarveDataReader` | ✓ | ✓ |
-| Java offline verifier (`OwpVerifier`) | ✓ | ✓ |
+| Java offline verifier (`CtpVerifier`) | ✓ | ✓ |
 | Python offline verifier — `.ctp` chain | ✓ | ✓ |
 | Python offline verifier — multi-format reports (v0.1.2) | ✓ | ✓ |
 | `.ctp` portable wire format | ✓ | ✓ |
@@ -62,7 +62,7 @@ are open-source vs commercial.
 | **`CarvePackager` rotation + .ctp packaging** | — | ✓ |
 | **Multi-party signing (`MultiPartyProducerInvoker`)** | — | ✓ |
 | **Oversight emitter (`OversightEmitter`)** | — | ✓ |
-| **Aggregation (`OndeAggregationProducer`)** | — | ✓ |
+| **Aggregation (`CarveAggregationProducer`)** | — | ✓ |
 | **Causal context propagation (`CausalContext`)** | — | ✓ |
 | **Spring Boot auto-configuration** | — | ✓ |
 | **Resilience wrappers (`ResilientEventSink`, retry/circuit breaker)** | — | ✓ |
