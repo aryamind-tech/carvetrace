@@ -1578,6 +1578,22 @@ See `carvetrace-samples/sample-spring-boot-kafka/`:
 The `carvetrace` binary is built from `carvetrace-cli`. Subcommands discovered via
 `ServiceLoader` from `META-INF/services/io.carvetrace.cli.spi.CarveSubcommand`.
 
+### v0.1.1 — new commands
+
+| Command | Purpose | Output |
+|---|---|---|
+| `carvetrace report` | Periodic chain audit (no external source) | Signed HTML / PDF / MD / JSON with attestation |
+| `carvetrace prove-event --tx-id ...` | Single-event spotlight | Signed HTML / PDF / MD / JSON with Merkle inclusion proof |
+| `carvetrace verify <file>` | Unified offline verifier | Structured stdout verdict, exit 0/1/2/3 |
+
+The `carvetrace reconcile` command also gained v0.1.1 flags :
+- `--carve-data` : reconcile direct from RocksDB (vs v0.1 `--ctp` JSON)
+- `--output-report` + `--report-format` + `--signing-key` : emit a signed report alongside JSON / MD
+- `--tsa-anchors-dir` : embed TSA RFC 3161 anchors in the signed report
+
+See `evidence-report-guide.md`, `tsa-anchoring-guide.md`, `ai-compliance-guide.md`
+for the full v0.1.1 evidence-report flow.
+
 ### `carvetrace retention apply`
 
 Already documented in [Section 5](#5-retention-and-lifecycle). Use case: apply a
@@ -2267,6 +2283,28 @@ Kafka pipelines, CarveTrace is portable.
   Critical commercial gap closed in v0.1. Full feature with 51 tests + JSON/Markdown
   reports + PII pseudonym verification. See `carvetrace/docs/reconcile-guide.md`.
 
+### Completed in v0.1.1
+
+- ✅ **Foundation crypto fixes** — Issue 12.1 (RocksDB envelope persistence) +
+  Issue 12.4 (schemaHash/idempotencyToken separation) RESOLVED.
+- ✅ **`carvetrace reconcile --carve-data`** — RocksDB-direct reconcile via
+  `RocksDB.openAsSecondary` ; works alongside live primary writers.
+- ✅ **`CanonicalReport` proto + Attestation** — canonical encoding for all
+  signed reports.
+- ✅ **4 multi-format renderers** (HTML / PDF / MD / JSON) with embedded
+  attestation + byte-reproducible PDF (Issue 9.5 RESOLVED).
+- ✅ **`carvetrace report`** — standalone periodic chain audit.
+- ✅ **`carvetrace prove-event`** — single-event spotlight with Merkle proof.
+- ✅ **`carvetrace verify`** — unified offline verifier across all artefacts.
+- ✅ **TSA RFC 3161 stack** — `TsaClient` (client) + `TsaAnchorService`
+  (periodic anchoring) + `CarveTsaAutoConfiguration` (Spring Boot scheduler) +
+  `TsaAnchorVerifier` (offline validation).
+- ✅ **`@CarveOutboxProducer`** — outbox pattern in the Spring Boot starter
+  via JPA + AOP + scheduler.
+- ✅ **4 new docs** : `evidence-report-guide.md`, `ai-compliance-guide.md`,
+  `tsa-anchoring-guide.md`, plus updates to `reconcile-guide.md` and this
+  inventory.
+
 ### Pending v0.2
 
 Ordered by customer impact / market unlock.
@@ -2381,6 +2419,28 @@ Ordered by customer impact / market unlock.
 This section lists factual issues discovered while producing this inventory. None
 were fixed during inventory production (per the no-modification rule). Each is a
 candidate for v0.1.1 or v0.2 cleanup.
+
+### v0.1.1 ship — RESOLVED issues
+
+The following items from the recon documents (REPORT.RECON, RECONCILE.RECON,
+RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
+
+- **Issue 12.1 — RocksDb `events()` returned fake envelope metadata.**
+  RESOLVED via `dataDir/envelopes/` RocksDB instance + `CarveEventEnvelopeCodec`.
+  v0.1.1 events() reads real signed envelopes ; falls back to the v0.1
+  synthetic-envelope path with WARN log when the envelope log is empty
+  (back-compat for v0.1 stores).
+- **Issue 12.2 — RocksDB exclusive-lock blocked live reconcile.**
+  RESOLVED via `RocksDbCarveDataReader` opening with `RocksDB.openAsSecondary`
+  (default) or `openReadOnly` (fallback).
+- **Issue 12.4 — `EventProducer.send()` passed `idempotencyToken` as
+  `schemaHash`.** RESOLVED via 5-arg `writeEvent(payload, eventType,
+  schemaHash, intendedAfter, idempotencyToken)` on ProducerContext + SDK
+  call-site updates. Pinned by `EventProducerSchemaHashFidelityTest`.
+- **Issue 9.5 — PDF reproducibility broken (CreationDate not pinned).**
+  RESOLVED in `PdfReportRenderer` via PDDocumentInformation pin to
+  `generated_at_hlc` + Producer/Creator/ID pinning. Pinned by
+  `RenderersTest.pdf_render_is_byte_reproducible`.
 
 ### Minor: `OwpFileReader.MAGIC` is still `"OWP1"`
 

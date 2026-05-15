@@ -227,6 +227,67 @@ JVM system properties :
 For better UX, future versions will accept `--pii-key-password-env` and prompt
 interactively. Track in `roadmap-v0.2.md`.
 
+## v0.1.1 — Reconcile direct from RocksDB + signed reports
+
+v0.1.1 adds two major capabilities :
+
+### `--carve-data` : reconcile direct from the producer's RocksDB
+
+Instead of feeding a JSON-array `.ctp` file (the v0.1 path, kept for back-compat),
+operators can point reconcile straight at a producer's RocksDB data dir.
+Real signed envelopes are read via `RocksDb.openAsSecondary` (safe alongside
+a live primary writer) :
+
+```bash
+carvetrace reconcile \
+    --carve-data /var/lib/carvetrace/payments \
+    --producer-id payments \
+    --shard-id 0 \
+    --source jdbc:postgresql://db.prod/payments \
+    --source-type jdbc \
+    --table payments \
+    --tx-id-column transaction_id \
+    --compare-columns amount,merchant_id,status
+```
+
+Flags :
+- `--carve-data <dir>` : producer's RocksDB data dir (heads/, events/, envelopes/)
+- `--producer-id <id>` : default `"default"`
+- `--shard-id <int>` : default `0`
+- `--read-only` : open in read-only mode (no live writer ; faster, can't tail)
+- `--since <iso8601>`, `--until <iso8601>` : HLC range filtering
+
+Mutually exclusive with `--ctp` ; the v0.1 JSON path is preserved unchanged.
+
+### `--output-report` : emit a signed report alongside the reconciliation JSON
+
+```bash
+carvetrace reconcile \
+    --carve-data /var/lib/carvetrace/payments \
+    --source jdbc:postgresql://db.prod/payments \
+    --source-type jdbc --table payments \
+    --tx-id-column tx_id --compare-columns amount,merchant_id \
+    --output-report /audit/2026-W19.pdf \
+    --report-format pdf \
+    --signing-key /etc/carvetrace/operator.pem \
+    --tsa-anchors-dir /var/lib/carvetrace/tsa-anchors
+```
+
+The signed report packages :
+- The CanonicalReport (verdict, period, anomalies, Article 12 mapping,
+  chain root, producer fingerprint)
+- Operator-signed Attestation (ECDSA P-256 over canonical_hash || chain_root || hlc)
+- Optional TSA RFC 3161 anchors (when `--tsa-anchors-dir` is supplied)
+
+Verifiable offline anywhere via `carvetrace verify <file>` — see
+`evidence-report-guide.md` for the full report flow.
+
+### Backward compatibility
+
+The v0.1 `--ctp <path>` JSON path is preserved unchanged. Existing scripts
+keep working. The new flags are purely additive ; old reports without
+attestation continue to render via the original JSON / Markdown renderers.
+
 ## Roadmap v0.2
 
 The following sources are deferred to v0.2 :

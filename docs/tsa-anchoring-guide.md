@@ -1,0 +1,152 @@
+# TSA Anchoring — RFC 3161 in CarveTrace v0.1.1
+
+**Status:** v0.1.1 GA. Apache 2.0.
+
+## Why TSA anchors
+
+A producer's ECDSA signature over an event proves "the holder of this private
+key produced these bytes" but does NOT prove WHEN. Without an external time
+witness, a customer running adversarial CarveTrace could rewrite a chain by
+re-signing fresh events with the same key + back-dated HLCs — an auditor
+inspecting the .ctp would have no way to refute the fabrication.
+
+RFC 3161 timestamp authorities solve this. A TSA is an independent third
+party (DigiCert, Sectigo, GlobalSign, FreeTSA, ...) that signs your chain
+root with a TimeStampToken carrying the TSA's claimed time. The token is
+cryptographically tied to the chain root via the TSA's own RSA / EC
+signature. To rewrite history, an adversary would need the TSA's private
+key — out of customer reach by construction.
+
+CarveTrace v0.1.1 ships :
+- `TsaClient` (carvetrace-verify) — outbound RFC 3161 client, multi-provider
+  failover
+- `TsaAnchorService` (carvetrace-verify) — periodic anchoring + persistence
+- Spring Boot autoconfig (carvetrace-sdk-spring-boot-starter) — fully
+  declarative scheduler
+- `TsaAnchorVerifier` (carvetrace-verify) — offline anchor validation
+- Wiring into `carvetrace report --tsa-anchors-dir` + `carvetrace reconcile
+  --tsa-anchors-dir` so anchors land inside signed reports
+- `carvetrace verify` displays per-anchor TSA gen-time
+
+## Configuration (Spring Boot)
+
+In `application.yml` :
+
+```yaml
+carvetrace:
+  tsa:
+    enabled: true
+    anchor-interval: PT1H
+    anchors-dir: /var/lib/carvetrace/tsa-anchors
+    providers:
+      - name: DigiCert
+        url: http://timestamp.digicert.com
+      - name: Sectigo
+        url: http://timestamp.sectigo.com
+      - name: GlobalSign
+        url: http://timestamp.globalsign.com/tsa/r6advanced1
+```
+
+Defaults : disabled. The application MUST also provide a
+`carveTraceChainHeadSupplier` bean returning the current 32-byte chain head.
+
+## Frequency trade-offs
+
+| Anchor interval | Storage / cost | Time-witness resolution |
+|---|---|---|
+| PT1M (every minute) | High (1440 anchors / day = ~150 MB / month) | Sub-minute precision |
+| PT1H (default) | Medium (24 / day, ~2.5 MB / month) | Hourly precision |
+| PT24H (daily) | Low (~100 KB / month) | Daily precision |
+
+Most regulatory contexts (audit, compliance, RGPD) only need daily-to-hourly
+resolution. Real-time AI inference workloads with disputes-likely contexts
+(insurance pricing, credit decisions) may want PT5M or PT15M.
+
+Cost : commercial TSAs typically charge per token after a free tier. FreeTSA
+has no quota but no SLA. DigiCert / Sectigo / GlobalSign have generous free
+tiers (~10K tokens/month) — enough for hourly anchoring of dozens of producers.
+
+## Multi-provider failover
+
+`TsaClient` tries providers in declaration order. First HTTP 200 +
+parseable TimeStampResponse wins. If all providers fail (network down,
+provider outage, all return 5xx), the scheduler logs a WARNING and retries
+on the next interval — never crashes the app.
+
+Recommended config : 2-3 providers minimum, mixed across CAs (avoid
+single-vendor outages). FreeTSA as a no-cost fallback.
+
+## Anchor file layout
+
+Persisted under `anchors-dir/anchor-<hlc>.tsaa`, where each file is a
+serialized `TsaAnchor` proto containing :
+
+- `anchor_time_hlc` : when the anchor was created
+- `chain_head_at_anchor` : 32-byte chain head being anchored
+- `tsa_token_der` : RFC 3161 DER-encoded TimeStampToken
+- `tsa_provider` : human label ("DigiCert" etc.)
+
+The `carvetrace report --tsa-anchors-dir <dir>` and
+`carvetrace reconcile --tsa-anchors-dir <dir>` flags read every `.tsaa`
+file and embed the anchors in the signed report.
+
+## Offline verification
+
+`carvetrace verify` validates each TSA anchor independently :
+
+1. Parse `tsa_token_der` as RFC 3161 TimeStampToken (BouncyCastle).
+2. Extract the embedded TSA cert (self-validating mode in v0.1.1 ;
+   trust-root-pinned variant lands in v0.2 via `TsaTrustStore`).
+3. Verify the CMS signature on the token under the embedded cert.
+4. Compare the TSTInfo MessageImprint hash to the report's `chain_root` —
+   the anchor's claim is "this TSA timestamped this chain head".
+
+Output line per anchor :
+
+```
+✓ TSA anchor 1/3      : VALID (DigiCert, 2026-05-15T11:00:00Z)
+✗ TSA anchor 2/3      : FAILED — HASH_MISMATCH : ...
+```
+
+## Threat model
+
+What TSA anchors PROTECT against :
+
+- **Customer adverse rewriting** : without TSA, a customer with the
+  signing key could re-sign an alternate chain. With TSA tokens spread
+  across independent CAs, they would also need the CA's private key.
+- **Backdating** : the TSA token's gen-time is signed by the CA, so claims
+  about "when the chain was built" can be cross-checked against TSA times.
+
+What TSA anchors do NOT protect against :
+
+- **Anchoring forwards** : a customer could anchor a chain only AT the
+  moment of anchoring, then back-fill events afterward and re-anchor. The
+  TSA only attests "this chain head existed at this time", not "no events
+  before this time were signed after this time". Auditors should require
+  multiple anchors over the period.
+- **TSA collusion** : if the TSA itself is compromised, the anchor
+  guarantee falls. Mixed providers + observability mitigate.
+- **Local clock skew at signing time** : the producer's HLC is its own
+  clock ; TSA anchors don't validate per-event HLCs, only the chain root.
+
+## Limitations + future work
+
+v0.1.1 limitations :
+
+- Trust roots NOT yet pinned in `TsaAnchorVerifier` — uses self-validating
+  mode (the embedded cert verifies its own signature). Production
+  deployments expecting forensic-grade evidence should additionally pin
+  TSA roots via the existing `TsaTrustStore` API once Phase 4.x adds the
+  pinning hook.
+- Anchor files persist as flat `.tsaa` per file — at PT1M intervals over
+  years this accumulates many small files. v0.2 will add a rollup format.
+- No automatic anchor pruning — operators MUST rotate the anchors dir
+  manually if storage matters.
+
+## See also
+
+- `evidence-report-guide.md` — how anchors land in signed reports
+- `reconcile-guide.md` — `--tsa-anchors-dir` flag
+- BouncyCastle RFC 3161 docs : `org.bouncycastle.tsp` package
+- RFC 3161 itself : <https://www.rfc-editor.org/rfc/rfc3161>
