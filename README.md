@@ -71,7 +71,7 @@ directories under `/home/othman/projects/carvetrace-*`:
 | [`docs/web-ui-api.md`](docs/web-ui-api.md) | Web UI REST API reference. |
 | [`docs/web-ui-development.md`](docs/web-ui-development.md) | Web UI developer / extension guide. |
 | [`docs/roadmap.md`](docs/roadmap.md) | What's shipped / deferred / pending. |
-| [`docs/onde-decommission.md`](docs/onde-decommission.md) | 2026-05-15 Onde→CarveTrace migration runbook. |
+| [`docs/carvetrace-decommission.md`](docs/carvetrace-decommission.md) | 2026-05-15 Carvetrace→CarveTrace migration runbook. |
 
 ## Deployment
 

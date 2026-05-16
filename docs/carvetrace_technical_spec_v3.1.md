@@ -3,11 +3,11 @@
 **Status :** v3.1 cover + delta from v3.0. **Full rewrite of v3.0 body PARTIAL** —
 see Status section below for deferral scope.
 
-**Predecessor :** `onde/docs/onde_technical_spec_v3.0.md` (2456 lines).
+**Predecessor :** `carvetrace/docs/carvetrace_technical_spec_v3.0.md` (2456 lines).
 
 **Author :** Aryamind SARL.
 **Date :** 2026-05-14.
-**Pivot rationale :** Onde was framed as a distributed event store. CarveTrace re-frames
+**Pivot rationale :** Carvetrace was framed as a distributed event store. CarveTrace re-frames
 the same primitives as a **cryptographic evidence engine** that retrofits onto regulated
 customers' existing event-logging stacks — Kafka, JDBC, S3, files — without forcing them
 to adopt a new storage platform.
@@ -17,14 +17,14 @@ to adopt a new storage platform.
 ## 1. What changed from v3.0
 
 ### 1.1 Naming
-- **Onde → CarveTrace** in all customer-facing surfaces, brand, repos, package names
+- **Carvetrace → CarveTrace** in all customer-facing surfaces, brand, repos, package names
 - **`.ctp` → `.ctp`** (CarveTrace Package) — backward-compatible read in `carvetrace-verify`
-- **`OndePackager` → `CarvePackager`**, **`OndeMigrator` → `CarveMigrator`**,
-  **`OndeRetention` → `CarveRetention`**, **`OndeSession` → `CarveSession`**
-- **`@OndeProducer` → `@CarveProducer`**, **`@OndeConsumer` → `@CarveConsumer`**,
-  **`@OndeOversight` → `@CarveOversight`** (NEW, step 22)
-- **Java packages :** `io.onde.*` → `io.carvetrace.*`
-- **Maven groupId :** `ma.aryamind.onde` → `ma.aryamind.carvetrace`
+- **`CarvetracePackager` → `CarvePackager`**, **`CarvetraceMigrator` → `CarveMigrator`**,
+  **`CarvetraceRetention` → `CarveRetention`**, **`CarvetraceSession` → `CarveSession`**
+- **`@CarvetraceProducer` → `@CarveProducer`**, **`@CarvetraceConsumer` → `@CarveConsumer`**,
+  **`@CarvetraceOversight` → `@CarveOversight`** (NEW, step 22)
+- **Java packages :** `io.carvetrace.*` → `io.carvetrace.*`
+- **Maven groupId :** `ma.aryamind.carvetrace` → `ma.aryamind.carvetrace`
 
 ### 1.2 Architecture pivot — Three operational modes
 
@@ -44,7 +44,7 @@ CarveTrace v0.1 ships with three explicit operational modes :
    data ahead of switching live traffic to mode 1 or mode 2.
 
 The v3.0 distributed-clustering features (multi-node coordination, etcd, replication SYNC,
-mTLS cluster, Phi-accrual, etc.) are **archived** in v3.1 — they remain in `onde-store`
+mTLS cluster, Phi-accrual, etc.) are **archived** in v3.1 — they remain in `carvetrace-store`
 under proprietary license for customers who specifically need them, but are not part of
 the CarveTrace product surface.
 
@@ -94,7 +94,7 @@ require out-of-band hash exchange.
 
 ## 2. Carry-over chapters from v3.0 (unchanged in v3.1)
 
-The following v3.0 chapters carry into v3.1 **without semantic changes** — the Onde →
+The following v3.0 chapters carry into v3.1 **without semantic changes** — the Carvetrace →
 CarveTrace renames are mechanical and the underlying spec is identical :
 
 - §3.3 Canonical preimage encoding
@@ -134,9 +134,9 @@ chapter requires verifier + protocol cross-checks). This cover letter + section 
 is sufficient for v3.1 to be referenced from CarveTrace customer-facing material; the
 full body rewrite is a focused follow-up session.
 
-The v3.0 spec at `onde/docs/onde_technical_spec_v3.0.md` remains the authoritative source
+The v3.0 spec at `carvetrace/docs/carvetrace_technical_spec_v3.0.md` remains the authoritative source
 for the unchanged chapters. v3.1 readers should treat v3.0 §3-10 as in-force, with the
-mechanical Onde → CarveTrace renames applied.
+mechanical Carvetrace → CarveTrace renames applied.
 # CarveTrace — Technical Specification
 
 **Document version:** v3.0  

@@ -35,12 +35,12 @@ How to develop and extend the embedded web UI in
                                                               └─────────────────────────────────┘
 ```
 
-The single fat JAR (`carvetrace-cli/target/onde`, ~137 MB) bundles:
+The single fat JAR (`carvetrace-cli/target/carvetrace`, ~137 MB) bundles:
 
 - All Spring Boot dependencies
 - The React SPA build output at `BOOT-INF/classes/static/`
 - All carvetrace-* JARs via `maven-shade-plugin`
-- A POSIX shell stub so `./target/onde` runs directly
+- A POSIX shell stub so `./target/carvetrace` runs directly
 
 ## Run in dev mode
 
@@ -48,7 +48,7 @@ Backend:
 ```bash
 cd /home/othman/projects/carvetrace-cli
 mvn -q package -DskipTests -Dcheckstyle.skip -Dwebui.skip=true
-java -jar target/onde serve --port 8080 --carve-data /tmp/dev-rocksdb
+java -jar target/carvetrace serve --port 8080 --carve-data /tmp/dev-rocksdb
 ```
 
 Frontend (Vite dev server on `:5173` with proxy to `:8080`):
@@ -65,7 +65,7 @@ Then open `http://localhost:5173/`. HMR works; Vite proxies `/api`,
 ```bash
 cd /home/othman/projects/carvetrace-cli
 mvn -q clean package -DskipTests -Dcheckstyle.skip
-java -jar target/onde serve --carve-data /var/lib/carvetrace
+java -jar target/carvetrace serve --carve-data /var/lib/carvetrace
 ```
 
 The first `mvn package` downloads Node 20 + runs `npm install` (~2-3
@@ -122,14 +122,14 @@ The Maven build phases relevant to the web UI:
      `target/classes/static/`.
 3. `package`:
    - `maven-shade-plugin:shade` — merges all dependency jars into one
-     fat jar at `target/onde.jar`.
+     fat jar at `target/carvetrace.jar`.
    - The `AppendingTransformer` for
      `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
      is critical — without it, only one Spring Boot module's
      auto-config imports survive shading and the Actuator endpoints
      don't register.
    - `maven-antrun-plugin:make-executable` — prepends a POSIX shell
-     stub so `./target/onde` runs directly.
+     stub so `./target/carvetrace` runs directly.
 
 ## Skipping the SPA build
 

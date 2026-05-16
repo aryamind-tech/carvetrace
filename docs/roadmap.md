@@ -7,7 +7,7 @@ doc summarises across them.
 
 ## v0.1.x — shipped
 
-### v0.1.0 (2026-05-13 pivot from Onde)
+### v0.1.0 (2026-05-13 pivot from Carvetrace)
 - Reconcile (`carvetrace reconcile`) — diff `.ctp` vs source-of-truth.
 - Three operational modes: live embedded, bridge, batch migration.
 - Java SDK + verifier + CLI + sample apps.
@@ -31,11 +31,11 @@ doc summarises across them.
 ## v0.2.0 — shipped 2026-05-15
 
 - **WASM Verifier SPA** — Rust+WebAssembly drag-and-drop verifier at
-  `carvetrace-verify-wasm/`. Forked from `onde-verify-wasm` during the
-  ONDE.MIGRATE work order. 35/35 cargo tests green.
-- **OWP→CTP no-back-compat rebrand** — every `Onde*` / `Owp*`
+  `carvetrace-verify-wasm/`. Forked from `carvetrace-verify-wasm` during the
+  CARVETRACE.MIGRATE work order. 35/35 cargo tests green.
+- **OWP→CTP no-back-compat rebrand** — every `Carvetrace*` / `Owp*`
   identifier flipped to `Carve*` / `Ctp*` (REBRAND.SHIP). Proto
-  package `onde.witness.v1` → `carvetrace.witness.v1`. Magic byte
+  package `carvetrace.witness.v1` → `carvetrace.witness.v1`. Magic byte
   `OWP1` → `CTP1` with no back-compat. Cross-impl harness GREEN on
   regenerated fixtures (4 valid + 18 tampered).
 - **Observability foundation** — `/actuator/carvetrace` endpoint,
@@ -44,8 +44,8 @@ doc summarises across them.
   AWS / Azure / GCP / Kubernetes guides + Helm chart skeleton at
   `deploy/helm/carvetrace/` + Dockerfiles for sample-ai-inference and
   carvetrace-cli.
-- **Onde decommissioning** — 12 `onde-*` repos archived (`ARCHIVE.md`
-  markers). `onde-decommission.md` operator runbook.
+- **Carvetrace decommissioning** — 12 `carvetrace-*` repos archived (`ARCHIVE.md`
+  markers). `carvetrace-decommission.md` operator runbook.
 
 ### v0.2.0 — known deferrals
 
@@ -55,7 +55,7 @@ doc summarises across them.
   in source. Dashboard panels reading "No data" until the v0.2.x
   follow-up lands.
 - **V02-V06 cross-impl corpus** (sample-payments + witness-demo-events).
-  Original fixtures came from Onde Witness server (archived). Corpus
+  Original fixtures came from Carvetrace Witness server (archived). Corpus
   shrunk from 28 → 22 fixtures.
 - **WASM SPA hosting on `verify.carvetrace.com`** — domain not
   registered; deploy workflow has TODO_OPERATOR_DOMAIN marker.
@@ -83,7 +83,7 @@ doc summarises across them.
 - **Maven `frontend-maven-plugin`** integration so `mvn package`
   downloads Node 20, builds the SPA, copies to
   `classpath:/static/`, and shades into the single fat JAR
-  (`target/onde`, ~137 MB).
+  (`target/carvetrace`, ~137 MB).
 
 ### v0.2.2 — known deferrals
 

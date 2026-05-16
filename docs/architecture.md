@@ -1,6 +1,6 @@
 # CarveTrace — Architecture Overview
 
-**Status:** v0 GA-candidate. **Pivot:** from "distributed event platform" (Onde v3.0) to
+**Status:** v0 GA-candidate. **Pivot:** from "distributed event platform" (Carvetrace v3.0) to
 "cryptographic evidence engine for regulated event logging" (CarveTrace v3.1).
 
 ## The three operational modes

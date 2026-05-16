@@ -70,7 +70,7 @@ across Java / Python / WASM verifiers.
 - **796 tests GREEN, 0 failures** across all repos + 3 sample apps + python unittest
 - **11 / 11 Java cross-impl conformance tests GREEN**; 28-fixture corpus byte-identity
   preserved by construction since the canonical preimage encoding was untouched
-  during the Onde → CarveTrace pivot
+  during the Carvetrace → CarveTrace pivot
 - **138 session commits, zero pushes** ; staging configured but not executed
 
 ### What makes this unique (honest)
@@ -95,7 +95,7 @@ look at immudb (see [Section 13](#13-pitching-carvetrace) for honest comparison)
 ## 1. Repository inventory
 
 13 code repos under `/home/othman/projects/carvetrace-*` + 1 meta `carvetrace/`.
-Source `onde-*` repos remain intact alongside, with `ARCHIVE.md` markers — see
+Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers — see
 [Section 11](#11-archived-features-transparency).
 
 ### `carvetrace-protocol`
@@ -158,7 +158,7 @@ Source `onde-*` repos remain intact alongside, with `ARCHIVE.md` markers — see
 - **Role:** Python cross-impl verifier ; harness driver for the 28-fixture corpus
 - **Internal deps:** none
 - **LOC:** ~4 885 Python ; **Tests:** 4 pure-unittest (+ 11 pytest-based requiring pytest install)
-- **Module:** `carvetrace_verify` (renamed from `onde_verify`)
+- **Module:** `carvetrace_verify` (renamed from `carvetrace_verify`)
 
 ### `carvetrace-cli`
 
@@ -992,7 +992,7 @@ VerificationReport report = CtpVerifier.verify(file);
 - The file format embeds the **producer's DER `SubjectPublicKeyInfo`** in the
   header — verifiers don't need an external key registry for single-producer chains.
   For multi-party events, the additional signers' fingerprints + signatures live
-  in the OndeEvent envelope.
+  in the CarvetraceEvent envelope.
 
 ---
 
@@ -1710,7 +1710,7 @@ guarantees, and use cases.
 | | Detail |
 |---|---|
 | API | Run Java verifier + Python verifier + WASM verifier on the same `.ctp` and compare verdicts |
-| Backend | The 28-fixture corpus at `onde-verify-python/tests/corpus/` |
+| Backend | The 28-fixture corpus at `carvetrace-verify-python/tests/corpus/` |
 | Use case | Customer + regulator + 3rd-party auditor get independent verdicts that MUST agree |
 | Tests | `HashComputerTest` (10 fixtures) + `MultiPartyVectorsConformanceTest` (1 fixture) on Java ; pytest harness on Python ; WASM in browser |
 | Limits | Pytest install required for the full Python harness ; the 4 unittest smoke tests run without pytest |
@@ -1904,14 +1904,14 @@ are application-side — the SDK doesn't yet provide built-in trigger primitives
 
 ### Corpus location
 
-- **Path:** `/home/othman/projects/onde-verify-python/tests/corpus/`
+- **Path:** `/home/othman/projects/carvetrace-verify-python/tests/corpus/`
 - **Files:**
   - `expected.json` — 28 fixture verdicts (verified+failed cases)
   - `cross_impl_report.json` — Java/Python/WASM agreement matrix
   - `valid/` — 7+ valid `.ctp` files
   - `tampered/` — 21+ deliberately-tampered files
 - **Fixtures dir for parsed inputs:**
-  - `/home/othman/projects/onde-verify-python/tests/fixtures/`
+  - `/home/othman/projects/carvetrace-verify-python/tests/fixtures/`
   - `canonical-vectors.json` — preimage byte-vector goldens
   - `multi-party-vectors.json` — multi-party preimage goldens
   - `anchor-vectors.json` — RFC 3161 anchor goldens
@@ -1954,7 +1954,7 @@ pip install pytest pytest-html
 pytest tests/ -v
 ```
 
-**WASM (browser-based):** Open `onde-verify-wasm/tests/fixtures/*.ctp` in the WASM
+**WASM (browser-based):** Open `carvetrace-verify-wasm/tests/fixtures/*.ctp` in the WASM
 verifier playground (browser).
 
 ### Which test fails on canonical encoding drift
@@ -1968,64 +1968,64 @@ verifier playground (browser).
 
 ## 11. Archived features (transparency)
 
-The pivot from Onde → CarveTrace deliberately scoped down the distributed-clustering
+The pivot from Carvetrace → CarveTrace deliberately scoped down the distributed-clustering
 features. Below is the exhaustive list of what's archived and where the original
 code lives.
 
-### onde-witness (entire repo)
+### carvetrace-witness (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/onde-witness/ARCHIVE.md`
+- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-witness/ARCHIVE.md`
 - **Reason:** Witness was a standalone product (Kafka-bridge → `.ctp` files). In
   CarveTrace, this is the **bridge mode** of `CarveBridge` + `CarvePackager`. The
   three narrow REPURPOSE exceptions were : `ProofPipeline` → `CarvePackager` ;
   `FilesystemProofWriter` → `carvetrace-sdk-adapter-file` ; `S3ProofSink` →
   `carvetrace-sdk-adapter-s3`.
-- **How to recover:** the full Witness source remains at `/home/othman/projects/onde-witness/`.
+- **How to recover:** the full Witness source remains at `/home/othman/projects/carvetrace-witness/`.
   Read `ARCHIVE.md` for the where-did-X-move mapping.
 
-### onde-adapters (entire repo)
+### carvetrace-adapters (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/onde-adapters/ARCHIVE.md`
+- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-adapters/ARCHIVE.md`
 - **Reason:** Redistributed into 5 separate Maven modules (kafka, jdbc, s3, file,
   rocksdb) per Decision 2 of the pivot. Customers pull only the deps they need.
-- **How to recover:** `/home/othman/projects/onde-adapters/` remains. Each
+- **How to recover:** `/home/othman/projects/carvetrace-adapters/` remains. Each
   carvetrace-sdk-adapter-* repo references the archived source in its commit
   history.
 
-### onde-store clustering features
+### carvetrace-store clustering features
 
-- **Status:** ARCHIVED — `/home/othman/projects/onde-store/CLUSTERING_ARCHIVED.md`
+- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-store/CLUSTERING_ARCHIVED.md`
 - **Reason:** Distributed clustering is out of scope for CarveTrace v0 (single-node
   per customer deployment by design).
 - **Specific features archived:**
-  1. **Multi-node coordination** (`io.onde.store.coordination`) — etcd primary/backup registry
-  2. **Replication SYNC mode** (`io.onde.store.replication`)
+  1. **Multi-node coordination** (`io.carvetrace.store.coordination`) — etcd primary/backup registry
+  2. **Replication SYNC mode** (`io.carvetrace.store.replication`)
   3. **Async backup replication** (same package)
-  4. **mTLS cluster handshake** (`io.onde.store.internal.crypto`)
+  4. **mTLS cluster handshake** (`io.carvetrace.store.internal.crypto`)
   5. **Node trust establishment + revocation** (TOFC policy)
-  6. **State machines for primary/backup failover** (`io.onde.store.internal.coordination`)
-  7. **gRPC OndeNodeService** + Heartbeat RPC
+  6. **State machines for primary/backup failover** (`io.carvetrace.store.internal.coordination`)
+  7. **gRPC CarvetraceNodeService** + Heartbeat RPC
   8. **BackupQueryService** cross-node query routing
-  9. **Phi-accrual heartbeat detector** (`io.onde.store.health`)
+  9. **Phi-accrual heartbeat detector** (`io.carvetrace.store.health`)
   10. **Fenced handover protocol** for primary failover
-  11. **Multi-segment Merkle sealing on disk** (`io.onde.store.segment`)
-- **How to recover:** `onde-store` repo intact. Read `CLUSTERING_ARCHIVED.md` for
-  the feature list and which `io.onde.store.*` packages contain each feature.
+  11. **Multi-segment Merkle sealing on disk** (`io.carvetrace.store.segment`)
+- **How to recover:** `carvetrace-store` repo intact. Read `CLUSTERING_ARCHIVED.md` for
+  the feature list and which `io.carvetrace.store.*` packages contain each feature.
 
-### onde-connect (entire repo)
+### carvetrace-connect (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/onde-connect/ARCHIVE.md`
+- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-connect/ARCHIVE.md`
 - **Reason:** Placeholder for cross-org protocol (~69 LOC) ; post-MVP, not in v0 scope.
 
-### onde-contracts (entire repo)
+### carvetrace-contracts (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/onde-contracts/ARCHIVE.md`
+- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-contracts/ARCHIVE.md`
 - **Reason:** Placeholder for verifiable execution (~63 LOC) ; post-MVP.
 
-### onde-protocol clustering proto messages
+### carvetrace-protocol clustering proto messages
 
-- **Status:** in-place ARCHIVE — `onde-protocol` continues to live, but proto
-  messages used only by clustering (e.g., `OndeNodeService` RPCs) are no longer
+- **Status:** in-place ARCHIVE — `carvetrace-protocol` continues to live, but proto
+  messages used only by clustering (e.g., `CarvetraceNodeService` RPCs) are no longer
   consumed by any CarveTrace module. The proto files remain compilable.
 
 ### Why the operator-action boundary holds
@@ -2034,7 +2034,7 @@ The persistent operator-action-boundary memory says "no remote pushes, deploys,
 key gen, customer comms, or Maven releases unless explicitly authorized". This
 means :
 - The 14 carvetrace-* repos have ZERO remotes — `git remote -v` returns empty
-- The 7 onde-* repos are 1-3 commits ahead of `origin/main`, NOT pushed
+- The 7 carvetrace-* repos are 1-3 commits ahead of `origin/main`, NOT pushed
 - The Sonatype staging is configured but `mvn deploy` has never run
 - The GPG signing key (`4E31F70388F04EA8`) exists in the operator's keyring but
   the passphrase is never entered by the SDK / tests
@@ -2066,7 +2066,7 @@ means :
   upstream events by hash and verify them independently.
 - **Position 1 semantics (per the recon doc):** cross-producer references are
   preserved as best-effort. Distributed coordination paths that gave shared
-  visibility under Onde's clustering are archived ; CarveTrace customers in mode 1/2/3
+  visibility under Carvetrace's clustering are archived ; CarveTrace customers in mode 1/2/3
   receive the same byte-identical chain semantics but must do out-of-band hash
   exchange for cross-producer audit.
 
@@ -2074,7 +2074,7 @@ means :
 
 - New files emitted by `CarvePackager` carry the magic `"CTP1"` (4 bytes).
 - The `CtpFileReader` accepts BOTH `"CTP1"` and `"CTP1"` magic for back-compat
-  reading of legacy Onde files.
+  reading of legacy Carvetrace files.
 - The on-disk format is otherwise byte-identical between OWP1 and CTP1 — only the
   magic changed.
 - Production-grade .ctp evidence files include : CtpWitnessProof CBOR header +
@@ -2308,16 +2308,16 @@ Kafka pipelines, CarveTrace is portable.
 ### Completed in v0.2.0 (2026-05-15)
 
 - ✅ **WASM Verifier SPA** — `carvetrace-verify-wasm` Rust+WebAssembly
-  drag-and-drop verifier, forked from `onde-verify-wasm` during the
-  Onde→CarveTrace migration. CTP1 magic, evidence-grade visual
+  drag-and-drop verifier, forked from `carvetrace-verify-wasm` during the
+  Carvetrace→CarveTrace migration. CTP1 magic, evidence-grade visual
   discipline, locked-down CSP, Playwright deploy gate, cross-impl
   conformance harness. 35/35 tests passing. Build artefacts under
   `carvetrace-verify-wasm/target/dist/` deployable to any static host.
 - ✅ **OWP→CTP no-back-compat rebrand** (CARVETRACE.REBRAND.SHIP) —
-  dropped legacy OWP1 magic and `Onde*` / `Owp*` Java identifiers in
+  dropped legacy OWP1 magic and `Carvetrace*` / `Owp*` Java identifiers in
   favour of `CTP1` / `Carve*` / `Ctp*` throughout. Proto namespace
-  `onde.witness.v1` → `carvetrace.witness.v1`. Content-type
-  `application/onde.witness.v1` → `application/carvetrace.witness.v1`.
+  `carvetrace.witness.v1` → `carvetrace.witness.v1`. Content-type
+  `application/carvetrace.witness.v1` → `application/carvetrace.witness.v1`.
   28 cross-impl fixtures regenerated (4 valid + 18 tampered after
   V02-V06 corpus drop). Verified across Java (211 tests in
   carvetrace-verify), Rust (35 tests in carvetrace-verify-wasm),
@@ -2335,8 +2335,8 @@ Kafka pipelines, CarveTrace is portable.
   Configurable env vars (`CARVETRACE_DATA_DIR`, `CARVETRACE_LOG_FORMAT`,
   `CARVETRACE_NODE_URL`, `CARVETRACE_PRODUCER_KEY_FILE`,
   `JAVA_TOOL_OPTIONS`).
-- ✅ **Onde decommissioning** — 12 `onde-*` repos archived locally
-  (`ARCHIVE.md` marker + final commit). `carvetrace/docs/onde-decommission.md`
+- ✅ **Carvetrace decommissioning** — 12 `carvetrace-*` repos archived locally
+  (`ARCHIVE.md` marker + final commit). `carvetrace/docs/carvetrace-decommission.md`
   is the operator-facing decommissioning runbook (Cloudflare /
   GitHub / Maven / DNS queue + rollback procedure).
 
@@ -2347,8 +2347,8 @@ Kafka pipelines, CarveTrace is portable.
   `observability-guide.md`; Counter/Timer registrations land in a
   follow-up commit when MeterRegistry-injection wrappers are written.
 - **V02–V06 cross-impl corpus** (sample-payments-static-site-demo +
-  witness-demo-events 1-100). The original fixtures were Onde Witness
-  server outputs; Onde Witness is archived. A replacement emitter could
+  witness-demo-events 1-100). The original fixtures were Carvetrace Witness
+  server outputs; Carvetrace Witness is archived. A replacement emitter could
   be a long-running witness-demo generator inside `carvetrace-cli` or
   `sample-ai-inference`.
 - **Helm chart publication to Artifact Hub** — skeleton ships in repo
@@ -2542,8 +2542,8 @@ RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
   - `carvetrace-sdk-java-pro/src/scaffold-store-deps/` (empty?)
   - `carvetrace-sdk-java-pro/src/scaffold-test-store-deps/` (8 test files quarantined)
 - **Issue:** Tests + source quarantined during the pivot because they depended on
-  `onde-store` internals or the old `witness-core`. Currently not compiled.
-- **Fix:** Either port them properly (resolve the `io.onde.store.*` references
+  `carvetrace-store` internals or the old `witness-core`. Currently not compiled.
+- **Fix:** Either port them properly (resolve the `io.carvetrace.store.*` references
   internally) or delete them with a commit message explaining why. Low priority —
   doesn't affect compile or run.
 
@@ -2559,7 +2559,7 @@ RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
 ### Minor: `CarveAggregationProducer` annotation not renamed
 
 - **Where:** `carvetrace-sdk-java-core/src/main/java/io/carvetrace/sdk/annotations/CarveAggregationProducer.java`
-- **Issue:** Per Decision 1 of the pivot, only `OndeProducer/Consumer/Oversight`
+- **Issue:** Per Decision 1 of the pivot, only `CarvetraceProducer/Consumer/Oversight`
   → `CarveProducer/Consumer/Oversight` were renamed. `CarveAggregationProducer` keeps
   its old name. The Spring runtime scanner reads both.
 - **Fix:** Rename to `CarveAggregationProducer` for brand consistency. Low priority.
@@ -2568,10 +2568,10 @@ RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
 
 - **Where:** `carvetrace-sdk-java-pro/src/main/java/io/carvetrace/sdk/pro/runtime/`
 - **Issue:** Per Decision 1, only the 5 explicitly-named classes + 3 annotations
-  were renamed. `CarveAnnotationRegistrar`, `CarveRuntime`, `OndeBridge` (different from `CarveBridge`)
-  keep their `Onde*` names.
+  were renamed. `CarveAnnotationRegistrar`, `CarveRuntime`, `CarvetraceBridge` (different from `CarveBridge`)
+  keep their `Carvetrace*` names.
 - **Fix:** Decide whether to rename for brand consistency or document as "internal
-  class names retain Onde* prefix to minimize blast radius".
+  class names retain Carvetrace* prefix to minimize blast radius".
 
 ### Internal review: 100% package coverage achieved but some classes have minimal direct tests
 
