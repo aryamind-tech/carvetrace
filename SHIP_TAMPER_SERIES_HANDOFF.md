@@ -13,6 +13,7 @@ Status of the 7-prompt series from
 | 3 | CARVETRACE.MULTIPARTY.VERIFY.WIRE | v0.2.6-multiparty-wire | [`SHIP_MULTIPARTY_VERIFY_WIRE.md`](SHIP_MULTIPARTY_VERIFY_WIRE.md) |
 | — | CARVETRACE.SERIES.DEFERRALS.COMPLETE | — | [`SHIP_SERIES_DEFERRALS_COMPLETE.md`](SHIP_SERIES_DEFERRALS_COMPLETE.md) |
 | 2 | CARVETRACE.TSA.ANCHOR.IN.CHAIN (Java end-to-end ; Python+WASM deferred to v0.2.10) | v0.2.5-tsa-anchor-in-chain | [`SHIP_TSA_ANCHOR_IN_CHAIN.md`](SHIP_TSA_ANCHOR_IN_CHAIN.md) |
+| 4 | CARVETRACE.ANCHOR.PUBLISHER (File + Webhook ; S3+Syslog+DLQ deferred to v0.2.10) | v0.2.7-anchor-publisher | [`SHIP_ANCHOR_PUBLISHER.md`](SHIP_ANCHOR_PUBLISHER.md) |
 
 Each shipping report is honest about deferred phases. Read them before
 tagging.
@@ -104,7 +105,7 @@ All commits are local on the affected repos' `main` / `master` branches.
 | 2 | Delete tail event | DETECTED |
 | 3 | Reorder events | DETECTED |
 | 4 | Replay event (same tx-id) | DETECTED |
-| 5 | Rewrite chain offline with same key | NOT DETECTED (v0.2.7 prompt 4) |
+| 5 | Rewrite chain offline with same key | **DETECTED CONDITIONALLY** in v0.2.7 (when external publisher is wired AND customer reconciles) |
 | 6 | Bit-flip committed event | DETECTED |
 | 7 | Forge .ctp without key | DETECTED |
 | 8 | Tamper `.tsaa` file | DETECTED CONDITIONALLY in file mode (default) ; **DETECTED** when `carvetrace.tsa.mode=chain` (v0.2.5 ; Java verifier ; Python+WASM deferred) |
