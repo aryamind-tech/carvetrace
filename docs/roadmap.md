@@ -212,6 +212,30 @@ REST + UI surface deferred — operators query the new status via
 v0.2.8 ; a follow-up wires the REST endpoint to match the v0.2.4
 chain-integrity pattern.
 
+## v0.2.9 — shipped (CARVETRACE.TSA.SCHEDULER.HARDEN)
+
+Closes recon findings §5.3 + §5.4 + §5.8 (TSA scheduler silent failure,
+silent parse swallowing in `readAll`, conflated CLI exit codes).
+
+- `CarveTsaProperties.FailurePolicy` : configurable
+  `maxConsecutiveFailures` (default 5), `gapAlertThreshold` (default 1h),
+  `onEscalation` (WARN / HALT / PUBLISH).
+- `TsaAnchorEscalationEvent` published when threshold crosses ;
+  `HALT` mode closes the application context.
+- New Micrometer metrics : `carvetrace_tsa_anchor_consecutive_failures`,
+  `carvetrace_tsa_anchor_gap_seconds`,
+  `carvetrace_tsa_anchor_escalation_total{reason}`.
+- `TsaAnchorService.readAllWithFailures()` (structured) +
+  `carvetrace_tsa_anchor_file_parse_failures_total` Counter.
+- `carvetrace verify` no-public-key path returns exit 3 (input error)
+  instead of exit 1 (was conflated with "no TSA anchors warning").
+- Docs : `docs/tsa-anchoring-guide.md` "Failure policy and escalation"
+  section + CLI exit code table.
+
+Deferred to a follow-up : TSA health indicator endpoint, multi-TSA
+failover instrumentation, REST `GET /api/v1/anchors/health` +
+Dashboard card. See `SHIP_TSA_SCHEDULER_HARDEN.md`.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

@@ -150,6 +150,81 @@ v0.1.2 limitations (down from v0.1.1) :
 - No automatic anchor pruning — operators MUST rotate the anchors dir
   manually if storage matters.
 
+## Failure policy and escalation (v0.2.9)
+
+The v0.2.9 scheduler tracks consecutive failures and the gap since the
+last successful anchor. Configuration under `carvetrace.tsa.failure-policy` :
+
+```yaml
+carvetrace:
+  tsa:
+    failure-policy:
+      max-consecutive-failures: 5      # default
+      gap-alert-threshold: PT1H        # 1h max acceptable gap
+      on-escalation: WARN              # WARN | HALT | PUBLISH
+```
+
+Behavior :
+
+| `on-escalation` | When threshold crossed |
+|---|---|
+| `WARN` (default) | Log `SEVERE` + publish `TsaAnchorEscalationEvent`. Producer keeps running. |
+| `HALT` | Log + publish + call `ConfigurableApplicationContext.close()` so the producer exits before serving more requests with a stale anchor state. |
+| `PUBLISH` | Log `INFO` + publish. Used when an upstream alerting pipeline listens to the event and the operator does not want the scheduler to escalate locally. |
+
+Metrics emitted on each tick :
+
+- `carvetrace_tsa_anchor_consecutive_failures` — Gauge
+- `carvetrace_tsa_anchor_gap_seconds` — Gauge (∞ until first successful anchor)
+- `carvetrace_tsa_anchor_escalation_total{reason="consecutive_failures"|"staleness"}` — Counter
+
+### What to do when an escalation fires
+
+1. Check `/actuator/health` for the `tsa` health indicator (when Actuator
+   is wired).
+2. Confirm the TSA endpoint is reachable from the producer host
+   (`curl http://timestamp.digicert.com` etc.).
+3. If multiple providers are configured and the primary is down, the
+   TSA client tries the fallback — check logs for the provider attempt
+   sequence.
+4. If all providers are down for an extended window, the operator
+   decides whether to keep the producer running (accepting an audit gap)
+   or stop accepting new writes until anchoring resumes.
+
+The escalation event does NOT stop the producer's chain writes. Stopping
+writes is an operator decision ; the v0.2.9 `HALT` mode is the
+opinionated way to enforce it programmatically.
+
+### Parse failures on existing `.tsaa` files
+
+v0.2.9 surfaces the previously-silent parse-failure path of
+`TsaAnchorService.readAll` through a new structured method
+`readAllWithFailures()` returning `ReadResult(anchors, parseFailures)`.
+A non-zero `carvetrace_tsa_anchor_file_parse_failures_total` indicates
+one of :
+
+- Corrupted `.tsaa` file on disk (filesystem error, partial write).
+- A `.tsaa` file written by an incompatible CarveTrace version.
+- Deliberate tampering (recon scenario 8).
+
+The legacy `readAll()` signature is preserved and returns only the
+successful entries ; downstream callers continue to work unchanged.
+
+## CLI exit codes (v0.2.9)
+
+`carvetrace verify <file>` returns :
+
+| Exit | Meaning |
+|---|---|
+| 0 | VERIFIED — attestation OK + all TSA anchors valid |
+| 1 | VERIFIED with warnings (no TSA anchors in the artefact) |
+| 2 | FAILED — attestation or TSA anchor verification failed |
+| 3 | Input error (file not found, parse failure, no public key supplied / discoverable) |
+
+Pre-v0.2.9 the "no public key found" path returned 1, conflating
+"warning" with "input error". Operator scripts that distinguished
+`1` from `2` got the wrong signal in that case ; v0.2.9 fixes this.
+
 ## See also
 
 - `evidence-report-guide.md` — how anchors land in signed reports
