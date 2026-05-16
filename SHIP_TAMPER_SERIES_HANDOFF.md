@@ -11,9 +11,25 @@ Status of the 7-prompt series from
 | 5 | CARVETRACE.OUTBOX.INTEGRITY | v0.2.8-outbox-integrity | [`SHIP_OUTBOX_INTEGRITY.md`](SHIP_OUTBOX_INTEGRITY.md) |
 | 6 | CARVETRACE.TSA.SCHEDULER.HARDEN | v0.2.9-tsa-harden | [`SHIP_TSA_SCHEDULER_HARDEN.md`](SHIP_TSA_SCHEDULER_HARDEN.md) |
 | 3 | CARVETRACE.MULTIPARTY.VERIFY.WIRE | v0.2.6-multiparty-wire | [`SHIP_MULTIPARTY_VERIFY_WIRE.md`](SHIP_MULTIPARTY_VERIFY_WIRE.md) |
+| — | CARVETRACE.SERIES.DEFERRALS.COMPLETE | — | [`SHIP_SERIES_DEFERRALS_COMPLETE.md`](SHIP_SERIES_DEFERRALS_COMPLETE.md) |
 
 Each shipping report is honest about deferred phases. Read them before
 tagging.
+
+The deferrals-complete work order closed the documented deferrals of
+prompts 1, 3, 5, 6 :
+
+- A.1–A.4 (multiparty cross-impl corpus extended 3 → 6 vectors ;
+  Java + Python + WASM byte-identical)
+- B (incremental persistence : `IntegrityStateStore` SPI in starter)
+- C (outbox-integrity REST + UI : `OutboxIntegrityController` in starter,
+  Dashboard card with TAMPERED alert)
+- D (`TsaHealthIndicator` at `/actuator/health/tsa`)
+
+The `.ctp` verifier multiparty wiring sub-deferral was identified as
+architecturally infeasible without `.ctp` format changes ; documented
+in the deferrals shipping report's threat-model section. No new
+deferrals introduced.
 
 ## Remaining
 
@@ -90,13 +106,36 @@ All commits are local on the affected repos' `main` / `master` branches.
 | 5 | Rewrite chain offline with same key | NOT DETECTED (v0.2.7 prompt 4) |
 | 6 | Bit-flip committed event | DETECTED |
 | 7 | Forge .ctp without key | DETECTED |
-| 8 | Tamper `.tsaa` file | DETECTED CONDITIONALLY (v0.2.5 prompt 2 closes) |
+| 8 | Tamper `.tsaa` file | DETECTED CONDITIONALLY ; surfaced via `_parse_failures_total` counter ; full closure gated by prompt 2 (v0.2.5) which moves anchors into the chain |
 | 9 | Tamper outbox row | DETECTED |
-| 10 | Strip multi-party co-signer | DETECTED |
+| 10 | Strip multi-party co-signer | DETECTED (live-chain) ; cross-impl preimage corpus byte-identical on 6 vectors |
 
 Two scenarios remain : 5 (needs prompt 4) and 8 (needs prompt 2). Both
 are deliberate trade-offs and explicitly documented in
 `docs/what-carvetrace-proves.md`.
+
+## Why prompt 2 is the next-session start
+
+Prompt 2 (`TSA.ANCHOR.IN.CHAIN`) is unblocked. Realistic scope view :
+
+- **Proto extension** : `TsaAnchorEvent` + `TsaAnchorSummary` + `ChainProof`
+  field. Regen Java + Python + Rust bindings.
+- **Producer side** : `ProducerContext.appendAnchorEvent`,
+  `RocksDbProducerContext` impl, `TsaAnchorService.anchorIntoChain`
+  replacing the `.tsaa` file mechanism (no back-compat per hard rules).
+- **Three verifier ports** : Java already has `TsaAnchorVerifier` ;
+  Python needs `asn1crypto + oscrypto` integration ; Rust/WASM needs
+  `rasn + rasn-cms`. Each language ships bundled TSA trust roots
+  (DigiCert / Sectigo / GlobalSign PEM).
+- **Cross-impl fixture regen** : 6 valid + 12 tampered = 18 fixtures,
+  byte-identical verdict on Java + Python + WASM.
+- **WASM bundle cap** : raises from current 339 KB to ≤ 700 KB after
+  adding `rasn + rasn-cms`. Verify the budget holds.
+
+This work order is one cohesive session ; do not start it half-way.
+Phase 1 (proto extension) is the natural entry point because every
+later phase depends on the new message shapes being agreed across all
+three languages.
 
 ## Suggested next session prompt
 
