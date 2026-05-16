@@ -236,6 +236,30 @@ Deferred to a follow-up : TSA health indicator endpoint, multi-TSA
 failover instrumentation, REST `GET /api/v1/anchors/health` +
 Dashboard card. See `SHIP_TSA_SCHEDULER_HARDEN.md`.
 
+## v0.2.6 — shipped (CARVETRACE.MULTIPARTY.VERIFY.WIRE)
+
+Closes recon scenario 10 (strip a co-signer from a multi-party event).
+The pre-v0.2.6 `MultiPartySignatureVerifier` had no production caller
+(per RECON §E) — v0.2.6 wires it into the
+`ChainIntegrityChecker` from v0.2.4.
+
+- `ChainIntegrityChecker` constructor overload accepts an optional
+  `Function<byte[], PublicKey>` resolver. Wired by autoconfig from an
+  application-supplied bean qualified `carveTraceMultiPartyKeyResolver`.
+- Each event whose `multiPartyMode != NONE` is re-verified via
+  `MultiPartySignatureVerifier.verify(event, resolver)`. Failure ⇒ the
+  whole check transitions to FAIL with a multi-party-specific reason +
+  Spring event publication.
+- New Micrometer Counters :
+  `carvetrace_chain_multiparty_check_total{outcome="valid"|"invalid"}`.
+- `IntegrityCheckResult` gains three fields :
+  `multiPartyEventsChecked`, `multiPartyAllValid`, `multiPartyFailureReason`.
+
+Deferred to a follow-up : .ctp verifier integration (Java + Python +
+WASM), cross-impl fixtures, UI sub-status on the Dashboard. The
+self-verify path is the highest-leverage closure for scenario 10 today
+— the .ctp surface ports are tracked as v0.2.10+.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

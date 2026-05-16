@@ -16,7 +16,7 @@ anything to a customer.
 | 7 | Forge a brand-new .ctp without the producer key | DETECTED (signature) | DETECTED | — |
 | 8 | Tamper with a .tsaa anchor file on disk | DETECTED CONDITIONALLY | DETECTED CONDITIONALLY | v0.2.5 in-chain anchors + v0.2.7 |
 | 9 | Tamper with an outbox row before publication | DETECTED CONDITIONALLY | **DETECTED** (v0.2.8) | — |
-| 10 | Strip a co-signer from a multi-party event | NOT DETECTED | NOT DETECTED | v0.2.6 MULTIPARTY.VERIFY.WIRE |
+| 10 | Strip a co-signer from a multi-party event | NOT DETECTED | **DETECTED** (v0.2.6, when key resolver is wired) | — |
 
 ## Scenario 5 — the canonical "trust boundary"
 
