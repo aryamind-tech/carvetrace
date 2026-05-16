@@ -14,6 +14,8 @@ Status of the 7-prompt series from
 | — | CARVETRACE.SERIES.DEFERRALS.COMPLETE | — | [`SHIP_SERIES_DEFERRALS_COMPLETE.md`](SHIP_SERIES_DEFERRALS_COMPLETE.md) |
 | 2 | CARVETRACE.TSA.ANCHOR.IN.CHAIN (Java end-to-end ; Python+WASM deferred to v0.2.10) | v0.2.5-tsa-anchor-in-chain | [`SHIP_TSA_ANCHOR_IN_CHAIN.md`](SHIP_TSA_ANCHOR_IN_CHAIN.md) |
 | 4 | CARVETRACE.ANCHOR.PUBLISHER (File + Webhook ; S3+Syslog+DLQ deferred to v0.2.10) | v0.2.7-anchor-publisher | [`SHIP_ANCHOR_PUBLISHER.md`](SHIP_ANCHOR_PUBLISHER.md) |
+| 7 | CARVETRACE.THREAT.MODEL.DOC (operator draft starting point) | — | [`docs/threat-model.md`](docs/threat-model.md) |
+| — | v0.2.10 follow-ups (Syslog + REST + UI + threat-model draft) | v0.2.10-followups | [`SHIP_V0_2_10_FOLLOWUPS.md`](SHIP_V0_2_10_FOLLOWUPS.md) |
 
 Each shipping report is honest about deferred phases. Read them before
 tagging.
