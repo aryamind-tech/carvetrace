@@ -57,8 +57,10 @@ doc summarises across them.
 - **V02-V06 cross-impl corpus** (sample-payments + witness-demo-events).
   Original fixtures came from Carvetrace Witness server (archived). Corpus
   shrunk from 28 → 22 fixtures.
-- **WASM SPA hosting on `verify.carvetrace.com`** — domain not
-  registered; deploy workflow has TODO_OPERATOR_DOMAIN marker.
+- **WASM SPA hosting on `verify.carvetrace.com`** — apex `carvetrace.com`
+  registered 2026-05-16. CNAME for `verify.` subdomain + Cloudflare
+  Pages project still TODO. Deploy workflow's TODO_OPERATOR_DOMAIN
+  marker can be flipped once DNS is configured.
 - **Helm chart publication to Artifact Hub** — skeleton ships in repo
   but not packaged or pushed.
 

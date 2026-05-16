@@ -27,9 +27,9 @@ below requires human decision or external account access.
 
 | Item | Status |
 |---|---|
-| Register `carvetrace.com` apex domain | **TODO** |
+| Register `carvetrace.com` apex domain | **DONE** (2026-05-16) |
 | Register `carvetrace.io` apex domain (optional, brand-protection) | **DECISION** |
-| Configure DNS for `verify.carvetrace.com` (CNAME to Cloudflare Pages target) | **TODO** (depends on first row) |
+| Configure DNS for `verify.carvetrace.com` (CNAME to Cloudflare Pages target) | **TODO** |
 | Decide retention of `carvetrace.com` apex (keep / redirect / release) | **DECISION** |
 | Decide retention of `verify.aryamind.ma` (current public Carvetrace verifier) | **DECISION** |
 
@@ -37,7 +37,7 @@ below requires human decision or external account access.
 
 | Item | Status |
 |---|---|
-| Configure `carvetrace-verify-wasm/` deployment to `verify.carvetrace.com` (Cloudflare Pages project + GitHub Actions secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) | **TODO** (depends on domain) |
+| Configure `carvetrace-verify-wasm/` deployment to `verify.carvetrace.com` (Cloudflare Pages project + GitHub Actions secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) | **TODO** |
 | Bind `CARVETRACE_CROSS_REPO_PAT` secret for cross-impl conformance workflow | **TODO** |
 | Take down or 301-redirect `verify.carvetrace.com` (if registered) and `verify.aryamind.ma` deployments | **TODO** |
 | First production deploy + smoke-test via DevTools network tab | **TODO** |

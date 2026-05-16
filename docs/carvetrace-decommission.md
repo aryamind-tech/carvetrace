@@ -68,13 +68,13 @@ they were NOT performed by the CARVETRACE.MIGRATE work order.
 
 ### Cloudflare Pages
 - `verify.carvetrace.com` deployment (if registered) — take down or 301 to
-  `verify.carvetrace.com` (TODO_OPERATOR_DOMAIN — that hostname is not
-  registered yet).
+  `verify.carvetrace.com` (apex `carvetrace.com` registered 2026-05-16 ;
+  `verify.` subdomain CNAME still pending).
 - `verify.aryamind.ma` (the interim host used during the Carvetrace Stage B
   push) — same disposition.
 - Cloudflare Pages projects `verify-carvetrace-io` / `verify-aryamind-ma` —
-  retire or rename to `verify-carvetrace-com` once the new domain is
-  registered.
+  retire or rename to `verify-carvetrace-com` once the new subdomain is
+  configured.
 
 ### GitHub
 - All `aryamind-tech/carvetrace-*` GitHub repos — archive each on GitHub
@@ -127,8 +127,9 @@ they were NOT performed by the CARVETRACE.MIGRATE work order.
   yet fully ported and may need selective migration (operator decision
   per the DIVERGED entry above).
 - Any prior customer comms that pointed at `verify.carvetrace.com` or
-  `https://carvetrace.com` should get a redirect / followup once the new
-  domain is registered.
+  `https://carvetrace.com` (the legacy Carvetrace apex) should get a
+  redirect / followup. `carvetrace.com` is now the canonical CarveTrace
+  apex (registered 2026-05-16).
 
 ## Operator queue items still pending
 

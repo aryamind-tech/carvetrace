@@ -2353,8 +2353,9 @@ Kafka pipelines, CarveTrace is portable.
   `sample-ai-inference`.
 - **Helm chart publication to Artifact Hub** — skeleton ships in repo
   but is not packaged or pushed.
-- **WASM SPA hosting on `verify.carvetrace.com`** — the domain is a
-  `TODO_OPERATOR_DOMAIN` (not registered as of 2026-05-15).
+- **WASM SPA hosting on `verify.carvetrace.com`** — apex `carvetrace.com`
+  registered 2026-05-16 ; `verify.` subdomain CNAME + Cloudflare Pages
+  project still pending operator configuration.
 
 ### Pending v0.3+
 

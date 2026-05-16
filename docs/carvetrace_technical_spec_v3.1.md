@@ -1358,8 +1358,8 @@ readable verdict JSON for integration into CI or alerting.
 ### §7.3 WASM verifier (browser-based)
 
 `carvetrace-verify-wasm` (Apache 2.0, separate repo, Cargo not Maven) is a Rust crate compiled to
-WebAssembly via `wasm-pack`. Hosted at `verify.aryamind.ma` post-validation-gate (Cloudflare
-Pages, gated on `verify.carvetrace.io` domain acquisition).
+WebAssembly via `wasm-pack`. Hosted at `verify.carvetrace.com` (apex `carvetrace.com` registered
+2026-05-16 ; `verify.` subdomain CNAME + Cloudflare Pages deploy pending operator configuration).
 
 The WASM verifier is a drag-and-drop static page: drop a `.ctp` file onto the page, see a
 PASS/FAIL verdict in your browser. No upload, no server, no analytics, no tracking — verifiable
@@ -1393,7 +1393,7 @@ interchangeable substitutes — they have distinct, complementary roles:
   byte-for-byte on the corpus is the core conformance evidence. Full feature surface
   (matches Java).
 - **WASM verifier (`carvetrace-verify-wasm`) — DEMO.** Marketing-site drag-and-drop
-  demonstration at `verify.aryamind.ma`. Mission: let any prospect or auditor confirm,
+  demonstration at `verify.carvetrace.com`. Mission: let any prospect or auditor confirm,
   in their browser with no install and no upload, that an `.ctp` is cryptographically
   intact on the documented corpus. Scope is intentionally narrower than Java / Python:
   single-segment + multi-segment Native Mode verification, plus the design-decision multi-party
@@ -1469,7 +1469,7 @@ custody with producer fingerprint + HLC range, per-axis cryptographic checks, ev
 manifest, trust-model statement, verifier metadata footer) and renders to either HTML
 (`io.carvetrace.verify.evidence.EvidenceSummaryRenderer`) or PDF
 (`EvidenceSummaryPdfRenderer`, OpenHTMLToPDF backend, pure-Java per the design decision). The
-`carvetrace-verify` CLI exposes this via `--summary html|pdf|both`; the `verify.aryamind.ma`
+`carvetrace-verify` CLI exposes this via `--summary html|pdf|both`; the `verify.carvetrace.com`
 browser verifier renders the same HTML inline post-verification. See §7.9 for
 the layered presentation architecture.
 
@@ -1540,7 +1540,7 @@ by patching the spec OR the implementation, never by editing `expected.json`.
 
 **Node.js target for WASM (D-CC3).** The WASM verifier runs in CI via `wasm-pack build
 --target nodejs`, not a headless browser harness. The compiled `.wasm` artefact is
-byte-identical between the `--target web` build deployed to `verify.aryamind.ma` and
+byte-identical between the `--target web` build deployed to `verify.carvetrace.com` and
 the `--target nodejs` build used in CI; only the JavaScript trampolines differ.
 Browser-end smoke is a manual release-time check.
 
@@ -1698,7 +1698,7 @@ content-identical — one source of truth for both formats.
 - **CLI** — `carvetrace-verify --summary html|pdf|both --summary-out <path>` opt-in; default
   behaviour (`--summary=none`) is byte-for-byte unchanged from pre-09.17 callers. The
   summary is emitted alongside, not in place of, the existing text/JSON output.
-- **Browser** — `verify.aryamind.ma` renders the same HTML inline post-
+- **Browser** — `verify.carvetrace.com` renders the same HTML inline post-
   verification, with a "Download PDF" button wired to `window.print()` (the `@media
   print` stylesheet hides the drop-zone and action bar so only the evidence panel
   reaches the PDF). A "Copy Summary URL" button is rendered disabled in v0.1.0 with a
@@ -2086,7 +2086,7 @@ Open-layer artefacts publish to three channels (`STRATEGY_DECISIONS.md` §S8):
   `carvetrace-sdk-java-core`. Available post-validation-gate (§S11).
 - **GitHub Releases** for any standalone binary — `carvetrace-verify-{version}-cli.jar` shaded
   into a single file, published to the `carvetrace-verify` repo's Releases page.
-- **Static site hosting** at `verify.aryamind.ma` (Cloudflare Pages) for the WASM verifier.
+- **Static site hosting** at `verify.carvetrace.com` (Cloudflare Pages) for the WASM verifier.
 
 All open-layer artefacts are GPG-signed (§10.4).
 
@@ -2407,7 +2407,7 @@ design-decision–design-decision+; the entries directly relevant to v3.0 prose:
 | D-WASM | WASM verifier multi-party + anchor closure (closes F-15): design-decision multi-party canonical preimage ported byte-for-byte to Rust (D-WASM-1), design-decision ExternalTimeAnchor codec layer ported byte-for-byte to Rust (D-WASM-2), full RFC 3161 TimeStampToken verification in WASM partial for v0.1.0 with documented `EXTERNAL_TIME_ANCHOR_INVALID` reason for real-looking tokens (D-WASM-3, deferred to v0.1.x follow-up pending wasm32-friendly RFC 3161 / CMS Rust crate), bundled DigiCert + FreeTSA roots + browser-side `add_trust_root` API deferred to D-WASM-3 finalisation (D-WASM-4). Cross-impl conformance vectors C, D, E (multi-party) + F, G (anchor) reach three-way Java + Python + WASM agreement on documented `preimage_hex`, `expected_hash`, codec field values, and placeholder-token MALFORMED verdict. Closes 09.07.2. | §7.3 |
 | design-decision | Enumeration-based proofs of non-existence: model = walk supplied events, filter to HLC range, confirm none match (design-decision, cryptographic non-membership deferred to v0.2.0); five-primitive predicate language `SchemaHashMatches` / `IntendedAfterContains` / `SignedBy` / `PayloadContainsPattern` + `And` / `Or` composition, no NOT, no external resolution (design-decision — `EventTypeMatches` and `SchemaHashMatches` collapse to one primitive at the implementation level since the on-event field is a 32-byte hash, not a string); `NonExistenceProver.prove(Path, Iterable<CarveEvent>, long, long, NonExistencePredicate)` API (design-decision — events parameter added vs the prompt's draft signature because the `.ctp` does not carry per-event payloads); range-coverage check throws `IllegalArgumentException` rather than returning false-positive PASS on out-of-range queries; `carvetrace non-existence verify` CLI with tiny `key=<hex>` AND/OR DSL. Closes 09.15. Implemented in `io.carvetrace.verify.nonexistence` (Apache 2.0) + `io.carvetrace.cli.nonexistence` (proprietary). | §7.8 |
 | design-decision | Hardware-backed key management via PKCS#11: opt-in `Pkcs11EventSigner` in `carvetrace-sdk-java-core` whose signature bytes are byte-identical to the software signer (design-decision, verifiers unchanged → D-CC unaffected); shared YAML configuration shape across Witness / Store / Spring starter with PIN sourced from env var, never inline; on-HSM key generation via JCA `KeyPairGenerator.getInstance("EC", provider)` so the private scalar is created inside the token; validated targets AWS CloudHSM + Google Cloud HSM + Azure Dedicated HSM + SoftHSM2, on-prem HSMs architecturally supported but unvalidated; public `EventSigner` API unchanged so customer application code is identical regardless of where the key lives; SoftHSM2-gated tests via `@EnabledIfSoftHsmAvailable` keep the build green when SoftHSM2 isn't installed. Closes 09.16. Cross-impl conformance unchanged because the wire signature is unchanged. | §3.6, §6.1, §6.5 |
-| design-decision | Evidence summary presentation layer over `.ctp` verification: `EvidenceSummary` record as a parallel projection of `VerificationReport` for non-developer audiences; six-section content surface — header / chain of custody / cryptographic checks / event manifest / trust model / verifier footer; evidence-grade visual discipline — serif body, status-only colour, grouped-hex hashes, no decorative gradients / shadows; browser verifier `verify.aryamind.ma` upgrade to render the same HTML inline post-verification with `window.print()` Download-PDF button; `carvetrace evidence-package` CLI for multi-file ZIP bundling with chain-of-custody metadata; custodian signing leverages design-decision's `Pkcs11EventSigner` when `--pkcs11-*` flags are set, software key path otherwise; license boundary — single-file summary in open layer (Apache 2.0), multi-file bundling + custodian signing in proprietary `carvetrace-cli`; PDF rendering via `com.openhtmltopdf:openhtmltopdf-pdfbox` (design-decision — pure Java, no native deps); golden-file HTML tests with volatile-field stripping plus PDF structural-validity tests via PDFBox. Closes 09.17. Implemented in `io.carvetrace.verify.evidence` (Apache 2.0) + `io.carvetrace.cli.evidence` (proprietary) + `verify.aryamind.ma` (web). | §7.4, §7.9 |
+| design-decision | Evidence summary presentation layer over `.ctp` verification: `EvidenceSummary` record as a parallel projection of `VerificationReport` for non-developer audiences; six-section content surface — header / chain of custody / cryptographic checks / event manifest / trust model / verifier footer; evidence-grade visual discipline — serif body, status-only colour, grouped-hex hashes, no decorative gradients / shadows; browser verifier `verify.carvetrace.com` upgrade to render the same HTML inline post-verification with `window.print()` Download-PDF button; `carvetrace evidence-package` CLI for multi-file ZIP bundling with chain-of-custody metadata; custodian signing leverages design-decision's `Pkcs11EventSigner` when `--pkcs11-*` flags are set, software key path otherwise; license boundary — single-file summary in open layer (Apache 2.0), multi-file bundling + custodian signing in proprietary `carvetrace-cli`; PDF rendering via `com.openhtmltopdf:openhtmltopdf-pdfbox` (design-decision — pure Java, no native deps); golden-file HTML tests with volatile-field stripping plus PDF structural-validity tests via PDFBox. Closes 09.17. Implemented in `io.carvetrace.verify.evidence` (Apache 2.0) + `io.carvetrace.cli.evidence` (proprietary) + `verify.carvetrace.com` (web). | §7.4, §7.9 |
 | design-decision | Post-09.06.5 implementation decisions consolidation: cross-reference entry collecting design-decision (aggregation runtime), design-decision (query index), design-decision (mTLS), design-decision (annotation runtime), design-decision (multi-party signing), design-decision (external time anchoring), design-decision (proof of non-existence), design-decision (PKCS#11 hardware keys) as the v0.1.0 commercial layer architecture. Each decision was implemented via a corresponding 09.x prompt with cross-impl harness validation where wire format was affected. Closes 09.12 v2. Numerically lower than design-decision–design-decision because the consolidation slot was reserved at the five-review synthesis time but execution-time ordering shipped design-decision–design-decision individually first. | This appendix; §13 cleanup; STRATEGY_DECISIONS S1, S5, S20, S21, S22 (via §11). |
 | design-decision | Resilience patterns. Witness-side (design-decision–design-decision): pattern selection per dependency (Resilience4j retry + per-attempt timeout around `EventSource.start` Kafka/CDC poll and `ProofWriter.write` S3/filesystem write; circuit breaker intentionally not used at the witness boundary in v0.1.0); optional `resilience:` YAML config block; `WitnessMetrics` SPI with five operational counters (`carvetrace_witness_kafka_poll_retries_total`, `carvetrace_witness_kafka_poll_failures_total`, `carvetrace_witness_s3_write_retries_total`, `carvetrace_witness_s3_write_failures_total`, `carvetrace_witness_s3_write_timeouts_total`); decorator placement in `witness-core` so adapters and sinks remain free of resilience concerns. SDK-side closure (design-decision deferred at 09.05; closed at 09.07.3 under design-decision–design-decision as a no-op): the SDK does not ship a gRPC client in v0.1.0 (no `CarveTraceClient`, no `ManagedChannel`, no protobuf stub), so there is no gRPC call site to wrap; integration with `carvetrace-store` is in-process via `ProducerContext`. A forward-compatible kit ships under `io.carvetrace.sdk.pro.resilience` (`DefaultGrpcResilienceConfig`, `RetryableSinkClassifier` with conservative don't-retry-unknown default per the design decision, `ResilientEventSink` decorator) for customers who later wire a remote `EventSink`; `CarveTraceMetrics` gains `recordSinkRetry` / `recordSinkTimeout` / `recordSinkCircuitBreakerTransition` so Spring Boot starter Micrometer wrappers re-expose `carvetrace_sdk_grpc_retries_total` / `carvetrace_sdk_grpc_circuit_breaker_state` / `carvetrace_sdk_grpc_timeouts_total`. design-decision documents the witness-side increment in Appendix D; design-decision closure is a no-op. Closes F-13. | §1, §6.2 |
 
@@ -2528,7 +2528,7 @@ A summary of structural changes from v2.3 to v3.0. The full per-section drift au
   "carvetrace-server" → "carvetrace-store".
 - License: "BUSL" / "Business Source License" → "proprietary commercial".
 - URLs: `github.com/carvetrace-io/*` → `github.com/aryamind-tech/*`.
-- Domain: `carvetrace.io` / `verify.carvetrace.io` → `aryamind.ma/carvetrace` / `verify.aryamind.ma`.
+- Domain: `carvetrace.io` / `verify.carvetrace.io` → `aryamind.ma/carvetrace` / `verify.carvetrace.com`.
 - GroupId: open-layer `io.carvetrace:*` → `ma.aryamind.carvetrace:*`; proprietary retains `io.carvetrace:*`.
 - Status: "v1 launch (week N work)" → "v0.1.0 (shipped)" or "post-MVP" per current reality.
 - SDK: "carvetrace-sdk-java-core" (single artefact) → "carvetrace-sdk-java-core" (Apache) + "carvetrace-sdk-java-pro"
