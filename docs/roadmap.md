@@ -260,6 +260,39 @@ WASM), cross-impl fixtures, UI sub-status on the Dashboard. The
 self-verify path is the highest-leverage closure for scenario 10 today
 — the .ctp surface ports are tracked as v0.2.10+.
 
+## v0.2.5 — shipped (CARVETRACE.TSA.ANCHOR.IN.CHAIN) — Java end-to-end
+
+Opt-in `mode: chain` anchor storage : the scheduler writes TSA anchors
+as chain events instead of orphan `.tsaa` files. Every prior event
+becomes cryptographically fixed by the anchor.
+
+- Proto extension : `ChainProof.tsa_anchors` carries
+  `TsaAnchorSummary` index entries. The chain-event payload reuses the
+  existing `carvetrace.protocol.lifecycle.ExternalTimeAnchor` message
+  (no new wire type).
+- Producer side : `TsaAnchorChainEmitter` in
+  `carvetrace-sdk-java-pro` glues `TsaClient` (RFC 3161 timestamp) to
+  `ProducerContext.writeEvent`. Wired by the starter when
+  `carvetrace.tsa.mode=chain` AND a `ProducerContext` bean is supplied.
+- Java verifier side : `ChainIntegrityChecker` re-validates every
+  anchor event's `anchored_chain_hash` against its `parent_hash` AND
+  the RFC 3161 token via `Rfc3161AnchorVerifier`. Autoconfig wires a
+  default verifier seeded with the bundled DigiCert / Sectigo /
+  GlobalSign roots.
+- Metrics : `carvetrace_chain_anchors_total{outcome="valid"|"invalid"}`.
+- Default mode remains `file` (backward compat). Operators opt in by
+  setting `mode=chain` once their producer wiring supplies a
+  `ProducerContext` bean.
+
+**Deferred** (tracked for v0.2.10) :
+- Python verifier port (RFC 3161 via `asn1crypto`+`oscrypto`).
+- WASM/Rust verifier port (RFC 3161 via `rasn`+`rasn-cms`).
+- UI WASM evidence-summary surface for chain anchors.
+- Cross-impl 18-fixture regen.
+
+Scenario 8 (tamper `.tsaa` file) is now **DETECTED** when running in
+chain mode ; the file-mode result is unchanged.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

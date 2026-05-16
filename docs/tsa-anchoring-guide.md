@@ -210,6 +210,91 @@ one of :
 The legacy `readAll()` signature is preserved and returns only the
 successful entries ; downstream callers continue to work unchanged.
 
+## Anchors in chain (v0.2.5 — CARVETRACE.TSA.ANCHOR.IN.CHAIN)
+
+v0.2.5 ships an alternative anchor storage mode that writes the TSA
+anchor as a chain event instead of an orphan `.tsaa` file. The mode is
+**opt-in** via `carvetrace.tsa.mode: chain` ; v0.2.3 file-mode remains
+the default and is fully supported.
+
+### Mechanism
+
+When `mode: chain` :
+
+1. The scheduler reads `ProducerContext.currentHead()` at each tick.
+2. It asks the configured `TsaClient` for an RFC 3161 TimeStampToken
+   over SHA-256(head) — same machinery as file-mode.
+3. It wraps `(head, token, tsa identity, hlc)` in an
+   `ExternalTimeAnchor` payload (the existing v0.2.0 lifecycle event
+   type — no new wire format).
+4. It calls `ProducerContext.writeEvent(payload, EXTERNAL_TIME_ANCHOR_SCHEMA, [])`.
+
+The resulting event has the chain head as its `parent_hash`. Every
+prior event in the chain is now cryptographically fixed by the anchor :
+tampering with any earlier event breaks the hash cascade through the
+anchor event, surfacing in the v0.2.4 self-verify pass.
+
+### Wiring (Spring Boot)
+
+```yaml
+carvetrace:
+  tsa:
+    enabled: true
+    mode: chain                                 # opt-in
+    providers:
+      - name: DigiCert
+        url: http://timestamp.digicert.com
+```
+
+The application must supply a `ProducerContext` bean (any
+implementation — RocksDb-backed in production, in-memory for tests).
+When `mode: chain` AND a `ProducerContext` bean is present, the
+scheduler routes through `TsaAnchorChainEmitter`. When either condition
+is missing, the scheduler falls back to file-mode and writes a
+`.tsaa` file (logged at INFO at boot).
+
+### Self-verify integration
+
+The v0.2.5 `ChainIntegrityChecker` recognizes anchor events
+automatically when an `Rfc3161AnchorVerifier` bean is wired (the
+autoconfig provides one seeded with `TsaTrustStore.defaultBundledRoots()`
+by default). For each anchor event :
+
+- Asserts `anchored_chain_hash == event.parent_hash` (cryptographic
+  binding to the chain).
+- Validates the RFC 3161 token via the configured trust store.
+- Increments `carvetrace_chain_anchors_total{outcome="valid"|"invalid"}`.
+- On failure publishes a `ChainIntegrityDivergenceEvent` carrying the
+  reason.
+
+### Threat-model impact
+
+The `.tsaa` file mode (default) was DETECTED CONDITIONALLY for scenario
+8 from `RECON_TAMPER_PROTECTIONS.md` — tamper with a `.tsaa` file was
+only caught when the file ended up inside a verified `CanonicalReport`.
+
+Chain mode upgrades scenario 8 to **DETECTED** : the anchor lives in
+the chain, so any tamper of the anchor's bytes breaks the chain
+cascade and is caught by the self-verify pass on the next tick.
+
+The chain-mode also tightens scenarios 1, 2, 3, 6 (all detected since
+v0.2.4) by making the **time of last-known-good** explicit and signed
+by an external TSA. A producer rewriting the chain offline (scenario 5
+— still NOT DETECTED in v0.2.5 because the producer key is enough) can
+be detected by an external anchor publisher (v0.2.7).
+
+### Cross-language status
+
+| Surface | Java | Python | WASM |
+|---|---|---|---|
+| Producer emits anchor event | YES (v0.2.5) | n/a (read-only) | n/a (read-only) |
+| Live-chain self-verify re-validates anchor RFC 3161 | YES (v0.2.5) | DEFERRED (Phase 4) | DEFERRED (Phase 5) |
+| `.ctp` `TsaAnchorSummary` surface readable | YES | TODO | TODO |
+
+The Python and WASM verifier ports for in-chain RFC 3161 validation
+require ASN.1 / CMS libraries (`asn1crypto+oscrypto` for Python,
+`rasn+rasn-cms` for Rust). They are tracked as v0.2.10 follow-up.
+
 ## CLI exit codes (v0.2.9)
 
 `carvetrace verify <file>` returns :
