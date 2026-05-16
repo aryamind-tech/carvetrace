@@ -267,7 +267,7 @@ CarveTrace ships as **thirteen sibling repositories**, organised by technical ro
 - **Verification layer** — `carvetrace-verify` (Java verifier library + CLI), `carvetrace-verify-wasm`
   (browser-side Rust → WASM verifier), `carvetrace-verify-python` (Python cross-implementation
   test artefact).
-- **SDK layer** — `carvetrace-sdk-java` (Apache 2.0 core artefact `carvetrace-sdk-java-core` with the
+- **SDK layer** — `carvetrace-sdk-java-core` (Apache 2.0 core artefact `carvetrace-sdk-java-core` with the
   `EventSigner` reference signing primitive), `carvetrace-sdk-java-pro` (proprietary commercial
   extensions; placeholder at v0.1.0).
 - **Generation layer** — `carvetrace-witness` (proof-generation service consuming Kafka and other
@@ -309,7 +309,7 @@ The license boundary is **one-way**:
 This rule is verified by audit: as of 2026-05-08, `carvetrace-sdk-java-core` (Apache 2.0) has zero
 compile-time dependencies on `io.carvetrace.store.*` or any other proprietary module. The audit
 (prompt PO.03 / decision design-decision) is reproducible by `git grep -h "^import io.carvetrace.store" src/`
-in the `carvetrace-sdk-java` repo, which returns no results.
+in the `carvetrace-sdk-java-core` repo, which returns no results.
 
 ### §2.4 GroupId convention `ma.aryamind.carvetrace`
 
@@ -979,12 +979,12 @@ event's `schema_hash` against `ContentRefSchema.SCHEMA_HASH`.
 
 The Apache 2.0 Java SDK. The minimal public surface a Java application needs to produce or
 consume CarveTrace events. Maven Central artefact `ma.aryamind.carvetrace:carvetrace-sdk-java-core`. Repository
-`carvetrace-sdk-java`.
+`carvetrace-sdk-java-core`.
 
 The `carvetrace-sdk-java-core` artefact exists alongside a proprietary `carvetrace-sdk-java-pro` module
 holding production-grade extensions (causal context, reorder buffer, fluent producer
 wrapper, aggregation runtime). The split was performed in; the per-symbol
-categorisation is at `carvetrace-sdk-java/SDK_SPLIT_DECISION.md`. v0.1.0 ships the core artefact
+categorisation is at `carvetrace-sdk-java-core/SDK_SPLIT_DECISION.md`. v0.1.0 ships the core artefact
 shipped; the pro artefact is a placeholder repository with 27 carry-over tests but no
 production-ready extensions yet (post-MVP per §13).
 
@@ -2363,7 +2363,7 @@ the spec self-contained:
 | carvetrace-protocol | `aryamind-tech/carvetrace-protocol` | `ma.aryamind.carvetrace:carvetrace-protocol` |
 | carvetrace-verify | `aryamind-tech/carvetrace-verify` | `ma.aryamind.carvetrace:carvetrace-verify` |
 | carvetrace-verify-wasm | `aryamind-tech/carvetrace-verify-wasm` | (Cargo crate; not Maven) |
-| carvetrace-sdk-java-core | `aryamind-tech/carvetrace-sdk-java` | `ma.aryamind.carvetrace:carvetrace-sdk-java-core` |
+| carvetrace-sdk-java-core | `aryamind-tech/carvetrace-sdk-java-core` | `ma.aryamind.carvetrace:carvetrace-sdk-java-core` |
 | carvetrace-verify-python | `aryamind-tech/carvetrace-verify-python` | (Python; PyPI publication post-MVP) |
 | carvetrace-witness | `aryamind-tech/carvetrace-witness` | `io.carvetrace:witness-server` (private channel) |
 | carvetrace-store | `aryamind-tech/carvetrace-store` | `io.carvetrace:store-server` (private channel) |
@@ -2531,7 +2531,7 @@ A summary of structural changes from v2.3 to v3.0. The full per-section drift au
 - Domain: `carvetrace.io` / `verify.carvetrace.io` → `aryamind.ma/carvetrace` / `verify.aryamind.ma`.
 - GroupId: open-layer `io.carvetrace:*` → `ma.aryamind.carvetrace:*`; proprietary retains `io.carvetrace:*`.
 - Status: "v1 launch (week N work)" → "v0.1.0 (shipped)" or "post-MVP" per current reality.
-- SDK: "carvetrace-sdk-java" (single artefact) → "carvetrace-sdk-java-core" (Apache) + "carvetrace-sdk-java-pro"
+- SDK: "carvetrace-sdk-java-core" (single artefact) → "carvetrace-sdk-java-core" (Apache) + "carvetrace-sdk-java-pro"
   (proprietary, post-MVP placeholder) where relevant.
 
 **What did NOT change between v2.3 and v3.0:**
@@ -2577,7 +2577,7 @@ in `carvetrace-verify-python/findings.md`; per-prompt evidence is preserved in
 | 2026-05-10 | 09.07.1.2 | design-decision–design-decision | F-17 closure (production wire-up of design-decision external time anchoring on the Store side). `CarveTraceNodeServer.start(...)` constructs a `DefaultStoreChainHeadProvider`, an `HttpStoreTsaClient` posting RFC 3161 `TimeStampReq` to the configured TSA, and a `DefaultStoreAnchorEmitter` that builds the anchor payload via `ExternalTimeAnchorCodec.encode(...)` and appends it through the new `ProducerContext.writeLifecycleEvent(payload, schemaHash)` API. `CarveTraceNodeServerConfig.Builder` defaults `timeAnchoring` to enabled with FreeTSA primary + DigiCert fallback at 24h cadence. Operator-facing stderr notice fires under bundled defaults. `MockTsaServer` in tests via BC TSP behind JDK `HttpServer` on 127.0.0.1. Phase 9 broader-codec re-audit surfaces F-18 (`AggregationPartialCodec` lacks production caller). | §3.8, §9.5 | None — anchors continue to be ordinary chain leaves with the existing schema hash; cross-impl conformance vectors remain green. |
 | 2026-05-10 | 09.07.1.3 | design-decision, design-decision | F-18 closure (production wire-up of `aggregation.partial` lifecycle emission on the SDK side). `AggregationProducerProcessor` fires the new `PartialAggregationEmitter` SPI after every persisted checkpoint and once per replay during `recover()`. Default `DefaultPartialAggregationEmitter` routes through `CarveTraceRuntime.emitLifecycle(...)` (same seam as design-decision.1c). design-decision — checkpoint-then-emit (emit failures log/meter and continue; checkpoint is durable source of truth). design-decision — replay byte-determinism (a restart that re-emits via `recover()` produces a byte-identical `AggregationPartial` proto payload, anchored on `PartialState.foldedInputHashes()` accessor). On-disk RocksDB checkpoint format unchanged at format version 1. `AggregationProducerProcessor.Builder.partialEmitter(...)` defaults to `noop()` for backward compat. Four new tests in `AggregationPartialEmissionTest`; existing 153 SDK pro tests stay green. Phase 6 broader-codec re-audit confirmed every lifecycle codec in `carvetrace-protocol` now has at least one production caller. | §6.2 | None — no on-disk format change, no wire-format change to existing events, no cross-impl harness fixture refresh required. |
 | 2026-05-11 | 09.07.6 | F-19 closure (Witness-side anchor scaffolding deletion) | Witness-side design-decision anchor scaffolding shipped in 09.14 Phase 4 (`AnchorEmitter`, `ChainHeadProvider`, `TsaClient`, `HttpTsaClient`, `TimeAnchorScheduler`, `TimeAnchoringConfig` under `io.carvetrace.witness.core.anchor`) had no production implementations and was never wired into `WitnessServerApplication.run(...)`. Inspection established that wiring is structurally blocked at the v0.1.0 CTP file format (no per-leaf `schema_hash` field on the witness path → anchor leaves cannot be discovered by `CtpVerifier` / `Rfc3161AnchorVerifier`). Per the "wire it or delete it" rule, the witness-side scaffolding was deleted; v0.1.0 anchoring ships only on the Store side where it is end-to-end verifiable. §2 narrative updated to "periodic anchor scheduler in Store" (was "in Witness and Store"). Re-introduction scheduled with a witness CTP format bump (post-MVP, customer-driven). | §2 | None. Store-side anchoring untouched. |
-| 2026-05-11 | 08.05 | design-decision RESOLVED | design-decision documentation closure. The original design-decision carry-over (Apache `carvetrace-sdk-java` / `carvetrace-cli` depending on commercial `io.carvetrace:store-server` at compile time) was already structurally closed by 07.06 (SDK split — `EventProducer` moved to `carvetrace-sdk-java-pro`; `carvetrace-sdk-java-core` has zero `io.carvetrace.store.*` imports) and 09.03 (`carvetrace-cli` flipped to proprietary commercial per `STRATEGY_DECISIONS.md` §S6, making the CLI's continued direct dependency on `io.carvetrace:store-server` commercial → commercial). 08.05 only updates `SPEC_DECISIONS.md` design-decision from open to RESOLVED. No `ProducerContext` interface extracted to `carvetrace-protocol` (the original design-decision plan): post-07.06 there is no Apache 2.0 caller; design-decision / PO.03 already narrowed `ProducerContext.segments()`'s return type to the new `SegmentDirectory` PUBLIC interface. design-decision-FINDING-1 already RESOLVED at PO.03 / design-decision. | (none — bookkeeping only) | None. |
+| 2026-05-11 | 08.05 | design-decision RESOLVED | design-decision documentation closure. The original design-decision carry-over (Apache `carvetrace-sdk-java-core` / `carvetrace-cli` depending on commercial `io.carvetrace:store-server` at compile time) was already structurally closed by 07.06 (SDK split — `EventProducer` moved to `carvetrace-sdk-java-pro`; `carvetrace-sdk-java-core` has zero `io.carvetrace.store.*` imports) and 09.03 (`carvetrace-cli` flipped to proprietary commercial per `STRATEGY_DECISIONS.md` §S6, making the CLI's continued direct dependency on `io.carvetrace:store-server` commercial → commercial). 08.05 only updates `SPEC_DECISIONS.md` design-decision from open to RESOLVED. No `ProducerContext` interface extracted to `carvetrace-protocol` (the original design-decision plan): post-07.06 there is no Apache 2.0 caller; design-decision / PO.03 already narrowed `ProducerContext.segments()`'s return type to the new `SegmentDirectory` PUBLIC interface. design-decision-FINDING-1 already RESOLVED at PO.03 / design-decision. | (none — bookkeeping only) | None. |
 
 **Tagging deferral.** This document is the v3.0 baseline + post-v3.0 in-place
 absorption. The git tag for v3.0 is gated on the 09.07 alignment audit closure

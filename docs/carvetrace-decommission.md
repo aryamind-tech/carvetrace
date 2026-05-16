@@ -17,7 +17,7 @@ technical fork.
 |---|---|---|
 | `carvetrace-cli` | `carvetrace-cli` | ARCHIVED |
 | `carvetrace-protocol` | `carvetrace-protocol` | ARCHIVED |
-| `carvetrace-sdk-java` | `carvetrace-sdk-java-core` | ARCHIVED |
+| `carvetrace-sdk-java-core` | `carvetrace-sdk-java-core` | ARCHIVED |
 | `carvetrace-sdk-java-pro` | `carvetrace-sdk-java-pro` | ARCHIVED |
 | `carvetrace-sdk-java-pro-spring-boot-starter` | `carvetrace-sdk-spring-boot-starter` | ARCHIVED |
 | `carvetrace-verify` | `carvetrace-verify` | ARCHIVED |
@@ -83,7 +83,7 @@ they were NOT performed by the CARVETRACE.MIGRATE work order.
   - aryamind-tech/carvetrace
   - aryamind-tech/carvetrace-cli
   - aryamind-tech/carvetrace-protocol
-  - aryamind-tech/carvetrace-sdk-java
+  - aryamind-tech/carvetrace-sdk-java-core
   - aryamind-tech/carvetrace-sdk-java-pro
   - aryamind-tech/carvetrace-sdk-java-pro-spring-boot-starter
   - aryamind-tech/carvetrace-verify
