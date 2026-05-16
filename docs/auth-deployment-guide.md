@@ -354,6 +354,37 @@ forwards are the oauth2-proxy ones.
   served from the same origin, so cross-origin requests are blocked by browsers
   before they reach the auth layer.
 
+## Audit logging in all modes
+
+Every access decision lands in the dedicated `AUDIT` SLF4J logger as a
+single-line JSON record, regardless of which mode the server runs in. The
+`outcome` field carries a mode-specific marker so log analysis can filter,
+correlate, or alert appropriately :
+
+| Mode                              | `outcome` value                  |
+|-----------------------------------|----------------------------------|
+| Normal RBAC, group mapped         | `ACCESS_GRANTED`                 |
+| Normal RBAC, group unmapped       | `ACCESS_DENIED`                  |
+| `--no-rbac-enabled` (operator opt-out) | `ACCESS_GRANTED_RBAC_DISABLED`   |
+| Localhost bypass (loopback + no headers) | `ACCESS_GRANTED_LOCAL_BYPASS`    |
+
+The two dev-mode markers use distinct user labels too :
+* `rbac-disabled` for `--no-rbac-enabled`.
+* `local-dev` for the loopback bypass.
+
+This means **no access reaches a service without an audit record**, and
+compliance pipelines can easily distinguish production access from
+development bypass.
+
+Operation-level entries (RECONCILE_SUBMITTED, REPORT_SUBMITTED,
+SPOTLIGHT_GENERATED, TSA_ANCHOR_MANUAL, VERIFY_COMPLETED) are emitted
+*in addition to* the access entry, so a mutating call generates two
+records : one for the access decision, one for the verdict / outcome.
+
+To suppress dev-mode entries from a SIEM dashboard, filter on
+`outcome` starting with `ACCESS_GRANTED_` and not equal to
+`ACCESS_GRANTED`.
+
 ## Troubleshooting
 
 ### 401 redirect loops
