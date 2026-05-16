@@ -146,7 +146,7 @@ mechanical Carvetrace → CarveTrace renames applied.
 Post-v3.0 architectural additions (design-decision–design-decision, D-CC, D-WASM) are absorbed into this
 document in place; the chronological decision history is in Appendix D.  
 **License:** CC-BY-4.0 (prose) + Apache 2.0 (code samples)  
-**Authoritative URL:** `https://aryamind.ma/carvetrace/spec/v3.0` (post-launch); pre-launch, this
+**Authoritative URL:** `https://carvetrace.com/spec/v3.0` (post-launch); pre-launch, this
 file in the `carvetrace` meta-repo is canonical.
 
 ---
