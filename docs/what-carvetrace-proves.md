@@ -15,7 +15,7 @@ anything to a customer.
 | 6 | Bit-flip a committed event | NOT DETECTED | **DETECTED** (next re-hash) | — |
 | 7 | Forge a brand-new .ctp without the producer key | DETECTED (signature) | DETECTED | — |
 | 8 | Tamper with a .tsaa anchor file on disk | DETECTED CONDITIONALLY | DETECTED CONDITIONALLY | v0.2.5 in-chain anchors + v0.2.7 |
-| 9 | Tamper with an outbox row before publication | DETECTED CONDITIONALLY | DETECTED CONDITIONALLY | v0.2.8 OUTBOX.INTEGRITY |
+| 9 | Tamper with an outbox row before publication | DETECTED CONDITIONALLY | **DETECTED** (v0.2.8) | — |
 | 10 | Strip a co-signer from a multi-party event | NOT DETECTED | NOT DETECTED | v0.2.6 MULTIPARTY.VERIFY.WIRE |
 
 ## Scenario 5 — the canonical "trust boundary"

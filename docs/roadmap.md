@@ -188,6 +188,30 @@ Scenarios closed in v0.2.4 : 1, 2, 3, 6 (all "tampering by parties without
 the producer key"). Scenario 5 (key compromise) and 10 (multi-party strip)
 remain ; see `what-carvetrace-proves.md` for the full matrix.
 
+## v0.2.8 — shipped (CARVETRACE.OUTBOX.INTEGRITY)
+
+Closes recon scenario 9. Every `OutboxEntry` row now carries an
+HMAC-SHA256 MAC over a canonical preimage
+(`carvetrace_outbox_v1\n || id || createdAt || payload || eventType || producerId`).
+The scheduler re-verifies on publication ; on mismatch the row transitions
+to `TAMPERED` and publishes an `OutboxIntegrityViolationEvent`.
+
+- New enum value `OutboxEntry.Status.TAMPERED` (terminal).
+- New column `integrity_mac BLOB` (Liquibase changeset
+  `carvetrace-outbox-2-integrity-mac`). Legacy rows = all-zero or `NULL`
+  MAC, skipped at verify time.
+- Auto-config `CarveOutboxIntegrityAutoConfiguration` reads the secret
+  from the env var named by `carvetrace.outbox.integrity.hmac-secret-env`
+  (default `CARVETRACE_OUTBOX_HMAC`). Fail-fast if missing.
+- Metric `carvetrace_outbox_tampered_total` (Counter).
+- Doc : `docs/outbox-integrity-guide.md` (mechanism, config, rotation,
+  operator response).
+
+REST + UI surface deferred — operators query the new status via
+`SELECT count(*) FROM carvetrace_outbox WHERE status = 'TAMPERED'` for
+v0.2.8 ; a follow-up wires the REST endpoint to match the v0.2.4
+chain-integrity pattern.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across
