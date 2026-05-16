@@ -153,6 +153,41 @@ Reverse-proxy authentication + three-tier RBAC (CARVETRACE.AUTH.SHIP).
   Page-level conditional rendering is verified manually via the smoke
   matrix in `/tmp/carvetrace-auth-shipped.md`.
 
+## v0.2.4 — shipped (CARVETRACE.SELFVERIFY.WIRE)
+
+Closes the production gap identified in `RECON_TAMPER_PROTECTIONS.md` §D :
+`ChainVerifier` existed and was tested, but had **no production caller**.
+v0.2.4 wires it.
+
+- `ChainIntegrityChecker` orchestrator in
+  `carvetrace-sdk-spring-boot-starter` :
+  full-chain + range-limited check, Micrometer metrics
+  (`carvetrace_chain_integrity_*`), Spring event
+  (`ChainIntegrityDivergenceEvent`) on FAIL.
+- `ChainIntegrityScheduler` runs at `carvetrace.integrity.check-interval-ms`
+  (default 10 min). `fail-fast-on-divergence=true` closes the application
+  context on FAIL.
+- `CarveIntegrityAutoConfiguration` registered in the v0.2.x autoconfig
+  imports file. Depends on an application-supplied
+  `Supplier<Iterator<CarveEvent>>` qualified `carveTraceChainEventsSupplier`
+  (mirrors the established TSA chain-head supplier pattern — the starter
+  has no `ProducerContext` bean).
+- CLI : `carvetrace integrity check --carve-data <path>` with text + JSON
+  output and `--exit-on-divergence` flag.
+- REST :
+  - `GET  /api/v1/integrity/status` (VIEWER) returns the cached last
+    result.
+  - `POST /api/v1/integrity/check` (OPERATOR) triggers a synchronous
+    check.
+- Web UI Dashboard : "Chain integrity" card with PASS/FAIL/ERROR badge,
+  "Run check now" button gated by `useCanPerform("run_integrity_check")`.
+- Docs : `docs/integrity-checking.md` (mechanism + config + limits),
+  `docs/what-carvetrace-proves.md` (frank scenario-by-scenario table).
+
+Scenarios closed in v0.2.4 : 1, 2, 3, 6 (all "tampering by parties without
+the producer key"). Scenario 5 (key compromise) and 10 (multi-party strip)
+remain ; see `what-carvetrace-proves.md` for the full matrix.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

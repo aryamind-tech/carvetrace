@@ -1,0 +1,68 @@
+# What CarveTrace proves (and what it does NOT)
+
+This is a frank, scenario-by-scenario summary of CarveTrace's
+post-production tamper protections, mapped against the 10 scenarios in
+the internal `RECON_TAMPER_PROTECTIONS.md`. Read this before promising
+anything to a customer.
+
+| # | Scenario | v0.2.3 | v0.2.4 (selfverify) | Long-term path |
+|---|---|---|---|---|
+| 1 | Edit a committed event's payload in RocksDB | NOT DETECTED | **DETECTED** | — |
+| 2 | Delete the tail event | DETECTED CONDITIONALLY | **DETECTED** | — |
+| 3 | Reorder two committed events | NOT DETECTED | **DETECTED** | — |
+| 4 | Replay an event with the same tx-id | DETECTED (dedup) | DETECTED | — |
+| 5 | Rewrite the chain offline, re-sign with same key | NOT DETECTED | **STILL NOT DETECTED** | v0.2.7 ANCHOR.PUBLISHER |
+| 6 | Bit-flip a committed event | NOT DETECTED | **DETECTED** (next re-hash) | — |
+| 7 | Forge a brand-new .ctp without the producer key | DETECTED (signature) | DETECTED | — |
+| 8 | Tamper with a .tsaa anchor file on disk | DETECTED CONDITIONALLY | DETECTED CONDITIONALLY | v0.2.5 in-chain anchors + v0.2.7 |
+| 9 | Tamper with an outbox row before publication | DETECTED CONDITIONALLY | DETECTED CONDITIONALLY | v0.2.8 OUTBOX.INTEGRITY |
+| 10 | Strip a co-signer from a multi-party event | NOT DETECTED | NOT DETECTED | v0.2.6 MULTIPARTY.VERIFY.WIRE |
+
+## Scenario 5 — the canonical "trust boundary"
+
+CarveTrace's signature scheme is single-key: the producer's ECDSA P-256
+private key signs every event and every exported `.ctp` witness proof.
+An attacker who controls the private key can rewrite history under that
+same key and produce a self-consistent forged chain. Self-verification
+catches *every* modification by parties without the key ; it cannot
+catch the key holder.
+
+The mitigation is external anchoring — publishing the chain head (or a
+chain root) to a system the producer does not control (e.g. a public
+ledger, an independent witness service, a customer's S3 bucket with
+write-only IAM). The published anchor diverges from the local chain
+under a key-holder rewrite, and the divergence is detectable by anyone
+holding both copies. This work lands in v0.2.7 (`ANCHOR.PUBLISHER`).
+
+## Scenario 10 — multi-party
+
+`MultiPartyProducerInvoker` enforces that all co-signers are present
+*at write time*. After write, the v0.2.4 self-verify pass walks single-
+party signatures only ; it does not re-verify the multi-party additional
+signers. A v0.2.6 prompt wires `MultiPartySignatureVerifier` into the
+production verification paths to close this.
+
+## Scenarios 8 + 9 — anchor and outbox integrity
+
+The `.tsaa` files on disk are TSA-issued tokens over the chain head at
+anchor time, but the in-memory cache of an already-anchored file is not
+re-verified by the scheduler. A v0.2.5 prompt moves anchors *into* the
+chain as `ExternalTimeAnchor` events so the self-verify pass naturally
+covers them. The outbox row body has no per-row HMAC ; a v0.2.8 prompt
+adds one.
+
+## What you can tell a prospect today (v0.2.4)
+
+> CarveTrace's producer self-verifies its chain on a 10-minute cadence
+> by default. Any tampering by a party without the producer's private
+> key is detected within one cycle and surfaces as a Spring event the
+> customer hooks into their alerting. CarveTrace does not — and by
+> design cannot — detect tampering by a party who controls the producer
+> key ; that threat model is addressed by external anchor publishing in
+> the v0.2.7 release.
+
+The phrase "by design cannot" is correct and not evasive : detection
+under a key-compromise scenario requires a cryptographic anchor
+*outside* the producer's blast radius. CarveTrace's role is to ship that
+anchor publishing reliably and verifiably, not to pretend the local
+chain can self-defend against its own signing key.
