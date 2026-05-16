@@ -293,6 +293,38 @@ becomes cryptographically fixed by the anchor.
 Scenario 8 (tamper `.tsaa` file) is now **DETECTED** when running in
 chain mode ; the file-mode result is unchanged.
 
+## v0.2.7 — shipped (CARVETRACE.ANCHOR.PUBLISHER, File + Webhook subset)
+
+Closes scenario 5 (chain rewrite with compromised key) at the
+"two-out-of-two compromise needed" threat-model level. The producer
+fans out every in-chain TSA anchor to customer-controlled destinations
+so the attacker would need to compromise BOTH the producer AND the
+destination infrastructure to erase the trail.
+
+- New SPI `AnchorPublisher` + `AnchorRecord` +
+  `AnchorPublisherException` in `carvetrace-sdk-java-pro`.
+- Three reference implementations :
+  - `FileAnchorPublisher` — append-only JSONL per UTC day, 0640 perms.
+  - `HttpWebhookAnchorPublisher` — POST with HMAC-SHA256 signature ;
+    integrates with Splunk HEC / Datadog / Elastic / custom URLs.
+  - `CompositeAnchorPublisher` — parallel fan-out with per-target
+    timeout + Micrometer metrics (success / failure / timeout).
+- Spring autoconfig `CarveAnchorPublisherAutoConfiguration` reads
+  `carvetrace.anchor.publisher.targets[]` and wires the composite into
+  `TsaAnchorScheduler` ; activates only when `enabled: true`.
+- Hard guarantee : publication NEVER aborts the chain write. Chain is
+  authoritative. External publication is the defense layer.
+- Doc : `docs/anchor-publisher-guide.md` (configuration, payload,
+  HMAC verification on consumer side, threat-model impact).
+
+**Deferred** (tracked for v0.2.10) : `S3AnchorPublisher` (AWS SDK dep),
+`SyslogAnchorPublisher`, dead-letter persistence, REST + UI surface,
+automatic re-publication retry across ticks.
+
+Scenario 5 is now **DETECTED CONDITIONALLY** — detection requires the
+customer to actually inspect their external anchor archive ; CarveTrace
+publishes, CarveTrace does NOT poll the destination.
+
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across

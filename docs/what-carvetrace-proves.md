@@ -11,7 +11,7 @@ anything to a customer.
 | 2 | Delete the tail event | DETECTED CONDITIONALLY | **DETECTED** | — |
 | 3 | Reorder two committed events | NOT DETECTED | **DETECTED** | — |
 | 4 | Replay an event with the same tx-id | DETECTED (dedup) | DETECTED | — |
-| 5 | Rewrite the chain offline, re-sign with same key | NOT DETECTED | **STILL NOT DETECTED** | v0.2.7 ANCHOR.PUBLISHER |
+| 5 | Rewrite the chain offline, re-sign with same key | NOT DETECTED | **DETECTED CONDITIONALLY** in v0.2.7 (when external anchor publisher is wired ; detection happens at customer-side reconciliation between local chain and published anchor archive) | — |
 | 6 | Bit-flip a committed event | NOT DETECTED | **DETECTED** (next re-hash) | — |
 | 7 | Forge a brand-new .ctp without the producer key | DETECTED (signature) | DETECTED | — |
 | 8 | Tamper with a .tsaa anchor file on disk | DETECTED CONDITIONALLY (file mode) | DETECTED CONDITIONALLY (file) ; **DETECTED** in chain mode (v0.2.5) | — |
