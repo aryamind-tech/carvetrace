@@ -53,8 +53,9 @@ Auth-related error envelopes :
 
 ### `GET /api/v1/auth/me`
 
-Returns the current user, role, group memberships, and the flat list of
-operation names the SPA queries via `useCanPerform`.
+Returns the current user, role, group memberships, the flat list of
+operation names the SPA queries via `useCanPerform`, and the sign-in URL
+the SPA redirects to on 401.
 
 ```json
 {
@@ -64,9 +65,18 @@ operation names the SPA queries via `useCanPerform`.
   "permittedOperations": [
     "view_events", "view_reports", "view_anchors", "view_settings",
     "verify_file", "run_reconcile", "generate_report", "generate_spotlight"
-  ]
+  ],
+  "signInUrl": "/oauth2/sign_in"
 }
 ```
+
+The `signInUrl` field (v0.2.3) is configurable via
+`carvetrace.auth.sign-in-url` ; defaults to `/oauth2/sign_in`. The SPA
+appends `?rd=<encoded current path>` when redirecting so the auth front
+can route back after sign-in. Typical values :
+* `/oauth2/sign_in` — oauth2-proxy.
+* `/authelia/` — Authelia.
+* `https://idp.example.com/login` — direct redirect to an external IdP.
 
 ### Role matrix
 

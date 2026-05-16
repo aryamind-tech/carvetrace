@@ -101,6 +101,71 @@ carvetrace serve --bind 0.0.0.0 --i-accept-no-auth ...
 The `--i-accept-no-auth` flag is loud-by-design : the WARN log on startup is
 the operator's reminder that the server is wide-open.
 
+### Sign-in URL for non-oauth2-proxy deployments
+
+The SPA redirects to `/oauth2/sign_in` on 401 by default — the oauth2-proxy
+convention. Customers using a different auth front (Authelia, Pomerium,
+direct OIDC validation by an App Gateway) configure the redirect target
+via `carvetrace.auth.sign-in-url` :
+
+```yaml
+carvetrace:
+  auth:
+    # Default ; works for oauth2-proxy.
+    sign-in-url: /oauth2/sign_in
+
+    # Authelia.
+    # sign-in-url: /authelia/
+
+    # Direct redirect to the IdP login page.
+    # sign-in-url: https://idp.example.com/login
+```
+
+The SPA reads this value from `GET /api/v1/auth/me` on mount and uses it
+for every subsequent 401. The current path is preserved via `?rd=` so the
+auth front routes the user back after login.
+
+## Non-oauth2-proxy deployments
+
+Two concrete examples for stacks that handle OIDC themselves :
+
+### Authelia
+
+Authelia exposes its login page at `/authelia/` and supports forward-auth
+similar to Traefik's pattern. Point `carvetrace.auth.sign-in-url:
+/authelia/` and use `carvetrace.rbac.header-source: custom` with Authelia's
+header names :
+
+```yaml
+carvetrace:
+  rbac:
+    enabled: true
+    header-source: custom
+    custom-user-header: Remote-User
+    custom-groups-header: Remote-Groups
+    role-mappings:
+      viewer: [compliance-readers]
+      operator: [carvetrace-operators]
+      admin: [platform-team]
+  auth:
+    sign-in-url: /authelia/
+```
+
+### Direct IdP redirect
+
+If your auth gateway returns a 401 without serving a sign-in page (e.g. a
+custom OIDC validator), point `sign-in-url` directly at the IdP login URL :
+
+```yaml
+carvetrace:
+  auth:
+    sign-in-url: https://login.example.com/oauth/authorize?client_id=carvetrace&response_type=code
+```
+
+The SPA still appends `&rd=<encoded path>` after the configured URL, so
+ensure your IdP tolerates the extra parameter (most do — it gets ignored
+if unknown).
+
 ## Pattern 1 : oauth2-proxy sidecar (Kubernetes — recommended)
 
 `oauth2-proxy` is the simplest path. Deploy it as a sidecar in front of the
