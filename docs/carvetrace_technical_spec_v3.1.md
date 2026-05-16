@@ -2164,7 +2164,7 @@ published in `carvetrace-protocol/docs/release-gpg-key.md`. Customers verify dow
 $ gpg --verify carvetrace-verify-0.1.0-cli.jar.asc carvetrace-verify-0.1.0-cli.jar
 gpg: Signature made <DATE>
 gpg: using EDDSA key 4E31F70388F04EA8
-gpg: Good signature from "Aryamind Releases <releases@aryamind.ma>"
+gpg: Good signature from "Aryamind Releases <releases@carvetrace.com>"
 ```
 
 The same key signs Maven Central artefacts (Sonatype enforces GPG signing) and the detached
