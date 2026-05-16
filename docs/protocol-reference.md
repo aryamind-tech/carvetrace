@@ -137,7 +137,7 @@ field).
 ## 7. CanonicalReport (v0.1.1+ signed report payload)
 
 The CanonicalReport proto (defined in `carve_report.proto`, package
-`io.carvetrace.proto.report`) :
+`com.carvetrace.proto.report`) :
 
 ```
 schema_version          string         = "carvetrace.report.v1"

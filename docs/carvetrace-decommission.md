@@ -99,12 +99,13 @@ they were NOT performed by the CARVETRACE.MIGRATE work order.
   if they aren't already on GitHub.
 
 ### Maven Central
-- Anything published under `io.carvetrace.*` or `ma.aryamind.carvetrace.*` groupIds
-  is no longer maintained. Options: leave in place (rely on Maven's
-  immutability semantic), publish a final `-DEPRECATED` artefact with
-  a `pom.xml` `<description>` pointing to the CarveTrace counterpart,
-  or do nothing and rely on docs to redirect.
-- CarveTrace publishes under `ma.aryamind.carvetrace.*`. The
+- Anything previously published under the legacy `io.carvetrace.*` or
+  `ma.aryamind.carvetrace.*` groupIds (both renamed to `com.carvetrace`
+  on 2026-05-16) is no longer maintained. Options: leave in place (rely
+  on Maven's immutability semantic), publish a final `-DEPRECATED`
+  artefact with a `pom.xml` `<description>` pointing to the CarveTrace
+  counterpart, or do nothing and rely on docs to redirect.
+- CarveTrace publishes under `com.carvetrace.*`. The
   central-publishing-maven-plugin migration completed during LAUNCH.04
   is unaffected — same Sonatype Central Portal account credentials
   apply.
@@ -160,7 +161,7 @@ decides fate during commercial planning.
 If the decommissioning needs to be reversed:
 - `git revert` the `chore: archive ...` commit in each carvetrace-* repo.
 - Restore the Carvetrace Cloudflare Pages projects (if previously taken down).
-- Republish the `io.carvetrace.*` Maven artefacts (if previously deprecated).
+- Republish the `com.carvetrace.*` Maven artefacts (if previously deprecated).
 - Re-enable the Carvetrace-era `aryamind-tech/carvetrace-*` GitHub repos.
 
 The wire-format break (no OWP1 acceptance) is not trivially reversible

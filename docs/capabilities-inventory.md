@@ -102,7 +102,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-protocol`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-protocol:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-protocol:0.1.0-SNAPSHOT`
 - **Role:** Canonical event encoding, hash preimage, codecs, AI/Article-12 proto schemas
 - **Internal deps:** none (root of the tree)
 - **LOC main:** 5 304, **LOC test:** 3 820, **Tests:** 178, **Public classes:** 40
@@ -114,7 +114,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-java-core`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-java-core:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-java-core:0.1.0-SNAPSHOT`
 - **Role:** Public SPI surface ‚Äî `EventSource`, `EventSink`, `ChainHeadStore`,
   `ProducerContext`, `@PII`, `Pseudonymizer`, annotations
 - **Internal deps:** `carvetrace-protocol`
@@ -124,7 +124,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-java-pro`
 - **License:** Proprietary (commercial)
-- **Maven:** `io.carvetrace:carvetrace-sdk-java-pro:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-java-pro:0.1.0-SNAPSHOT`
 - **Role:** Production runtime ‚Äî `EventProducer`, `CarveSession`, `CarveRetention`,
   `CarveBridge`, `CarveMigrator`, `CarvePackager`, `OversightEmitter`, `PiiWalker`
 - **Internal deps:** `carvetrace-protocol`, `carvetrace-sdk-java-core`, `carvetrace-verify`
@@ -134,7 +134,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-spring-boot-starter`
 - **License:** Proprietary
-- **Maven:** `io.carvetrace:carvetrace-sdk-spring-boot-starter:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-spring-boot-starter:0.1.0-SNAPSHOT`
 - **Role:** Spring Boot 3.x auto-configuration for `@CarveProducer`, `@CarveConsumer`,
   `@CarveOversight` ; bean-post-processor + properties + lifecycle
 - **Internal deps:** `carvetrace-sdk-java-core`, `carvetrace-sdk-java-pro`
@@ -144,7 +144,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-verify`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-verify:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-verify:0.1.0-SNAPSHOT`
 - **Role:** Java reference verifier ‚Äî `.ctp` + back-compat `.ctp` file reader, chain
   + signature + anchor verification
 - **Internal deps:** `carvetrace-protocol`
@@ -164,7 +164,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-cli`
 - **License:** Apache 2.0 (per Decision #7)
-- **Maven:** `io.carvetrace:carvetrace-cli:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-cli:0.1.0-SNAPSHOT`
 - **Role:** Operator CLI ‚Äî `carvetrace retention`, `evidence`, `key`, lifecycle subcommands
 - **Internal deps:** `carvetrace-protocol`, `carvetrace-sdk-java-core`, `carvetrace-verify`
 - **LOC main:** 2 431, **LOC test:** 1 354, **Tests:** 50, **Public classes:** 19
@@ -173,7 +173,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-adapter-kafka`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-kafka:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-kafka:0.1.0-SNAPSHOT`
 - **Role:** `KafkaEventSource` implementing `EventSource` SPI (live mode)
 - **Internal deps:** `carvetrace-sdk-java-core`
 - **LOC main:** 67, **LOC test:** 43, **Tests:** 4, **Public classes:** 1
@@ -182,7 +182,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-adapter-jdbc`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-jdbc:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-jdbc:0.1.0-SNAPSHOT`
 - **Role:** `JdbcEventSource` (batch mode) + `JdbcChainHeadStore`
 - **Internal deps:** `carvetrace-sdk-java-core`
 - **LOC main:** 282, **LOC test:** 209, **Tests:** 10, **Public classes:** 2
@@ -191,7 +191,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-adapter-s3`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-s3:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-s3:0.1.0-SNAPSHOT`
 - **Role:** `S3EventSink` with awssdk v2 ‚Äî archival output for retention proofs
 - **Internal deps:** `carvetrace-sdk-java-core`
 - **LOC main:** 93, **LOC test:** 80, **Tests:** 4, **Public classes:** 1
@@ -200,7 +200,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-adapter-file`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-file:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-file:0.1.0-SNAPSHOT`
 - **Role:** `FilesystemCarvePackagerWriter` + `FileChainHeadStore` (48-byte file layout)
 - **Internal deps:** `carvetrace-sdk-java-core`
 - **LOC main:** 175, **LOC test:** 243, **Tests:** 14, **Public classes:** 2
@@ -209,7 +209,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers ‚
 
 - **Path:** `/home/othman/projects/carvetrace-sdk-adapter-rocksdb`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-rocksdb:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-rocksdb:0.1.0-SNAPSHOT`
 - **Role:** `RocksDbChainHeadStore` + `RocksDbProducerContext` ‚Äî the default backend
 - **Internal deps:** `carvetrace-sdk-java-core`
 - **LOC main:** 749, **LOC test:** 650, **Tests:** 26, **Public classes:** 4
@@ -1122,7 +1122,7 @@ corpus + `cross_impl_report.json` document the byte-identity invariant.
 - **Repo:** `carvetrace-sdk-adapter-kafka`
 - **Path:** `src/main/java/io/carvetrace/sdk/adapter/kafka/KafkaEventSource.java`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-kafka:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-kafka:0.1.0-SNAPSHOT`
 - **Capabilities:** live mode ‚úÖ | bridge ‚úÖ | batch ‚ùå
 
 **Public surface:**
@@ -1171,7 +1171,7 @@ a running broker.
   - `src/main/java/io/carvetrace/sdk/adapter/jdbc/JdbcEventSource.java`
   - `src/main/java/io/carvetrace/sdk/adapter/jdbc/JdbcChainHeadStore.java`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-jdbc:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-jdbc:0.1.0-SNAPSHOT`
 - **Capabilities:** live ‚ùå | bridge ‚ùå | batch ‚úÖ (CDC for live is a v0.2 follow-up)
 
 **Public surface:**
@@ -1225,7 +1225,7 @@ while (rows.hasNext()) {
 - **Repo:** `carvetrace-sdk-adapter-s3`
 - **Path:** `src/main/java/io/carvetrace/sdk/adapter/s3/S3EventSink.java`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-s3:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-s3:0.1.0-SNAPSHOT`
 - **Capabilities:** sink-only (writes per-event objects) ; opt-in delete for retention
 
 **Public surface:**
@@ -1271,7 +1271,7 @@ sink.write(event);  // ‚Üí s3://carve-evidence-prod/year=2026/ab/abcdef... (hash
   - `src/main/java/io/carvetrace/sdk/adapter/file/FilesystemCarvePackagerWriter.java`
   - `src/main/java/io/carvetrace/sdk/adapter/file/FileChainHeadStore.java`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-file:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-file:0.1.0-SNAPSHOT`
 - **Capabilities:** sink (write CarveEvent to a flat log) + ChainHeadStore (per-file CAS)
 
 **Public surface:**
@@ -1324,7 +1324,7 @@ heads.compareAndSwap("payments", 0, ChainHead.GENESIS, newHead);
   - `src/main/java/io/carvetrace/sdk/adapter/rocksdb/RocksDbProducerContext.java`
   - `src/main/java/io/carvetrace/sdk/adapter/rocksdb/RocksDbChainHeadStore.java`
 - **License:** Apache 2.0
-- **Maven:** `ma.aryamind.carvetrace:carvetrace-sdk-adapter-rocksdb:0.1.0-SNAPSHOT`
+- **Maven:** `com.carvetrace:carvetrace-sdk-adapter-rocksdb:0.1.0-SNAPSHOT`
 - **Capabilities:** default backend ‚Äî full `ProducerContext` (sign + chain + persist) +
   ChainHeadStore (CAS via synchronized DB.get + DB.put)
 
@@ -1576,7 +1576,7 @@ See `carvetrace-samples/sample-spring-boot-kafka/`:
 ## 7. CLI
 
 The `carvetrace` binary is built from `carvetrace-cli`. Subcommands discovered via
-`ServiceLoader` from `META-INF/services/io.carvetrace.cli.spi.CarveSubcommand`.
+`ServiceLoader` from `META-INF/services/com.carvetrace.cli.spi.CarveSubcommand`.
 
 ### v0.1.1 ‚Äî new commands
 
@@ -1998,19 +1998,19 @@ code lives.
 - **Reason:** Distributed clustering is out of scope for CarveTrace v0 (single-node
   per customer deployment by design).
 - **Specific features archived:**
-  1. **Multi-node coordination** (`io.carvetrace.store.coordination`) ‚Äî etcd primary/backup registry
-  2. **Replication SYNC mode** (`io.carvetrace.store.replication`)
+  1. **Multi-node coordination** (`com.carvetrace.store.coordination`) ‚Äî etcd primary/backup registry
+  2. **Replication SYNC mode** (`com.carvetrace.store.replication`)
   3. **Async backup replication** (same package)
-  4. **mTLS cluster handshake** (`io.carvetrace.store.internal.crypto`)
+  4. **mTLS cluster handshake** (`com.carvetrace.store.internal.crypto`)
   5. **Node trust establishment + revocation** (TOFC policy)
-  6. **State machines for primary/backup failover** (`io.carvetrace.store.internal.coordination`)
+  6. **State machines for primary/backup failover** (`com.carvetrace.store.internal.coordination`)
   7. **gRPC CarvetraceNodeService** + Heartbeat RPC
   8. **BackupQueryService** cross-node query routing
-  9. **Phi-accrual heartbeat detector** (`io.carvetrace.store.health`)
+  9. **Phi-accrual heartbeat detector** (`com.carvetrace.store.health`)
   10. **Fenced handover protocol** for primary failover
-  11. **Multi-segment Merkle sealing on disk** (`io.carvetrace.store.segment`)
+  11. **Multi-segment Merkle sealing on disk** (`com.carvetrace.store.segment`)
 - **How to recover:** `carvetrace-store` repo intact. Read `CLUSTERING_ARCHIVED.md` for
-  the feature list and which `io.carvetrace.store.*` packages contain each feature.
+  the feature list and which `com.carvetrace.store.*` packages contain each feature.
 
 ### carvetrace-connect (entire repo)
 
@@ -2090,8 +2090,8 @@ means :
   of which is in the SDK / test infrastructure.
 - **Runbook:** `/home/othman/projects/carvetrace/docs/maven-central-staging-runbook.md`
   documents the exact operator-credentials sequence.
-- **Group ID convention:** Apache-2.0 modules use `ma.aryamind.carvetrace` ;
-  proprietary modules use `io.carvetrace`. Both groupIds are owned by Aryamind via
+- **Group ID convention:** Apache-2.0 modules use `com.carvetrace` ;
+  proprietary modules use `com.carvetrace`. Both groupIds are owned by Aryamind via
   the existing Sonatype DNS-verified namespace.
 
 ### License boundary ‚Äî quels modules sont Apache 2.0 vs Proprietary
@@ -2544,7 +2544,7 @@ RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
   - `carvetrace-sdk-java-pro/src/scaffold-test-store-deps/` (8 test files quarantined)
 - **Issue:** Tests + source quarantined during the pivot because they depended on
   `carvetrace-store` internals or the old `witness-core`. Currently not compiled.
-- **Fix:** Either port them properly (resolve the `io.carvetrace.store.*` references
+- **Fix:** Either port them properly (resolve the `com.carvetrace.store.*` references
   internally) or delete them with a commit message explaining why. Low priority ‚Äî
   doesn't affect compile or run.
 

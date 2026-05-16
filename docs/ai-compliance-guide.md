@@ -126,9 +126,9 @@ re-pseudonymization automatically when `--pii-columns` is supplied.
 
 See `carvetrace-sdk-java-core` :
 
-- `io.carvetrace.sdk.pii.Pseudonymizer` (interface)
-- `io.carvetrace.sdk.pii.HmacPseudonymizer` (default impl)
-- `io.carvetrace.sdk.pii.JcaPseudonymKeyStore` / `EnvPseudonymKeyStore`
+- `com.carvetrace.sdk.pii.Pseudonymizer` (interface)
+- `com.carvetrace.sdk.pii.HmacPseudonymizer` (default impl)
+- `com.carvetrace.sdk.pii.JcaPseudonymKeyStore` / `EnvPseudonymKeyStore`
 
 ## Pattern : Python AI bridge via Kafka
 

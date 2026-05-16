@@ -46,8 +46,8 @@ below requires human decision or external account access.
 
 | Item | Status |
 |---|---|
-| Decide deprecation policy for `io.carvetrace.*` and `ma.aryamind.carvetrace.*` groupIds | **DECISION** |
-| Publish `ma.aryamind.carvetrace.*` artifacts (11 Java repos in dependency order) | **TODO** |
+| Decide deprecation policy for any prior public publications under the legacy `io.carvetrace.*` / `ma.aryamind.carvetrace.*` groupIds (all 11 repos unified on `com.carvetrace` on 2026-05-16) | **DECISION** |
+| Publish `com.carvetrace.*` artifacts (11 Java repos in dependency order) | **TODO** |
 | Confirm Sonatype Central Portal credentials (`OSSRH_TOKEN_USER`, `OSSRH_TOKEN_PASSWORD`) still valid | **TODO** |
 | Bind GPG signing key for release artifacts | **TODO** |
 | First release dry-run (`-DautoPublish=false`) on Sonatype before flipping `autoPublish=true` | **TODO** |
@@ -107,14 +107,15 @@ below requires human decision or external account access.
 
 ## Maven groupId migration cleanup
 
-Pre-V02.SHIP commits used `io.carvetrace` as the groupId in
-`carvetrace-cli/pom.xml`; other repos use `ma.aryamind.carvetrace`.
-Decision pending on the canonical groupId.
+Pre-2026-05-16, two groupIds were in play : `io.carvetrace` (carvetrace-cli,
+sdk-java-pro, sdk-spring-boot-starter) and `ma.aryamind.carvetrace` (other 8
+repos). Both have been unified under `com.carvetrace` (reverse-DNS of the
+new carvetrace.com apex) — see the per-repo `refactor: groupId ... → com.carvetrace`
+commits dated 2026-05-16.
 
 | Item | Status |
 |---|---|
-| Decide canonical groupId (`ma.aryamind.carvetrace` matches the OMPIC entity) | **DECISION** |
-| Align all 11 Java repos' poms on the chosen groupId | **TODO** (depends on decision) |
+| Align all 11 Java repos' poms on `com.carvetrace` | **DONE** (2026-05-16) |
 | Update Sonatype Central Portal coordinates accordingly | **TODO** |
 
 ## SendGrid / customer comms
