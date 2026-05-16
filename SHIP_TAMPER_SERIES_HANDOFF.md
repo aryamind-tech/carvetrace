@@ -12,6 +12,7 @@ Status of the 7-prompt series from
 | 6 | CARVETRACE.TSA.SCHEDULER.HARDEN | v0.2.9-tsa-harden | [`SHIP_TSA_SCHEDULER_HARDEN.md`](SHIP_TSA_SCHEDULER_HARDEN.md) |
 | 3 | CARVETRACE.MULTIPARTY.VERIFY.WIRE | v0.2.6-multiparty-wire | [`SHIP_MULTIPARTY_VERIFY_WIRE.md`](SHIP_MULTIPARTY_VERIFY_WIRE.md) |
 | — | CARVETRACE.SERIES.DEFERRALS.COMPLETE | — | [`SHIP_SERIES_DEFERRALS_COMPLETE.md`](SHIP_SERIES_DEFERRALS_COMPLETE.md) |
+| 2 | CARVETRACE.TSA.ANCHOR.IN.CHAIN (Java end-to-end ; Python+WASM deferred to v0.2.10) | v0.2.5-tsa-anchor-in-chain | [`SHIP_TSA_ANCHOR_IN_CHAIN.md`](SHIP_TSA_ANCHOR_IN_CHAIN.md) |
 
 Each shipping report is honest about deferred phases. Read them before
 tagging.
@@ -106,13 +107,36 @@ All commits are local on the affected repos' `main` / `master` branches.
 | 5 | Rewrite chain offline with same key | NOT DETECTED (v0.2.7 prompt 4) |
 | 6 | Bit-flip committed event | DETECTED |
 | 7 | Forge .ctp without key | DETECTED |
-| 8 | Tamper `.tsaa` file | DETECTED CONDITIONALLY ; surfaced via `_parse_failures_total` counter ; full closure gated by prompt 2 (v0.2.5) which moves anchors into the chain |
+| 8 | Tamper `.tsaa` file | DETECTED CONDITIONALLY in file mode (default) ; **DETECTED** when `carvetrace.tsa.mode=chain` (v0.2.5 ; Java verifier ; Python+WASM deferred) |
 | 9 | Tamper outbox row | DETECTED |
 | 10 | Strip multi-party co-signer | DETECTED (live-chain) ; cross-impl preimage corpus byte-identical on 6 vectors |
 
 Two scenarios remain : 5 (needs prompt 4) and 8 (needs prompt 2). Both
 are deliberate trade-offs and explicitly documented in
 `docs/what-carvetrace-proves.md`.
+
+## Status of prompt 2 (TSA.ANCHOR.IN.CHAIN)
+
+Java end-to-end is shipped (`v0.2.5-tsa-anchor-in-chain` tag-name ;
+SHIP_TSA_ANCHOR_IN_CHAIN.md is the shipping report). Phases 4 (Python
+verifier), 5 (WASM/Rust verifier), 6 (UI surface), 7 (cross-impl
+fixture regen) are scoped for a follow-up v0.2.10 cut — each needs
+domain-specific ASN.1/CMS library integration and is unsuitable for
+half-completion.
+
+Operators tagging `v0.2.5-tsa-anchor-in-chain` get :
+
+- `carvetrace.tsa.mode=chain` opt-in for anchor-in-chain emission.
+- `ChainIntegrityChecker` auto-validates anchor events when a
+  `ProducerContext` + `Rfc3161AnchorVerifier` are wired (default Spring
+  autoconfig provides the verifier seeded with bundled trust roots).
+- `carvetrace_chain_anchors_total{outcome=valid|invalid}` Counter.
+- `ChainIntegrityDivergenceEvent` published on any anchor failure.
+
+Operators NOT tagging this release have the v0.2.4 surface unchanged
+(`mode=file` is default, no scheduler-mode change required).
+
+## Outstanding work after this session
 
 ## Why prompt 2 is the next-session start
 
