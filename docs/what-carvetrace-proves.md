@@ -51,6 +51,49 @@ chain as `ExternalTimeAnchor` events so the self-verify pass naturally
 covers them. The outbox row body has no per-row HMAC ; a v0.2.8 prompt
 adds one.
 
+## Three-layer architecture (VCP-aligned terminology)
+
+CarveTrace's cryptographic guarantees decompose into three layers — the same three
+layers the **VeritasChain Protocol (VCP)** working group uses. Adopting this terminology
+keeps the technical conversation interoperable with other AI-Act-aligned cryptographic
+evidence systems and with the NIST NCCoE / ISO/TC 68 / W3C Credentials reviewers VCP
+submits to.
+
+| Layer | Name | CarveTrace mechanism | Failure mode it covers |
+|---|---|---|---|
+| **L1** | **Event Integrity** | Per-event ECDSA P-256 signature over the canonical preimage (`HashComputer.preimage`) + multi-party signature support via `MultiPartyMode` | Modification of a single event's payload, signature forgery without the producer key, replay of an event under a different identity |
+| **L2** | **Collection Integrity** | Hash-chain via `parent_hash` (every event references its predecessor's hash) + range Merkle root (`RangeMerkleTreeBuilder` via `MerkleTree.computeRoot`, CTP §5.2) committing to event-manifest membership | Reordering events, omitting an event without breaking the chain (selective omission), inserting an event that doesn't link to a real predecessor |
+| **L3** | **External Verifiability** | RFC 3161 timestamp anchors (`TsaClient` / `TsaAnchorService` / bundled DigiCert + Sectigo + GlobalSign trust roots) + optional OpenTimestamps anchors (`carvetrace.tsa.opentimestamps.enabled=true`, anchored in Bitcoin) | Producer key compromise + offline rewrite (catches "before this timestamp the chain looked different") |
+
+A verifier that re-runs all three layer checks (`carvetrace verify <report>`) detects
+every threat covered above without trusting the producer's own narrative.
+
+Credit : the three-layer terminology + the named-threat-model table below are adopted
+from VeritasChain Protocol (`https://veritaschain.org/`). CarveTrace's mechanisms
+predate the adoption and are independently designed ; the alignment is in naming +
+documentation only.
+
+## Named threat model (3 attacks, VCP-aligned)
+
+| Attack | Definition | Detection mechanism | Layer |
+|---|---|---|---|
+| **Event Omission** (deletion) | An adversary removes an event from a published chain without otherwise breaking the chain | Sequence gap (`chain_seq` discontinuity) + range Merkle root mismatch (recomputed root over the remaining manifest ≠ originally-signed root) | L2 |
+| **Event Modification** (alteration) | An adversary edits an event's payload bytes after it was signed | Per-event hash recomputation surfaces the change ; chain hash linkage propagates the divergence forward ; range Merkle root mismatch | L1 + L2 |
+| **Event Insertion** (injection) | An adversary inserts a fabricated event at some chain position | Parent-hash linkage check fails at the inserted position ; range Merkle root mismatch ; signature verification fails (attacker lacks producer key) | L1 + L2 |
+
+`RangeCompletenessVerifier` runs the L2 checks ; `AttestationVerifier` and
+`TamperReportVerifier` run the L1 + signing-key checks ; `TsaAnchorVerifier` runs the L3
+external-time check.
+
+## Algorithm-agility (VCP Axis 7)
+
+The `Attestation.signature_algorithm` field (added in VCP.ALIGNMENT) carries the
+identifier `ECDSA-P256-SHA256` today. Empty string means the same thing (back-compat
+with pre-v0.3 attestations). The verifier refuses any other value — a PQC migration
+(DILITHIUM, FALCON) must ship a verifier upgrade BEFORE producers sign with the new
+algorithm. This is the seam that lets CarveTrace migrate to post-quantum cryptography
+without rewriting every signed report.
+
 ## v0.1.2 USER.REPORT.UPGRADE.V2 additions
 
 The threat-detection table above covers chain-internal scenarios. The

@@ -103,8 +103,68 @@ v3.0 fixtures pass v3.1 verifiers byte-for-byte.
 - Cross-impl harness 28/28 byte-identical preserved by construction
 - 16-thread concurrency tests pass on every `ChainHeadStore` impl (File, JDBC, RocksDB)
 
+## Sidecar architecture (alternative to SDK in-process integration)
+
+The three operational modes above all assume the customer can integrate the Spring Boot
+SDK (in-process annotations) or run a long-running bridge consumer alongside their app.
+
+For systems where SDK integration is not feasible (legacy black-box vendor systems,
+hard real-time systems where in-process annotation overhead is unacceptable, multi-tenant
+shared infrastructure where the customer doesn't control the runtime), a **sidecar
+pattern** can be implemented externally :
+
+- The customer writes events to an append-only log (file, message queue, RocksDB).
+- A sidecar process (CarveTrace consumer) reads the log, signs + chains each event
+  into a CarveTrace producer chain.
+- The sidecar's signature attests "this event was observed by CarveTrace at this HLC".
+
+This is the pattern used by the VeritasChain Protocol's `VCP-RTA` reference (trading
+sidecars that observe cTrader / MT5 message buses without modifying the trading
+platform). CarveTrace does not ship a sidecar in v0.3 — the SDK in-process path covers
+the targeted use case (Spring Boot apps + bridge mode for Kafka/JDBC CDC). The sidecar
+pattern is **architecturally supported** : the public producer API (`ProducerContext`)
+is the integration boundary, and any external process holding a producer's signing key
+can sign events. Operators with legacy-system constraints can implement it externally
+and contribute the implementation back if useful.
+
+## Algorithm-agility (VCP.ALIGNMENT Axis 7)
+
+The `Attestation.signature_algorithm` proto field is the post-quantum migration seam.
+Today : `"ECDSA-P256-SHA256"`. Future : `"DILITHIUM3-SHAKE256"`,
+`"FALCON-512-SHAKE256"`. A verifier upgrade ships BEFORE producers sign with the new
+algorithm ; unknown algorithm identifiers are rejected outright (the verifier never
+silently downgrades to a known algorithm).
+
+Empty string still means today's default (back-compat with pre-Axis-7 attestations
+shipped before VCP.ALIGNMENT) ; explicit `"ECDSA-P256-SHA256"` is the new default for
+attestations created from v0.3 onwards.
+
+## OpenTimestamps optional anchor (VCP.ALIGNMENT Axis 4)
+
+In addition to the RFC 3161 TSA anchors (mandatory today, used by every signed
+report), CarveTrace optionally supports **OpenTimestamps** — a decentralised
+timestamping protocol that anchors evidence in the Bitcoin blockchain. Enable via :
+
+```yaml
+carvetrace:
+  tsa:
+    opentimestamps:
+      enabled: true
+```
+
+OpenTimestamps proofs take ~6 hours to fully confirm (BTC block depth) ; the customer-
+side process is async (request a partial proof immediately, upgrade to a full proof
+later). Use OpenTimestamps in addition to RFC 3161 when an operator wants
+defence-in-depth across two timestamping authorities of fundamentally different trust
+models (centralised eIDAS TSP vs decentralised PoW).
+
+CarveTrace does NOT replace RFC 3161 with OpenTimestamps — RFC 3161 is more mature,
+better supported by qualified eIDAS TSPs CarveTrace targets, and verifiable offline
+without network access.
+
 ## See also
 
 - `carvetrace-protocol/docs/ai-events.md` — Article 12 schema reference
 - `carvetrace-sdk-java-core/docs/oversight.md` — `@CarveOversight` runtime
 - `carvetrace/docs/maven-central-staging-runbook.md` — operator deploy runbook
+- `what-carvetrace-proves.md` — three-layer terminology + named threat model
