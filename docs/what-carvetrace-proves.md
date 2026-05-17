@@ -51,6 +51,19 @@ chain as `ExternalTimeAnchor` events so the self-verify pass naturally
 covers them. The outbox row body has no per-row HMAC ; a v0.2.8 prompt
 adds one.
 
+## v0.1.2 USER.REPORT.UPGRADE.V2 additions
+
+The threat-detection table above covers chain-internal scenarios. The
+v0.1.2 report-side upgrade closes two report-level gaps that were
+previously NOT DETECTED :
+
+| Gap | Pre-v0.1.2 | v0.1.2 | Mechanism |
+|---|---|---|---|
+| **G7** — Producer omits an event from a periodic report (selective omission) | NOT DETECTED — verifier saw only `events_count` and had no way to enumerate | **DETECTED** | `range_merkle_root` (proto field 27) + 3 bracketing fields commit cryptographically to the exact event manifest. `RangeCompletenessVerifier` recomputes the root over `event_manifest[].event_hash` and refuses any mismatch. |
+| **G9** — Tamper alert is unsigned, forgeable by anyone | NOT DETECTED — `ChainIntegrityDivergenceEvent` is a Spring event in clear | **DETECTED** | New `TamperReport` proto + `TamperReportSigner` + `TamperReportVerifier`. Emitted by `carvetrace tamper-report` CLI ; verified offline by anyone with the producer's public key. |
+| **G10** — Compliance officer can't tell *when* a tamper happened | NOT DETECTED — no temporal anchoring on incident reports | **DETECTED** | `TamperWindowCalculator` brackets the divergence HLC with the most-recent pre-anchor and oldest post-anchor TSA tokens. Output : `"between <pre.utc> and <post.utc>"`. |
+| **G8** — Report contains only pre-collected TSA anchors, not a fresh one | NOT DETECTED — report freshness anchored only to its `generated_at_hlc` | **DETECTED** | `carvetrace report --tsa-anchor-now` requests an RFC 3161 token over `chain_root` at report time. Failure surfaces via `tsa_anchor_now_attempted=true, succeeded=false` flags. |
+
 ## What you can tell a prospect today (v0.2.4)
 
 > CarveTrace's producer self-verifies its chain on a 10-minute cadence

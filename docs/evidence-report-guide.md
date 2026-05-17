@@ -19,16 +19,70 @@ verify` can independently confirm :
 - It was signed by the keypair the operator declared
 - The TSA(s) attest to "this chain head existed at time T"
 
-## Three artefact types, one verifier
+## Four artefact types, one verifier
 
 | Command | Output | Verifier |
 |---|---|---|
 | `carvetrace reconcile --output-report` | Signed reconcile result with anomalies | `carvetrace verify` |
 | `carvetrace report` | Signed periodic chain audit (no external source) | `carvetrace verify` |
 | `carvetrace prove-event` | Signed single-event spotlight with Merkle proof | `carvetrace verify` |
+| `carvetrace tamper-report` (v0.1.2) | Signed tamper alert (`.tamp` proto-binary) when an integrity divergence is found | `carvetrace verify` |
 
 `carvetrace verify <file>` auto-detects the artefact type + format and runs
-the appropriate verification chain.
+the appropriate verification chain. Since v0.1.2 it also accepts raw `.ctp`
+witness files directly (`CtpFileReader.parse` → `CtpVerifier.verify`).
+
+## v0.1.2 "5 W coverage" — what a compliance officer reads in a report
+
+A v0.1.2 `CanonicalReport` carries enough business context that a non-
+technical reader can answer the five compliance questions WITHOUT access
+to internal mappings (fingerprint → producer, schema_hash → event type) :
+
+| Question | v0.1.1 surface | v0.1.2 surface |
+|---|---|---|
+| **Who** produced the events? | 32-byte SHA-256 fingerprint (opaque) | `producer_id`, `producer_display_name`, `producer_shard_id` (fields 18-20) |
+| **Where** did the data come from? | implicit (carve-data path) | `source_name` (field 21) ; defaults to the carve-data basename |
+| **When** does the period cover? | `period_from_hlc` / `period_to_hlc` (epoch millis) | UTC mirrors `period_from_utc` / `period_to_utc` / `generated_at_utc` (fields 22-24) |
+| **What** events happened? | `events_count` (just a number) | `event_manifest` (field 25) : per-event entry with hash, type heuristic, schema, HLC, signers — committed by `range_merkle_root` |
+| **Who reviewed AI decisions?** | not surfaced | `oversight_references` (field 26) : reviewer fingerprint, action (APPROVE/OVERRIDE/REJECT), rationale |
+
+HLC remains the cryptographic ground truth ; the UTC mirrors are purely
+for human readers and the verifier does NOT cross-check them.
+
+## v0.1.2 — selective-omission detection
+
+The `range_merkle_root` field (proto 27) and its bracketing fields
+`range_first_seq` (28), `range_last_seq` (29), `pre_range_chain_head` (30),
+`post_range_chain_head` (31) commit cryptographically to the event
+manifest's exact membership. A `RangeCompletenessVerifier` (called
+automatically by `carvetrace verify` since v0.1.2) recomputes the Merkle
+root over the manifest's `event_hash` leaves and runs 4 checks :
+
+1. Recomputed root equals declared `range_merkle_root`.
+2. `len(event_manifest) == range_last_seq - range_first_seq + 1`.
+3. `event_manifest[0].chain_seq == range_first_seq`.
+4. `event_manifest[last].event_hash == post_range_chain_head`.
+
+A producer that omits any event from the manifest fails ALL four checks
+unless they also re-Merkle (which requires the original event_hash and
+therefore the original event payload — defeating the omission). Legacy
+v0.1.1 reports lack these fields and surface as exit 1 (verified with
+warnings) rather than exit 2 (failed).
+
+## v0.1.2 — fresh TSA anchor at report time
+
+`carvetrace report --tsa-anchor-now` mints an RFC 3161 timestamp anchor
+over `chain_root` at generation time via the producer's TSA providers
+(DigiCert + Sectigo by default, with failover). The outcome surfaces in
+two booleans :
+
+  - `tsa_anchor_now_attempted` (field 32)
+  - `tsa_anchor_now_succeeded` (field 33)
+
+Failure to reach any TSA provider is non-fatal — the report is still
+produced (exit 0), and a verifier seeing `attempted=true, succeeded=false`
+surfaces a warning rather than a hard fail. Pre-existing anchors loaded
+via `--tsa-anchors-dir` remain unchanged.
 
 ## Multi-format renderers
 
