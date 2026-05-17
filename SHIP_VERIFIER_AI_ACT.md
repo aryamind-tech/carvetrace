@@ -9,7 +9,8 @@ Generated 2026-05-17.
 | Component | Module | Tests |
 |---|---|---|
 | `.ctp` deprecation banner in `verifyCtp(...)` | `carvetrace-cli/verify/VerifyCommand.java` | covered by existing CLI tests (no regression) |
-| Try-chain reorder : `.ctp` moved from 3rd to last position (after RenderedReport, SpotlightProof, AnnexIvSupplement, RetentionProof) | `carvetrace-cli/verify/VerifyCommand.java` | covered by existing CLI tests |
+| Try-chain reorder : `.ctp` moved from 3rd to last position (after RenderedReport, SpotlightProof, AnnexIvSupplement, RetentionProof, TamperReport) | `carvetrace-cli/verify/VerifyCommand.java` | covered by existing CLI tests |
+| TamperReport try-branch added (follow-up 2026-05-17) — `verifyTamperReport(...)` delegates to `TamperReportVerifier.verify`. Previously the deprecation banner mentioned TamperReport as supported but the chain didn't dispatch to it. | `carvetrace-cli/verify/VerifyCommand.java` | existing CLI tests pass |
 | Documentation `verifier-guide.md` — 3 verifier impls, 5 supported formats, Level 1 vs Level 2 distinction, verifier-don't-trust pattern | `carvetrace/docs/` | n/a |
 | Documentation `migration/ctp-removal.md` — full deprecation timeline, migration paths (re-generate / pin v0.2.x / extract-then-migrate), removal scope estimate | `carvetrace/docs/migration/` | n/a |
 
