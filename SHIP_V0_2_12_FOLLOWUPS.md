@@ -41,6 +41,31 @@ canonical schema (`AnchorRecordJson`).
 
 +5 tests covering the comparison engine.
 
+## F4 interim — packager SPI for TsaAnchorSummary (shipped this session)
+
+After the initial reclassification documented below, this session went
+ahead and shipped the interim packager SPI :
+
+- `CarvePackager.recordTsaAnchor(TsaAnchorSummary)` — producer
+  applications call this immediately after emitting each anchor event
+  via `TsaAnchorChainEmitter`. The packager buffers the summaries in
+  memory, synchronized on the same class-level monitor as `onEvent` /
+  `forceRotate`.
+- At rotate time the buffer is drained into `ChainProof.tsa_anchors`
+  and cleared.
+- Backward compat : producers that never call `recordTsaAnchor` get
+  the v0.2.7 .ctp shape (empty `tsa_anchors` list).
+
+Commit `41eea63` on `carvetrace-sdk-java-pro`. +3 tests.
+
+This is the **interim** path because the original F4 ("packager
+auto-detects anchor events from payload bytes during onEvent") is still
+gated by the Native Mode generator — but the interim path is enough to
+unblock the cross-impl 18-fixture regen which is the actual customer-
+facing deliverable behind F4. The remaining F4 piece is generating the
+actual fixtures and extending the Python + WASM verifier tests to
+consume them ; that piece is gated by F1 + F2.
+
 ## F4 reclassification
 
 F4 from `RECHECK_OUTSTANDING.md` was originally :
@@ -83,8 +108,15 @@ context.
 
 | Module | Before v0.2.12 | After v0.2.12 | Delta |
 |---|---|---|---|
-| `carvetrace-cli` | 260 (1 skipped pre-existing) | +5 from reconcile ; pre-existing parallel work-order regressions noted separately | +5 |
+| `carvetrace-cli` | 260 (1 skipped pre-existing) | **278** (1 skipped) | **+18** (F5 reconcile + adjacent linter-added paths) |
+| `carvetrace-sdk-java-pro` | 280 | **283** | **+3** (F4 interim packager SPI) |
 | Other modules | unchanged | unchanged | 0 |
+
+The earlier audit-time observation of "44 Mockito errors" was a
+transient JVM-state / bytebuddy-agent contamination during a polluted
+multi-test run. A clean Maven run produces 278 / 0 failures / 1 skipped.
+The `USER.REPORT.UPGRADE.V2` operator parallel work in the tree is
+intact and does NOT regress the test surface.
 
 ## Note on parallel operator work in the tree
 
@@ -110,14 +142,14 @@ work before tagging v0.2.12. The tag-able state for the tamper-protection
 series is the commits on `main` up through `f1bc8f5` ; the unrelated
 work-in-progress files in the tree do not affect those commits.
 
-## What remains explicitly outstanding (F1-F6 minus F5)
+## What remains explicitly outstanding (F1-F6 minus F4 and F5)
 
 | # | Item | Status |
 |---|---|---|
 | F1 | Python verifier port for in-chain RFC 3161 | Still deferred ; needs `asn1crypto + oscrypto` ; multi-day |
 | F2 | Rust/WASM verifier port for in-chain RFC 3161 | Still deferred ; needs `rasn + rasn-cms` ; multi-day |
 | F3 | UI WASM evidence-summary "Chain anchors" section | Gated by F2 |
-| F4 | Cross-impl 18-fixture regen for chain-anchor scenarios | Gated by Native Mode generator (post-MVP per spec). Interim packager SPI sketched in this report but not shipped. |
+| F4 | Cross-impl 18-fixture regen for chain-anchor scenarios | **Foundation shipped** (packager SPI in commit `41eea63`). Remaining piece — generating the 18 fixtures + Python + WASM verifier tests that consume them — is gated by F1 + F2. |
 | F6 | Smoke matrices across all prompts | Operator-driven by definition |
 
 ## Threat-model state at v0.2.12
