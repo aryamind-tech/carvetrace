@@ -43,13 +43,7 @@ The cryptographic surface + Article 12.4 obligation audit are
 shipped. The deferred items are operator ergonomics + supplement
 integration :
 
-1. **SDK helper `AiActEvents.writeBiometricMatch(...)`** — follows
-   the exact pattern of the three existing AI Act SDK helpers
-   (ModelRegistration / DatasetReference / BiasMonitoring) ; the
-   `EventTypeClassifier` already recognises BiometricMatchEvent shape
-   discriminators (`match_session_id`, `model_version_hash`,
-   `input_template_hash`). The helper is one method + an
-   `EVENT_TYPE_BIOMETRIC_MATCH` constant.
+1. ~~**SDK helper `AiActEvents.writeBiometricMatch(...)`**~~ — **SHIPPED 2026-05-17 follow-up** : added the helper + `EVENT_TYPE_BIOMETRIC_MATCH` constant alongside `EventTypeClassifier` discriminator (`match_session_id` + `match_hlc > 0` + `reference_database_id` + 32-byte `input_template_hash`). +1 classifier test.
 
 2. **CLI `carvetrace biometric attest`** — emission command mirroring
    `model-register` / `dataset-reference` / `bias-attest`. Wires
