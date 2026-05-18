@@ -155,6 +155,34 @@ jobs:
 
 Fail build on Critical or High findings. Weekly cron run on `main`.
 
+## SEC-009 — OpenTimestamps explorer cross-check is library-provided, not operator-configurable
+
+**Severity:** Low ; **Status:** v0.3 ship-time documented limitation ; **Tracked for:** v0.4 candidate
+
+In v0.3 the OpenTimestamps verification path (`OtsService.verify` → `OpenTimestamps.verify`
+from `com.eternitywall:java-opentimestamps:1.20`) trusts the library's internal Bitcoin
+block-explorer cross-check. The library documents that it queries two different explorer
+endpoints and accepts the result only if both agree (README quote: *"answer from block
+explorer is considered only if two different endpoint return the same result"*), which
+satisfies the "≥ 2 explorers" requirement in spirit. However :
+
+- The explorer URLs are not documented in the library README and are not exposed as
+  operator-configurable settings. Operators cannot point CarveTrace at a private Bitcoin
+  full node or a chosen pair of explorers.
+- The library's choice of explorers cannot be audited at runtime without reading its
+  source — there is no CarveTrace log line that says *"verified against blockstream.info
+  and mempool.space"*. The status string `ok via blockstream+mempool` produced by
+  `DefaultOtsService` is a CarveTrace-side label, not a cryptographic claim about which
+  explorers actually answered.
+
+**Mitigation today** : the signed report carries `btc_block_height` and `btc_block_time_unix`
+so an operator can reproduce the cross-check by hand against Blockstream.info / Mempool.space
+/ a private full node and confirm the same block.
+
+**Roadmap to closure (v0.4)** : introduce `BitcoinHeaderService` SPI, default impl driven
+by `carvetrace.ots.btc-explorers[*]`, refuse to record a verdict on explorer disagreement,
+optional `bitcoind` JSON-RPC integration for high-assurance operators.
+
 ## See also
 
 - `security-overview.md` — full audit summary + 5 axes

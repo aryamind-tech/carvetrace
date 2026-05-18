@@ -162,18 +162,9 @@
       "title": "Reconcile verdicts (last 24h)",
       "type": "piechart",
       "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 35},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 35},
       "targets": [
         {"expr": "sum by (verdict) (increase(carvetrace_reconcile_runs_total[24h]))", "legendFormat": "{{verdict}}", "refId": "A"}
-      ]
-    },
-    {
-      "title": "Anomalies by type (last 24h)",
-      "type": "barchart",
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 35},
-      "targets": [
-        {"expr": "sum by (anomaly_type) (increase(carvetrace_reconcile_anomalies_total[24h]))", "legendFormat": "{{anomaly_type}}", "refId": "A"}
       ]
     },
     {

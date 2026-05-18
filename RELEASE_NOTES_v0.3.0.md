@@ -46,12 +46,13 @@ and produces the package.
 
 ### 03 — VCP Alignment
 
-Two implementation deliverables :
+Three implementation deliverables :
 
 - `signature_algorithm` field on every Attestation (PQC migration seam, refusing `SIGNATURE_ALGORITHM_UNKNOWN`)
 - `OpenTimestampsClient` with multi-calendar failover (alongside the existing RFC 3161 TSA support)
+- **CARVETRACE.OTS.COMPLETE_ROUNDTRIP** : Bitcoin upgrade + verify path is working, not aspirational. The 1-6h calendar-to-block confirmation is followed end-to-end by `carvetrace tsa-upgrade-ots` + `carvetrace verify`. Triple-source ground-truth check (library + Blockstream + Mempool) confirmed against real Bitcoin mainnet block 949900 on 2026-05-18. See `docs/ots-e2e-test.md` for verbatim evidence and `docs/opentimestamps-guide.md` for the full lifecycle.
 
-Plus documentation : three-layer architecture, threat model, OpenTimestamps integration.
+Plus documentation : three-layer architecture, threat model, OpenTimestamps integration, full Bitcoin-upgrade lifecycle guide, dual-license posture (`LICENSING.md`).
 
 ### 04 — User report upgrade V2
 
@@ -126,6 +127,15 @@ operator approval) actual version bump + tag + push.
 - **`.ctp` format deprecated** (Decision D1) — still verifiable in
   v0.3.x with a deprecation banner ; removed entirely in v0.4. Migration
   paths in `docs/migration/ctp-removal.md`.
+- **ANCHOR_SIMPLIFICATION** (v0.3 follow-up) — the v0.3-pre RFC 3161
+  hourly TSA scheduler + manual anchor trigger + TSA status endpoint
+  + manual UI button were all removed. Hourly automatic anchoring is
+  now the sole responsibility of the OpenTimestamps Bitcoin scheduler ;
+  RFC 3161 timestamping happens automatically on every `carvetrace
+  report` invocation (mandatory, with a `--allow-no-tsa` dev/test
+  escape hatch). See [`docs/timestamping-model.md`](docs/timestamping-model.md)
+  for the new mental model and `MIGRATION.md` for the property /
+  endpoint / CLI-flag deltas.
 
 ## Upgrade guide
 

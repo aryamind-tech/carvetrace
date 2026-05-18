@@ -45,7 +45,7 @@ report without trusting the CarveTrace backend.
 ### VCP alignment
 
 - Algorithm-agility (`signature_algorithm` field on every Attestation, PQC-ready)
-- OpenTimestamps anchoring (`OpenTimestampsClient` alongside RFC 3161 TSA)
+- OpenTimestamps anchoring — **full Bitcoin roundtrip**, not just partial proof : `OpenTimestampsClient` requests a calendar partial proof at report time ; `OtsService` (java-opentimestamps wrapper) upgrades the partial proof to a Bitcoin-confirmed proof on a 1-6 h window ; `carvetrace verify` and `carvetrace tsa-upgrade-ots` surface the Bitcoin block reference with 2-explorer cross-check. Verified end-to-end on Bitcoin mainnet block 949900 (2026-05-18) — see [`docs/ots-e2e-test.md`](docs/ots-e2e-test.md).
 - Three-layer architecture (Event Integrity / Collection Integrity / External Verifiability)
 
 ## Next : v0.3.1 — operator ergonomics
@@ -120,6 +120,20 @@ Per the v0.3 UI ship report deferrals :
 - **Federation** — cross-organisation audit trails between multiple producers
 - **Confidential computing** — Intel SGX / AMD SEV / AWS Nitro integration
 - **Real-time SLA monitoring** — deferred from prior exploration
+
+## Supply-chain monitor items
+
+Dependencies that need a periodic health re-check because they are pinned at versions
+with slow upstream maintenance cadence. Pinned for v0.3 ; revisit each item every
+release cut and decide whether to upgrade, replace, or reimplement.
+
+- **`com.eternitywall:java-opentimestamps:1.20`** (LGPL-3) — powers the OpenTimestamps
+  Bitcoin-upgrade roundtrip. Last upstream commit 2024-07 ; no GitHub Releases tagged.
+  Apache-2.0 reimplementation is a **v0.5 candidate** if upstream stalls further or if a
+  prospect surfaces an LGPL incompatibility we can't structure around. CarveTrace's
+  `OtsService` interface is the seam for a future swap — see
+  `carvetrace-verify/src/main/java/com/carvetrace/verify/tsa/ots/OtsService.java`.
+  License posture details + LGPL-§4 compliance path : `LICENSING.md` at repo root.
 
 ## Contributing to the roadmap
 

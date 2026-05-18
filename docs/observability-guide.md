@@ -5,6 +5,44 @@ deployment. Covers metric naming conventions, the recommended Spring
 Boot configuration, the supplied dashboard JSON, and a starter set of
 PromQL queries.
 
+## Audience
+
+This guide and the supplied `carvetrace-dashboard.json` target **SRE
+teams operating CarveTrace** — producer throughput, anchoring latency,
+outbox backlog, chain disk usage. It is an operational health dashboard.
+
+**Compliance officers are not the audience.** Article 12 / Annex IV
+evidence (operator identification, dataset references, biometric match
+audits, retention proofs, bias monitoring) is surfaced through the AI
+Act web UI (`docs/ui-ai-act-guide.md`) and signed evidence reports
+(`docs/evidence-report-guide.md`), not through Prometheus counters.
+The dedicated compliance officer interface — **F1/F2/F3 (work order 14)** —
+is the planned single-pane surface for that audience; until it ships,
+direct compliance users to the AI Act UI rather than to Grafana.
+
+## CLI metrics caveat
+
+`carvetrace_reconcile_*` and `carvetrace_verify_*` are emitted by
+`carvetrace-cli`. They only become visible to a Prometheus scraper in
+one of two configurations:
+
+1. **Long-lived `carvetrace serve` process (recommended).** The CLI
+   `serve` subcommand starts an embedded Spring Boot HTTP server
+   exposing `/actuator/prometheus`. Reconcile / verify operations
+   invoked via the HTTP API accumulate into the running registry and
+   are scraped on the standard pull interval.
+2. **Pushgateway (not bundled).** Ephemeral one-shot invocations
+   (`carvetrace reconcile --ctp ... && exit`) write to the Micrometer
+   global registry, which is destroyed when the JVM exits. To capture
+   those, wire a Prometheus pushgateway client into the CLI host or
+   run the same operation against `carvetrace serve` over HTTP.
+
+A short-lived CLI invocation **without** either of the above produces
+no Prometheus-visible signal — the counters increment in-memory and
+are then discarded with the JVM. This is expected behaviour for
+push-style metrics in pull-only scrape models; document it for your
+on-call runbook.
+
 ## Current state (v0.2.1)
 
 CarveTrace embeds Micrometer as a compile-scope dependency in
@@ -93,7 +131,7 @@ into `ReconcileResult` detail; the verdict-tagged counter is shipped.
 |---|---|---|---|
 | `carvetrace_tsa_anchors_total` | counter | `provider`, `status` | v0.2.1 |
 | `carvetrace_tsa_anchor_duration_seconds` | timer | `provider` | v0.2.1 |
-| `carvetrace_tsa_anchor_age_seconds` | gauge | `producer_id`, `shard_id` | v0.2.1 |
+| `carvetrace_tsa_anchor_age_seconds` | gauge | (none) | v0.2.1 — single global gauge (last anchor across all chains), not per-shard |
 
 ### Outbox (carvetrace-sdk-spring-boot-starter CarveOutboxAspect + OutboxScheduler)
 
