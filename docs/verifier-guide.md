@@ -21,19 +21,74 @@ locks you in.
 
 ## Supported formats (v0.3)
 
-The Java verifier (canonical) currently dispatches on five formats
+The Java verifier (canonical) currently dispatches on six formats
 via the `carvetrace verify <file>` auto-detect chain :
 
 | # | Format | Schema version | Extension(s) | Notes |
 |---|---|---|---|---|
-| 1 | `CanonicalReport` (rendered) | `carvetrace.canonical-report.v1.2` | `.pdf`, `.html`, `.md`, `.json` | The periodic compliance report (USER.REPORT.UPGRADE.V2) |
+| 1 | `CanonicalReport` (rendered) | `carvetrace.canonical-report.v1.2` | `.pdf`, `.html`, `.md`, `.json` | The periodic compliance report (USER.REPORT.UPGRADE.V2). Carries `tsa_anchors` including RFC 3161 AND OpenTimestamps Bitcoin-upgrade anchors. |
 | 2 | `SpotlightProof` (rendered) | `carvetrace.spotlight-proof.v1` | `.json` | Single-event proof for forensic deep-dive |
 | 3 | `AnnexIvAuditTrailSupplement` (proto-binary) | `carvetrace.annex-iv-supplement.v1` | `.pb` | AI Act Annex IV supplement (CARVETRACE.AI_ACT.ANNEX_IV_REPORT) |
 | 4 | `RetentionProof` (proto-binary) | `carvetrace.retention-proof.v1` | `.pb` | Article 12.3 retention proof-of-existence |
-| 5 | `.ctp` (witness proof) | n/a (magic `CTP1`) | `.ctp` | **DEPRECATED v0.3** — prints deprecation banner ; removed in v0.4 (see [`migration/ctp-removal.md`](migration/ctp-removal.md)) |
+| 5 | `TamperReport` (proto-binary) | `carvetrace.tamper-report.v1` | `.pb` | Signed tampering observation envelope |
+| 6 | `.ctp` (witness proof) | n/a (magic `CTP1`) | `.ctp` | **DEPRECATED v0.3** — prints deprecation banner ; removed in v0.4 (see [`migration/ctp-removal.md`](migration/ctp-removal.md)) |
 
 The verifier tries each branch in order and dispatches to the first
 one whose schema_version / shape matches.
+
+## Cross-implementation capability matrix (v0.3)
+
+Three reference verifiers exist : Java (canonical, v0.3+), Python (v0.3
+AI Act parity shipped 2026-05-18), WASM (v0.3 AI Act parity shipped
+2026-05-18, RetentionProof preimage v0.3.1).
+
+| Capability | Java verifier | Python verifier | WASM verifier |
+|---|---|---|---|
+| `CanonicalReport` v1 (rendered, no AI Act) | ✅ | ✅ (v0.2 schema) | ✅ (v0.2 schema) |
+| `CanonicalReport` v1.2 (range Merkle root) | ✅ | ❌ (v0.4) | ❌ (v0.4) |
+| `SpotlightProof` | ✅ | ✅ | ✅ |
+| `AnnexIvAuditTrailSupplement` | ✅ | ✅ | ✅ |
+| `RetentionProof` | ✅ | ✅ | 🟡 (RetentionProof preimage v0.3.1) |
+| `TamperReport` | ✅ | ❌ (v0.3.1) | ❌ (v0.3.1) |
+| `Article12CoverageReport` | ✅ | ✅ | ✅ |
+| `.ctp` witness (deprecated) | ✅ (deprecation banner) | ✅ | ✅ |
+| RFC 3161 TSA anchor verification | ✅ | ✅ | ✅ |
+| **OpenTimestamps Bitcoin-upgrade verification** | ✅ | ❌ (v0.4) | ❌ (v0.4) |
+| Algorithm-agility (`signature_algorithm`) | ECDSA-P256 default + reject unknown | ECDSA-P256 only | ECDSA-P256 only |
+
+**VCP Axis 5 honoured for v0.3** : the *"any third party can re-verify
+any signed v0.3 report without trusting CarveTrace"* commitment holds
+across all three runtimes for `AnnexIvAuditTrailSupplement` and
+`Article12CoverageReport` — the two AI Act flagship formats. v0.2 reports
+remain verifiable in all three runtimes for backward compatibility with
+archived audit trails.
+
+`TamperReport` Python + WASM verifiers + WASM `RetentionProof`
+length-prefixed preimage are a v0.3.1 follow-up. OpenTimestamps
+Bitcoin-upgrade verification remains Java-only in v0.3.
+
+## OpenTimestamps verifier output
+
+When `carvetrace verify` encounters an `OpenTimestamps:*` anchor, it routes
+through `OtsService` (java-opentimestamps) instead of the RFC 3161 BouncyCastle
+path. Three possible verdicts :
+
+- **`✓ TSA anchor i/N : OpenTimestamps:... BITCOIN BLOCK <N>`** —
+  cross-checked by the library's internal 2-explorer consensus
+  (Blockstream + Mempool). Exit-code 0.
+- **`⏳ TSA anchor i/N : PENDING_BITCOIN_CONFIRMATION (OpenTimestamps:...)`** —
+  partial proof valid ; calendar has not yet bundled the digest into a
+  Bitcoin block. Exit-code 0 (this is honest success, not failure).
+- **`✗ TSA anchor i/N : FAILED — <status>`** — deserialize failure,
+  calendar-unreachable, explorer-disagreement, etc. Exit-code 2.
+
+A single `carvetrace verify` call performs a live upgrade attempt for
+any not-yet-upgraded anchor (the slow path calls
+`OtsService.upgrade()`), so PENDING → BITCOIN_VERIFIED state changes are
+picked up automatically without an out-of-band `tsa-upgrade-ots` run.
+
+For the full lifecycle including operator workflows for batch upgrade
+and re-sign, see [`opentimestamps-guide.md`](opentimestamps-guide.md).
 
 ## Verification levels
 
