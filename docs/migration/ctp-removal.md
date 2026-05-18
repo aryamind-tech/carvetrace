@@ -115,8 +115,17 @@ corpus fixture files ; ~150 KiB drop in WASM bundle size.
 
 - ✅ Verifier prints deprecation banner on `.ctp` verification
 - ✅ `.ctp` try-branch moved to last position in CLI auto-detect chain
+- ✅ All Java `Ctp*` classes marked `@Deprecated(since="0.3", forRemoval=true)` — `CtpFile`, `CtpFileReader`, `CtpVerifier`, `CtpParseException`, `gen.CtpFileWriter`
+- ✅ Runtime `WARNING` log emitted once-per-JVM on first `CtpFileReader.parse(...)` call
 - ✅ This migration document
-- 🗎 Full cross-repo removal — v0.4 milestone (Java + Python + WASM verifiers, SDK packager, corpus fixtures, cross-impl harness, compare CLI command)
+- 🗎 Full cross-repo removal — v0.4 milestone :
+  - Delete `Ctp*` classes + `CtpWitnessProof` proto + generated code
+  - Cascade: rewrite `ContentVerifier` / `NonExistenceProof` / `ProofGenerator` / `EnvelopeFileReader` to not depend on `.ctp` framing
+  - Delete `CarvePackager` + filesystem writers in SDK
+  - Python verifier rip-out + AI Act format parity
+  - WASM verifier rip-out + AI Act format parity
+  - 22 corpus fixtures migrated to AI Act formats
+  - Delete `compare` CLI subcommand
 
 ## See also
 
