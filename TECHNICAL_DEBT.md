@@ -74,6 +74,38 @@ not in here, future-us has no way to spot it.
 
 ---
 
+## TD-006 — Decoder dispatch precedence rules
+
+- **Introduced by** : `SHIP_RICH_REPORTS.md` (CARVETRACE.V04.RICH_REPORTS Phase 1)
+- **Accepted** : 2026-05-19 (operator patch P1.D, surfaced by self-audits #6 + #7)
+- **Description** : two implicit precedence rules in the rich-reports
+  decoder layer that future refactors must preserve deliberately rather
+  than break silently :
+  1. **OCP1 compound magic short-circuit BEFORE schema_hash dispatch.**
+     `PayloadDecoderService.decode()` checks the payload's first 4 bytes
+     for the OCP1 magic before consulting the schema_hash registry. An
+     event whose schema_hash matches a first-class decoder BUT whose
+     payload happens to start with `"OCP1"` would be routed to the
+     compound decoder. In practice first-class proto payloads don't
+     accidentally start with the magic, but the precedence is invariant.
+  2. **CompoundPayloadDecoder.syntheticEvent() reuses parent schemaHash.**
+     When dispatching sub-events from a compound, the synthetic
+     `CarveEvent` constructed for each sub-event borrows the parent's
+     `schemaHash` because sub-events have no schema_hash of their own.
+     Sub-decoders that dispatch off `event_type` (not `event.schemaHash()`)
+     work fine. A future decoder reading `event.schemaHash()` directly
+     would get the parent's identity, not the sub's.
+- **Why accepted** : both rules are correct for the current dispatch
+  shape ; surfacing them here ensures a future refactor that wants to
+  change either rule does so deliberately.
+- **Trigger to revisit** : any change to `PayloadDecoderService` dispatch
+  logic OR the `CompoundPayloadDecoder.syntheticEvent` helper. Both files
+  reference TD-006 in their Javadoc so the cross-link is enforceable.
+- **Rough cost to fix (if rules need to change)** : 2-4 hours to refactor
+  + re-run decoder tests + update the Javadoc cross-references.
+
+---
+
 ## TD-004 — RocksDB JNI version hardcoded in validator error message
 
 - **Introduced by** : `SHIP_TSA_CADENCE.md` (pre-commit audit Q1 patch P1)
