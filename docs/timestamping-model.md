@@ -9,6 +9,16 @@
 > Nothing here is operator-configurable beyond which TSA provider and which
 > OTS calendars to use ; there are no scheduling knobs, no manual triggers,
 > no failure-escalation policies to tune.
+>
+> **v0.4 update — TSA_CADENCE_REFACTOR.** This document was written for
+> ANCHOR_SIMPLIFICATION (v0.3-pre) where RFC 3161 timestamps were minted
+> only at report time. v0.4 introduces a cadence-configurable RFC 3161
+> scheduler (`hourly | daily | weekly | on_report_only`) PLUS a
+> persistent RocksDB anchor store so paid tokens survive JVM restarts.
+> The `on_report_only` cadence preserves the behaviour described below
+> exactly — it's the explicit escape hatch. Operator-facing details :
+> [`tsa-cadence-configuration.md`](tsa-cadence-configuration.md). Vendor
+> picking : [`qtsp-selection.md`](qtsp-selection.md).
 
 CarveTrace uses two complementary timestamping mechanisms.
 
