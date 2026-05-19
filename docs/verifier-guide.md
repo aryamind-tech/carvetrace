@@ -44,28 +44,45 @@ AI Act parity shipped 2026-05-18), WASM (v0.3 AI Act parity shipped
 
 | Capability | Java verifier | Python verifier | WASM verifier |
 |---|---|---|---|
-| `CanonicalReport` v1 (rendered, no AI Act) | ✅ | ✅ (v0.2 schema) | ✅ (v0.2 schema) |
+| `CanonicalReport` v0.2 (rendered, `.ctp` envelope path) | ✅ | ✅ | ✅ |
+| `CanonicalReport` v0.3 (proto-binary, with v0.3 TsaAnchor) | ✅ | ❌ (v0.4) | ❌ (v0.4) |
 | `CanonicalReport` v1.2 (range Merkle root) | ✅ | ❌ (v0.4) | ❌ (v0.4) |
 | `SpotlightProof` | ✅ | ✅ | ✅ |
 | `AnnexIvAuditTrailSupplement` | ✅ | ✅ | ✅ |
 | `RetentionProof` | ✅ | ✅ | 🟡 (RetentionProof preimage v0.3.1) |
-| `TamperReport` | ✅ | ❌ (v0.3.1) | ❌ (v0.3.1) |
+| `TamperReport` | ✅ | ❌ (v0.3.1) | ✅ (v0.3 WASM Scope B) |
 | `Article12CoverageReport` | ✅ | ✅ | ✅ |
 | `.ctp` witness (deprecated) | ✅ (deprecation banner) | ✅ | ✅ |
-| RFC 3161 TSA anchor verification | ✅ | ✅ | ✅ |
-| **OpenTimestamps Bitcoin-upgrade verification** | ✅ | ❌ (v0.4) | ❌ (v0.4) |
+| RFC 3161 TSA anchor — signature verify | ✅ | ✅ | ❌ (codec only — wasm32-friendly CMS crate pending) |
+| **OpenTimestamps Bitcoin upgrade — verify** | ✅ | ❌ (v0.4) | ❌ (v0.4 — Scope C, blocked on zero-network promise) |
+| **OpenTimestamps Bitcoin upgrade — display** | ✅ | ❌ | ✅ (v0.3 WASM Scope A — proto fields 5-9 + explorer URLs, `verified_by_wasm: false` flag) |
 | Algorithm-agility (`signature_algorithm`) | ECDSA-P256 default + reject unknown | ECDSA-P256 only | ECDSA-P256 only |
 
 **VCP Axis 5 honoured for v0.3** : the *"any third party can re-verify
 any signed v0.3 report without trusting CarveTrace"* commitment holds
 across all three runtimes for `AnnexIvAuditTrailSupplement` and
-`Article12CoverageReport` — the two AI Act flagship formats. v0.2 reports
-remain verifiable in all three runtimes for backward compatibility with
-archived audit trails.
+`Article12CoverageReport` (and now `TamperReport` via the Java + WASM
+lanes). v0.2 reports remain verifiable in all three runtimes for
+backward compatibility with archived audit trails.
 
-`TamperReport` Python + WASM verifiers + WASM `RetentionProof`
-length-prefixed preimage are a v0.3.1 follow-up. OpenTimestamps
-Bitcoin-upgrade verification remains Java-only in v0.3.
+**Honesty correction landed in WASM Scope A+B (2026-05-19)** :
+- WASM does NOT verify v0.3-shape `CanonicalReport` (the proto-binary
+  variant carrying v0.3 TsaAnchor entries). The earlier matrix row "✅
+  (v0.2 schema)" referred to the `.ctp` envelope path only ; the new
+  matrix splits the two rows for clarity.
+- WASM does NOT verify RFC 3161 token signatures — the `src/anchor.rs`
+  module parses the token's outer ASN.1 shape but defers CMS signature
+  validation pending a wasm32-friendly Rust CMS crate. The Java + Python
+  verifiers DO verify the token signature.
+- WASM DISPLAYS Bitcoin block reference fields (proto fields 5-9 on
+  `TsaAnchor`) with explorer cross-check URLs but does NOT independently
+  re-verify the Bitcoin proof tree. The `verified_by_wasm: false` flag
+  in the JSON output makes this explicit.
+
+`RetentionProof` length-prefixed preimage on WASM is the remaining
+v0.3.1 follow-up. OpenTimestamps Bitcoin-chain verification (Scope C)
+remains Java-only in v0.3+ — operator decision required on relaxing
+the WASM verifier's zero-network-after-load privacy promise.
 
 ## OpenTimestamps verifier output
 
