@@ -13,23 +13,33 @@
 
 ## Verdict
 
-**TSA_CADENCE_FUNCTIONAL.**
+**TSA_CADENCE_FUNCTIONAL — pre-commit audit pass complete.**
 
-- **Tests** : 1073 green across 4 repos (214 protocol + 135 starter
-  + 393 verify + 331 cli). 45 of those are TSA_CADENCE-new ; 1028 are
-  v0.4-pre baseline (Phase 1 rebrand + ANCHOR_SIMPLIFICATION + v0.3
-  carry-over).
+- **Tests** : at the original SHIP date, 1073 green across 4 repos (214
+  protocol + 135 starter + 393 verify + 331 cli). Pre-commit audit added
+  +11 tests (+9 starter, +2 cli) bringing the verifiable total to 870
+  green across 3 repos (starter 144 + verify 393 + cli 333). The
+  protocol module's test tree currently cannot recompile due to a
+  pre-existing source/jar divergence — see "Pre-commit audit fixes"
+  section below.
 - **WASM verifier** : `cargo build --release` still green (10
   pre-existing warnings, none from this refactor).
 - **Bundle sizes** measured below (v0.3-stable → v0.4 with rebrand +
-  TSA cadence).
+  TSA cadence). Pre-commit audit P4 added ~2KB to the starter jar
+  (150KB) for the two new Micrometer counters + Layer-2 wrap ; CLI
+  uber-jar unchanged (test-scope dep only).
 - **All five operator-decision precisions honoured** : Clock-injectable
   scheduler (testable via `Clock.fixed`), ConfigValidator early-fail
   at startup, RocksDB-backed `TsaAnchorStore`, OTS scheduler populates
   range fields, observable fail-silent with Micrometer + ERROR after
   3 consecutive failures.
+- **Pre-commit audit** : 5 patches (P1-P5) + 5 self-audit extensions
+  applied to fix 2 critical blockers (silent paid-token loss, broken
+  v0.3 SPI delegation), 3 important fixes (rocksdbjni runtime check,
+  cross-compat test, TECHNICAL_DEBT tracking) — see new section below.
 - **Nothing pushed** — work sits on `v0.4-competitive-closure` across
-  protocol / verify / starter / cli.
+  protocol / verify / starter / cli ; pre-commit audit patches are
+  uncommitted, awaiting operator GO.
 
 ---
 
@@ -154,12 +164,14 @@ At a representative €0.07 per RFC 3161 token from a mid-tier QTSP :
 QTSP volume contracts will reduce these per-token rates — see
 [`docs/qtsp-selection.md`](docs/qtsp-selection.md).
 
-**Important Q3 caveat** : the cadence is freely configurable on the
+**Important FLAG-1 caveat** : the cadence is freely configurable on the
 customer side. Aryamind's deployment templates per tier SHOULD set the
 cadence to the tier's recommended value, but the code does NOT enforce
 a tier-to-cadence link. A Pilot customer can technically set `hourly`
 and burn through the quota Aryamind bought. Enforce quotas at the
-QTSP contract level instead.
+QTSP contract level instead. (Renamed from "Q3 caveat" in pre-commit
+audit cosmetic pass — the operator-decision Q3 is the pricing-tier item
+in the table below ; the in-code caveat is FLAG-1.)
 
 ---
 
@@ -261,28 +273,139 @@ baseline to compare against. Absolute size 148 KB is small).
 
 ## Known limitations
 
-1. **Retry queue is in-memory** ; restart loses queued anchors.
-   Acceptable per Q2 because the chain still has OpenTimestamps
-   Bitcoin coverage as long-horizon fallback. v0.4.1 candidate :
-   persistent retry queue in the same RocksDB CF.
-2. **`coverage_fraction` is informational only** ; not enforced as a
-   hard verification gate. Coverage gaps log WARN but don't fail
-   verification. Per Q6 design intent — gaps are operational signals,
-   not cryptographic-integrity failures.
-3. **Pricing-tier mapping NOT enforced in code** (Q3 caveat). Operator
-   must enforce at deployment-template + QTSP-contract level.
+Tracked items live in [`TECHNICAL_DEBT.md`](TECHNICAL_DEBT.md) ; this list
+cross-references them so a SHIP-doc reader sees the full surface :
+
+1. **Retry queue is in-memory** ; restart loses queued anchors. Acceptable
+   per operator decision Q2 because the chain still has OpenTimestamps
+   Bitcoin coverage as long-horizon fallback — see TD-003.
+2. **`coverage_fraction` is informational only** ; not enforced as a hard
+   verification gate. Coverage gaps log WARN but don't fail verification.
+   Per FLAG-2 design intent — gaps are operational signals, not
+   cryptographic-integrity failures. See TD-002. (Renamed from "Q6 design
+   intent" in pre-commit audit cosmetic pass — there was no operator-decision
+   Q6, the in-code design intent is FLAG-2.)
+3. **Pricing-tier mapping NOT enforced in code** — FLAG-1 caveat. Operator
+   must enforce at deployment-template + QTSP-contract level. (Cosmetic :
+   renamed from "Q3 caveat" — the operator-decision Q3 in the table above
+   is the canonical Q3 ; the in-code limitation is FLAG-1.)
 4. **Legacy OTS anchors lack `covers_chain_seq_from/to`** ; the
    documented convention `from = max(0, previous.to + 1)` is derived
    at read time by `TsaAnchorCoverage` ; new OTS anchors populate
    explicitly. Mixed-version anchor lists in a single report verify
    correctly (test : `mixed_v03_and_v04_anchors_in_the_same_serialized_blob_both_parse`).
-5. **CLI-side `TsaAnchorStoreReader` duplicates the RocksDB key
-   format constants** with the starter's `RocksDbTsaAnchorStore` (no
-   cross-module SPI sharing because the CLI can't depend on the
-   Spring starter without bloating the uber-jar). Both files contain
-   matching `KEY_PREFIX = "tsa_anchor:"` and `SEQ_KEY_WIDTH = 20`
-   comments cross-referencing each other. Any future key-format
-   change MUST touch both in one commit.
+5. **CLI-side `TsaAnchorStoreReader` duplicates the RocksDB key format
+   constants** with the starter's `RocksDbTsaAnchorStore` — see TD-001.
+   Guard test : `TsaAnchorWriterReaderCrossCompatTest` (pre-commit audit
+   P2) exercises both production classes against the same RocksDB
+   directory so any drift fails the test rather than silently breaking
+   production.
+6. **`rocksdbjni` version `9.7.3` hardcoded in validator error message** —
+   see TD-004. Validator rule (5) tells the operator how to add the
+   dependency ; the version string is doc text, not a build constraint.
+
+---
+
+## Pre-commit audit fixes (2026-05-19)
+
+Before authorising Phase 02 (Rich Reports), the operator ran a 5-question
+audit on this work. Five patches were applied + five self-audit extensions ;
+all uncommitted until the audit report is signed off.
+
+### P1 — rocksdbjni runtime check
+
+- `CarveTimestampingPropertiesValidator` rule (5) — fail-fast at startup
+  if `cadence != on_report_only` AND `anchors-dir` is set AND
+  `org.rocksdb.RocksDB` is absent from the classpath. Without this, the
+  autoconfig silently falls back to `TsaAnchorStore.NO_OP` and the
+  scheduler discards paid RFC 3161 tokens at every tick. Error message
+  carries a copy-pasteable `<dependency>` snippet.
+- Tests : 2 positive-path tests in `CarveTimestampingPropertiesTest`.
+
+### P2 — Cross-compat test (writer ↔ reader)
+
+- Added `carvetrace-sdk-spring-boot-starter` as `<scope>test</scope>` dep
+  in `carvetrace-cli/pom.xml`. CLI uber-jar unaffected (test-only).
+- New test `TsaAnchorWriterReaderCrossCompatTest` exercises both the
+  production writer (starter's `RocksDbTsaAnchorStore`) and the
+  production reader (CLI's `TsaAnchorStoreReader`) against the same
+  RocksDB directory. Two test methods : key-format round-trip + `mostRecent`
+  + `lastAnchoredChainSeq` agreement (self-audit gap #7 extension).
+- Added `mostRecent()` and `lastAnchoredChainSeq()` to `TsaAnchorStoreReader`
+  so the cross-compat invariant covers the reuse-vs-mint decision path.
+
+### P3 — TECHNICAL_DEBT.md
+
+- Created `carvetrace/TECHNICAL_DEBT.md` with TD-001 (key format
+  duplication), TD-002 (`coverage_fraction` informational), TD-003
+  (in-memory retry queue), TD-004 (rocksdbjni version hardcoded in
+  validator error message — self-audit gap #4 extension).
+- Renamed Q6 → FLAG-2 and "Q3 caveat" → "FLAG-1 caveat" throughout this
+  doc (cosmetic fix per audit ; there was no operator-decision Q6, and
+  the in-code Q3 caveat is distinct from operator-decision Q3 in the
+  honoured-precisions table).
+
+### P4 — Anchor persistence safety (CRITICAL — silent token loss)
+
+- `TsaScheduler.attemptAnchor` split into two failure branches : QTSP
+  failure (token NOT paid, retryable) and persist failure (token PAID,
+  cannot be re-fetched). The persist branch logs `SEVERE` with the
+  token DER bytes hex-encoded so an operator can replay manually.
+- `TsaScheduler.runOnce` wrapped in `try/catch (Throwable)` (Layer-2
+  defence) so an uncaught exception cannot suppress subsequent
+  `ScheduledExecutorService.scheduleAtFixedRate` executions.
+- Two new dedicated Micrometer counters :
+  `carvetrace_tsa_anchor_persist_failures_total` (P4.b),
+  `carvetrace_tsa_scheduler_tick_uncaught_total` (P4.c).
+- Same Layer-2 wrap + persist counter applied to
+  `CarveOtsUpgradeAutoConfiguration.OtsUpgradeScheduler` (P4.a / self-audit
+  gap #1). For OTS, persist failures are less critical (proofs are free
+  + idempotent) but the scheduler-death issue is identical.
+- Comment in `TsaScheduler.afterPropertiesSet()` documents that the
+  `TsaAnchorStore.NO_OP` WARN becomes unreachable post-P1 in production
+  (self-audit gap #2 ; v0.4.1 cleanup candidate).
+- Tests : 3 in `TsaSchedulerTest` (persist failure counted +
+  consecutiveFailures NOT incremented + retry NOT enqueued ; scheduler
+  survives uncaught Error from inner body ; Layer-2 wrap pin), 2 in
+  `OtsUpgradeSchedulerTest` (OTS scheduler survives uncaught Error ;
+  persist counter accessor wired).
+
+### P5 — `OtsUpgradeStore` delegation inversion
+
+- Inverted the default delegation : 5-arg `persistFreshAnchor` now
+  delegates to the legacy 3-arg form (which is `@Deprecated` no-op).
+  Previously 3-arg → 5-arg → no-op meant v0.3 SPI implementations
+  overriding only the 3-arg form were silently bypassed by the v0.4
+  scheduler. After P5, legacy overrides keep receiving calls.
+- Tests : 2 in `OtsUpgradeSchedulerTest` pinning both directions :
+  legacy 3-arg override receives v0.4 scheduler's 5-arg call ; v0.3
+  caller against v0.4-only impl is silent no-op by accepted asymmetry.
+- New `docs/migration/v0.3-to-v0.4-tsa-cadence.md` with a migration
+  recipe table for the 4 customer SPI scenarios.
+
+### Pre-existing gaps surfaced during the audit (not caused by patches)
+
+1. **Protocol repo source/jar divergence.** Commit `ef6907f` claims to
+   add `covers_chain_seq_from/to` to `TsaAnchor` but only added the
+   test file `TsaAnchorRangeFieldsTest.java`. The `.proto` source
+   file at HEAD does NOT contain fields 10-11. The local m2 jar at
+   `~/.m2/repository/com/carvetrace/carvetrace-protocol/0.3.0-SNAPSHOT/`
+   DOES have the fields, so downstream modules (starter / verify / cli)
+   compile + test cleanly against the cached binary. Protocol's own
+   test tree cannot recompile from source. **Operator action
+   required** : add fields 10 + 11 to the `TsaAnchor` proto and
+   re-commit ; alternatively revert the test file if the proto changes
+   were rolled back intentionally. Until resolved, the protocol
+   module's claimed 214 green tests cannot be re-verified.
+2. **Pre-existing spotless violations in 5 CLI files** untouched by
+   pre-commit audit : `TsaUpgradeOtsCommand.java`,
+   `ReportCommandV012ExtensionTest.java`, `AnchorControllerTest.java`,
+   `EndpointAuthorizationTest.java`, `TsaUpgradeOtsCommandTest.java`.
+   Block `mvn verify` from passing in the CLI module. NOT introduced by
+   audit patches (my files are spotless-clean) ; introduced by prior
+   TSA_CADENCE commits that landed without running verify. Operator
+   should either `mvn spotless:apply` in a follow-up commit or revert
+   the offending changes. Tests pass regardless (test phase, not verify).
 
 ---
 
