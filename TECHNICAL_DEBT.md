@@ -164,8 +164,81 @@ not in here, future-us has no way to spot it.
 
 ---
 
+## TD-015 — Architectural assumption "GH Releases public asset" without infra reality check
+
+- **Introduced by** : surfaced during operator-action sweep, JAR release
+  attempt (2026-05-20). Phase 04 RECON Q5 chose "Option 2 : GH Releases
+  public URL" over embedded JAR explicitly because *"GH Releases assets
+  are public, unlike Packages which requires auth"*. That's true ONLY for
+  public repos. All carvetrace-* repos are private. Anonymous downloads
+  hit 404. The architectural decision was made without checking the infra
+  reality.
+- **Accepted** : 2026-05-20 (resolved by Path α — see Resolution).
+- **Description** : a v0.4 design decision shipped against an
+  unverified infra assumption. Symmetric trap to the dormant-WASM-work
+  finding : "we assumed X without checking X". The whole verify.sh /
+  GH Release / JAR upload chain was architected against a public-repo
+  reality that didn't exist. Surfaced only when Task 1 of the operator-
+  action sweep tried to validate the end-to-end download with an
+  anonymous curl.
+- **Resolution** : **RESOLVED-BY-α** (Path α, Étape 2). Eliminated by
+  retiring the JAR + GH-Releases distribution chain entirely. The WASM
+  verifier is embedded inside every bundle ; no external infra
+  dependency, no public-repo assumption, no auth-wall risk.
+- **Lesson for future phases** : when an architectural choice depends on
+  a property of external infrastructure (public-repo, public-asset,
+  public-DNS), validate the property at RECON time with a concrete
+  probe, not at ship time. Phase 04 RECON's "GH Releases assets are
+  public" claim would have failed a 30-second anonymous curl test.
+
+---
+
+## TD-014 — Maven artifact version still 0.3.0-SNAPSHOT for v0.4 code
+
+- **Status** : **RESOLVED-BY-α (2026-05-20)** — no longer blocking
+  bundle distribution. The bundle critical path no longer depends on
+  any Maven artifact name (Path α embeds the WASM directly, not a
+  Maven-published JAR). Maven Central publication of the open
+  verification layer is still a worthwhile future workstream, but it's
+  no longer in any user-visible critical path. Reduced from a P0
+  blocker to a cosmetic cleanup.
+- **Introduced by** : surfaced during operator-action sweep, JAR release
+  (2026-05-20). Pre-existed since the v0.4 work started but stayed
+  invisible because no v0.4 Maven release artifact had been published.
+- **Accepted** : 2026-05-20 (operator decision during JAR release task).
+- **Description** : All carvetrace Maven artifacts are versioned
+  `0.3.0-SNAPSHOT` despite the codebase being functionally v0.4.
+  Internally consistent (all consumers — cli, sdk-java-pro,
+  spring-boot-starter — pin `0.3.0-SNAPSHOT`) but semantically wrong.
+  The `v0.4.0` GitHub Release uses asset-rename at upload (Option C)
+  to present `carvetrace-verify-0.4.0-cli.jar` while the internal
+  Maven version stays `0.3.0-SNAPSHOT`. The JAR's
+  `META-INF/MANIFEST.MF` and the picocli `--version` output both
+  report `0.1.0` / `0.3.0-SNAPSHOT` even on the v0.4.0 release asset
+  — cosmetic for direct-download users, blocking for Maven Central.
+- **Target resolution** : dedicated mini-phase before Maven Central
+  publication. Coordinated bump : verify `0.3.0-SNAPSHOT` → `0.4.0`,
+  cascade to cli + sdk-java-pro + spring-boot-starter (3 pinned
+  consumers) + any others surfaced by the bump. Proper Maven release
+  (drop `-SNAPSHOT`) for the published open-layer artifacts.
+- **Blocking for** : Maven Central publication of the open verification
+  layer. NOT blocking for current direct-delivery / bundle distribution
+  (the GH Release asset-rename mechanism closes the user-visible gap).
+- **Impact if unresolved** : cannot publish to Maven Central ; internal
+  JAR MANIFEST.MF shows `0.3.0-SNAPSHOT` even on the `v0.4.0` release
+  asset (cosmetic for direct download, confusing for future maintainers).
+- **Rough cost to fix** : ~1-2h. Mostly maven coordination — bump 4
+  poms in lockstep, rebuild, re-run all tests, retag.
+
+---
+
 ## TD-013 — Minimal-verify maven profile for embedded bundle verifier JAR
 
+- **Status** : **RESOLVED-BY-α (2026-05-20)** — obsolete. The whole
+  premise (shrink the 33 MB Java verifier JAR to fit into bundles) was
+  dropped when Path α Étape 2 retired the JAR entirely in favour of the
+  478 KB WASM verifier. The minimal-verify profile is not needed
+  because the WASM IS the minimal verifier.
 - **Introduced by** : `SHIP_BUNDLE_EXPORT.md` (CARVETRACE.V04.BUNDLE_EXPORT Phase 4a)
 - **Accepted** : 2026-05-20 (operator decision on RECON Q5 STOP-gate revision)
 - **Description** : the RECON proposed embedding the carvetrace-verify shaded
