@@ -70,7 +70,7 @@ CarveMigrator.MigrationResult result = m.run();
 | `carvetrace-sdk-adapter-rocksdb` | `RocksDbChainHeadStore` + `RocksDbProducerContext` (default backend) | Apache 2.0 |
 | `carvetrace-samples` | 3 working sample apps : Spring Boot Kafka, Bridge Kafka, Batch Migration | Apache 2.0 |
 
-## EU AI Act / RGPD Article 12 coverage
+## Framework coverage (EU AI Act + RGPD Article 12, NIST AI RMF, ISO/IEC 42001)
 
 | Article | Schema / Runtime | Coverage |
 |---|---|---|

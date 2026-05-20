@@ -59,7 +59,7 @@ directories under `/home/othman/projects/carvetrace-*`:
 | [`docs/architecture.md`](docs/architecture.md) | Three operational modes + module map. |
 | [`docs/reconcile-guide.md`](docs/reconcile-guide.md) | `carvetrace reconcile` user guide. |
 | [`docs/evidence-report-guide.md`](docs/evidence-report-guide.md) | Evidence summary PDF / HTML rendering. |
-| [`docs/ai-compliance-guide.md`](docs/ai-compliance-guide.md) | EU AI Act Article 12 mapping. |
+| [`docs/ai-evidence-guide.md`](docs/ai-evidence-guide.md) | AI Decision Evidence platform guide. EU AI Act / Article 12 mapping lives in [`docs/article-12-mapping.md`](docs/article-12-mapping.md) ; sibling docs cover [NIST AI RMF](docs/nist-ai-rmf-mapping.md) and [ISO/IEC 42001](docs/iso-42001-mapping.md). |
 | [`docs/tsa-anchoring-guide.md`](docs/tsa-anchoring-guide.md) | RFC 3161 timestamp anchoring. |
 | [`docs/observability-guide.md`](docs/observability-guide.md) | Prometheus + Grafana wiring. |
 | [`docs/cloud-deployment-guide.md`](docs/cloud-deployment-guide.md) | Cloud deployment overview. |

@@ -74,6 +74,83 @@ not in here, future-us has no way to spot it.
 
 ---
 
+## TD-008 — Settings → Frameworks section + status-card secondary badges deferred to v0.5
+
+- **Introduced by** : `SHIP_REBRAND.md` (CARVETRACE.V04.REBRAND Phase 4)
+- **Accepted** : 2026-05-20 (operator decision on Phase 4 deferrals)
+- **Description** : WO Phase 4.5 specified a new "Supported Frameworks"
+  section in Settings listing EU AI Act, NIST AI RMF, ISO/IEC 42001,
+  prEN ISO/IEC 24970, eIDAS, each with a "Show coverage" drill-down
+  link. WO Phase 4.3 specified a secondary "Article 12 mapping" badge
+  below each status-card title on the AI Decisions page. Neither was
+  built in Phase 4.
+- **Why accepted** : net-new UI surface — 5 framework cards + state
+  wiring + drill-down pages (Phase 4.5) plus per-status-card badge
+  positioning + framework-mapping data fetch (Phase 4.3). Framework
+  mapping IS represented in reports via the `FrameworkMapping` proto
+  field ; the UI surface is the missing piece. Acceptable for the v0.4
+  launch.
+- **Trigger to revisit** : v0.5 OR earlier customer-driven if a prospect
+  asks "where do I see framework support in the UI?"
+- **Impact** : customers must consult `docs/article-12-mapping.md` (+
+  sibling framework docs) for the list. The framework drill-down isn't
+  in the product UI yet. Acceptable for v0.4 launch — the framework
+  metadata exists in the report payload.
+- **Rough cost to fix** : Phase 4.5 ~6-8h ; Phase 4.3 ~2-3h.
+
+---
+
+## TD-009 — Deprecated alias WARN messages emitted to stderr not unit-tested
+
+- **Introduced by** : `SHIP_REBRAND.md` (CARVETRACE.V04.REBRAND Phase 3)
+- **Accepted** : 2026-05-20 (operator decision on Phase 3 self-audit #7)
+- **Description** : `CarveTraceCli.warnIfDeprecatedAlias()` emits
+  differentiated deprecation messages to `System.err`. The
+  differentiation (historical v0.3 vs intermediate vs v0.4 target) is
+  implemented but not unit-tested. Refactor to inject `PrintStream` +
+  test capture would be ~5 lines code + ~4 tests.
+- **Why accepted** : skipped for Phase 3 scope-focus ; the WARN text is
+  visible to operators running the CLI, and a regression would surface
+  quickly through manual smoke-testing.
+- **Trigger to revisit** : v0.4.1 OR paired with next CLI work that
+  touches the dispatch shape.
+- **Impact** : a regression in WARN message text could go unnoticed
+  until a customer-side script (treating stderr as error output) breaks.
+  Low real-world likelihood but worth tracking.
+- **Rough cost to fix** : ~30 minutes.
+
+---
+
+## TD-007 — Java package names retain Article 12/Annex IV anchors after v0.4 rebrand
+
+- **Introduced by** : `SHIP_REBRAND.md` (CARVETRACE.V04.REBRAND_TO_AI_EVIDENCE_PLATFORM Phase 2)
+- **Accepted** : 2026-05-19 (operator decision on RECON Ambiguity #2)
+- **Description** : package paths `com.carvetrace.verify.article12.*`,
+  `com.carvetrace.verify.annex_iv.*`, `com.carvetrace.verify.annex_iv.render.*`,
+  `com.carvetrace.cli.annexiv.*` retain their Article 12-coupled names
+  even though their contained types are renamed to generic
+  `AiEvidence*` / `AiDecisionAudit*` per the v0.4 rebrand. Awkward but
+  minimizes Phase 2 blast radius — package rename would add ~30
+  additional files needing import updates across sdk-core / starter /
+  cli / verify-test wirings.
+- **Why accepted** : package rename is purely cosmetic at this point —
+  types, CLI verbs, HTTP routes, UI, docs all generic after Phases 2-9.
+  Package paths are internal Java SPI surface ; customers wiring custom
+  builders would need to update their import statements but the runtime
+  behaviour is unchanged.
+- **Trigger to revisit** : v0.5 — paired with the Maven `artifactId`
+  rename consideration. Package renames are the canonical "we shipped
+  v1.0 and now need to do a clean break" cleanup.
+- **Impact if unresolved** : internal SPI users (customers wiring custom
+  builders) see the old package names in their imports. Confusing but
+  fully functional. A new customer reading the imports sees
+  `import com.carvetrace.verify.article12.AiEvidenceCoverageBuilder` —
+  jarring but not broken.
+- **Rough cost to fix** : ~30 file touches across modules + import
+  cleanup ; ~2-3 hours.
+
+---
+
 ## TD-006 — Decoder dispatch precedence rules
 
 - **Introduced by** : `SHIP_RICH_REPORTS.md` (CARVETRACE.V04.RICH_REPORTS Phase 1)
