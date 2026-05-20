@@ -199,3 +199,32 @@ not in here, future-us has no way to spot it.
   read by both the pom dep declaration and the error message.
 - **Rough cost to fix** : ~30 minutes — extract to properties file +
   test that pom version and error message version match.
+
+---
+
+## TD-010 — HTTP AiEvidenceAuditService lacks rich layers
+
+- **Accepted** : 2026-05-20 (RICH_REPORTS Phase 5)
+- **Location** : `carvetrace-cli/.../server/service/AiEvidenceAuditService.java`
+- **Description** : the HTTP-served coverage report (`AiEvidenceAuditService.run()`)
+  emits proto-binary without the Phase 2/3 rich layers — no
+  `OperationalSummary`, no `RepresentativeSample`, no `TsaCoverage`,
+  no `privacy_mode` recorded inside the report. Only the new
+  `coverage-report` CLI command (Phase 5) produces rich reports.
+  HTTP consumers therefore get thinner reports than CLI users.
+- **Why accepted** : Phase 5 scope was CLI-first per the prompt.
+  Refactoring the HTTP service to share the `RichReportComputer`
+  wiring with the CLI command would expand Phase 5 scope. The shared
+  `Article12VerdictComputer` helper extracted in Phase 5 is the first
+  step toward unification — the second step (sharing the rich-layer
+  compute + builder wiring) is deferred.
+- **Trigger to revisit** : (a) any customer asks for rich layers on
+  HTTP-downloaded coverage reports ; (b) the next time
+  `AiEvidenceAuditService` is touched for any reason.
+- **Rough cost to fix** : ~4-6 hours. Extract a shared builder helper
+  consumed by both `AiEvidenceCoverageReportCommand` and the HTTP
+  service ; thread a `RichReportComputer` invocation into the service's
+  `run()` ; update the service's DTO to expose the rich fields.
+- **Cross-link** : `cli/.../article12/Article12VerdictComputer.java`
+  already houses the shared article-walk attribution rules (the
+  precedent for shared CLI ↔ HTTP helpers).
