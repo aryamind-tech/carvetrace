@@ -228,3 +228,38 @@ not in here, future-us has no way to spot it.
 - **Cross-link** : `cli/.../article12/Article12VerdictComputer.java`
   already houses the shared article-walk attribution rules (the
   precedent for shared CLI ↔ HTTP helpers).
+
+---
+
+## TD-011 — Legacy "Generate report" UI button produces non-rich proto
+
+- **Accepted** : 2026-05-20 (RICH_REPORTS Phase 7)
+- **Location** : `carvetrace-ui-web/src/pages/CoverageReport.tsx`
+  ("Run audit" button + `useMutation` hitting `POST /api/v1/audits/article-12`)
+- **Description** : the Coverage Report page retains the v0.3
+  "Run audit" / "Generate report" button that hits the existing
+  `AiEvidenceAuditService` HTTP endpoint, which emits proto-binary
+  WITHOUT the v0.4 rich layers (no `operational_summary`, no
+  `representative_sample`, no `tsa_coverage`). The new
+  `RichReportFlagsPreview` card sits alongside it with an amber
+  "use CLI" notice — but the legacy button stays CLICKABLE and
+  produces a thinner report than the CLI rich path. A user may
+  click it expecting v0.4 rich output.
+- **Why accepted** : Phase 7 was explicitly a UI preview placeholder
+  per operator decision (option b) ; closing the gap means either
+  hiding the legacy button (UX regression for v0.3 customers who
+  depend on it) OR migrating it to the rich path (requires
+  TD-010 closure first). Both fixes belong in Prompt 03 (Dashboard).
+- **Coupling with TD-010** : closing TD-010 (HTTP service produces
+  rich layers) automatically resolves TD-011 — the legacy button
+  starts producing rich output. The two fixes ship together in
+  Prompt 03.
+- **Mitigation today** : the amber "v0.4 in-app preview" notice on
+  the new card directs users to the CLI verb. The legacy button is
+  still labeled "Run audit" (not "Generate rich report") so the
+  wording doesn't actively oversell.
+- **Trigger to revisit** : Prompt 03 (Dashboard) kickoff.
+- **Rough cost to fix** (after TD-010 closes) : ~30 min to wire the
+  rich flag values from `RichReportFlagsPreview` into the existing
+  `useMutation` body + remove the amber notice + drop the
+  copy-pasteable CLI snippet.
