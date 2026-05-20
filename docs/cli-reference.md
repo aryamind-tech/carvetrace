@@ -1,6 +1,31 @@
-# CarveTrace CLI Reference (v0.3 AI Act vertical)
+# CarveTrace CLI Reference (v0.4 AI Evidence Platform)
 
 > Quick reference for the operator + compliance officer CLI.
+
+## v0.4 verb map (RICH_REPORTS Phase 5)
+
+| v0.4 primary verb | Deprecated aliases (WARN + Sunset 2027-01-01) | What it produces |
+|---|---|---|
+| `coverage-report` | `article-12-coverage` | Signed `AiEvidenceCoverageReport` — AI Act Article 12 evidence coverage with rich layers ([docs](reports/coverage-report.md)) |
+| `decision-audit-report` | `ai-act-report`, `annex-iv-supplement` | Signed `AiDecisionAuditReport` — Annex IV audit-trail SECTION ([docs](reports/decision-audit-report.md)) |
+| `reconcile-report` | `report` | Signed `CanonicalReport` — v0.3-era reconcile / tampering audit |
+
+**Smart-error on verb confusion** : `coverage-report` detects when you
+pass a reconcile-specific flag (`--source-name`, `--tsa-anchors-dir`,
+`--tsa-provider-url`, `--opentimestamps`, `--opentimestamps-calendar`,
+`--allow-no-tsa`, `--event-type-registry`) and emits a helpful redirect
+to `reconcile-report` instead of silently producing the wrong shape of
+report.
+
+## v0.4 rich-report flags (both report commands)
+
+| Flag | Default | Notes |
+|---|---|---|
+| `--privacy-mode` | `internal` | `internal` \| `auditor` \| `regulator` \| `public` — see [`privacy-modes.md`](reports/privacy-modes.md) |
+| `--sample-size` | `20` | representative sample size for the decoded-decisions section |
+| `--sampling-strategy` | `most_recent` | `most_recent` \| `stratified` \| `seeded_random` — see [`sampling-strategies.md`](reports/sampling-strategies.md) |
+| `--format` | `pdf` | `pdf` \| `html` \| `markdown` \| `json` \| `xml` \| `proto` |
+| `--tsa-anchor-store-dir` | optional | RocksDB-backed TSA anchor store (TSA_CADENCE Phase 00). Required for non-empty `tsa_coverage` section ; omitted from rendered output when not provided (honest skip — never displayed as misleading 0% on a chain with real anchors). |
 
 ## Quickstart — 5 commands
 
