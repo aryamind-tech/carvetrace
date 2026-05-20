@@ -121,11 +121,11 @@ not in here, future-us has no way to spot it.
 
 ---
 
-## TD-007 — Java package names retain Article 12/Annex IV anchors after v0.4 rebrand
+## TD-007 — v0.5 cleanup bucket (package names + legacy commands)
 
-- **Introduced by** : `SHIP_REBRAND.md` (CARVETRACE.V04.REBRAND_TO_AI_EVIDENCE_PLATFORM Phase 2)
-- **Accepted** : 2026-05-19 (operator decision on RECON Ambiguity #2)
-- **Description** : package paths `com.carvetrace.verify.article12.*`,
+- **Introduced by** : `SHIP_REBRAND.md` (CARVETRACE.V04.REBRAND_TO_AI_EVIDENCE_PLATFORM Phase 2) ; extended by BUNDLE_EXPORT Phase 0 RECON (2026-05-20).
+- **Accepted** : 2026-05-19 (package-name half) ; 2026-05-20 (legacy-command half).
+- **Description (package names)** : package paths `com.carvetrace.verify.article12.*`,
   `com.carvetrace.verify.annex_iv.*`, `com.carvetrace.verify.annex_iv.render.*`,
   `com.carvetrace.cli.annexiv.*` retain their Article 12-coupled names
   even though their contained types are renamed to generic
@@ -133,6 +133,17 @@ not in here, future-us has no way to spot it.
   minimizes Phase 2 blast radius — package rename would add ~30
   additional files needing import updates across sdk-core / starter /
   cli / verify-test wirings.
+- **Description (legacy `evidence-package` command)** :
+  `carvetrace-cli/.../evidence/EvidencePackageCommand.java` +
+  `EvidencePackageSubcommand.java` exist in source but are NOT
+  registered in `META-INF/services/com.carvetrace.cli.spi.CarveSubcommand`
+  (dead code from operator POV). The command uses
+  `com.carvetrace.verify.{CtpFile,CtpFileReader,CtpVerifier}` which are
+  deprecated for removal in v0.4 (compile-time `@Deprecated(forRemoval=true)`
+  warnings). v0.4 BUNDLE_EXPORT shipped a v0.4-native `BundleBuilder`
+  beside it (no inheritance) ; the legacy code stays as a reference
+  pattern for `writeEntry` / `signWithPkcs11` idioms but should be
+  removed when v0.5 lands the package-name cleanup.
 - **Why accepted** : package rename is purely cosmetic at this point —
   types, CLI verbs, HTTP routes, UI, docs all generic after Phases 2-9.
   Package paths are internal Java SPI surface ; customers wiring custom
@@ -147,7 +158,89 @@ not in here, future-us has no way to spot it.
   `import com.carvetrace.verify.article12.AiEvidenceCoverageBuilder` —
   jarring but not broken.
 - **Rough cost to fix** : ~30 file touches across modules + import
-  cleanup ; ~2-3 hours.
+  cleanup ; ~2-3 hours (package rename) + ~10 lines (legacy command +
+  subcommand file deletion + verify deprecated imports removed from
+  classpath).
+
+---
+
+## TD-013 — Minimal-verify maven profile for embedded bundle verifier JAR
+
+- **Introduced by** : `SHIP_BUNDLE_EXPORT.md` (CARVETRACE.V04.BUNDLE_EXPORT Phase 4a)
+- **Accepted** : 2026-05-20 (operator decision on RECON Q5 STOP-gate revision)
+- **Description** : the RECON proposed embedding the carvetrace-verify shaded
+  cli jar (~33 MB) inside every generated bundle so external auditors could
+  verify offline with zero-credentials. The actual size proved 100× higher than
+  the operator's initial estimate ; embedding 33 MB into every bundle dominates
+  bundle size 5× over the actual content (reports + raw events) and breaks
+  email-friendly transfer. v0.4 instead ships {@code verify.sh} which downloads
+  the verifier jar from a public GitHub Releases URL (no auth required, unlike
+  GitHub Packages). The download trade-off : auditors verifying in an
+  air-gapped environment must pre-download the jar (documented in
+  verification/README.md option B).
+- **Why deferred** : a "minimal-verify" maven profile that strips PDF rendering
+  (openhtmltopdf + pdfbox) and BouncyCastle from the shaded jar would shrink it
+  to ~6 MB — acceptable for embedding. The work :
+  - New shade-plugin execution with a {@code verify-minimal} classifier that
+    excludes openhtmltopdf-pdfbox + pdfbox + bcprov + bcpkix.
+  - New minimal-CLI main class wiring only the bundle-relevant subcommands
+    (verify-bundle + verify of non-TSA-anchored reports).
+  - Maven plumbing in carvetrace-cli to copy the minimal classifier into the
+    bundle classpath.
+  - Verification kit generator switches back to the embedded-jar path with the
+    new filename.
+  Estimated 2-3h ; outside the Phase 4a 10-15h prompt cap.
+- **Trigger to revisit** : v0.4.1 patch release, or sooner if an operator
+  reports the public-URL download is a blocker for an external-auditor use case.
+- **Impact if unresolved** : auditors needing fully offline verification have
+  to pre-download the verifier jar themselves (one-off, ~33 MB) instead of the
+  bundle being self-contained. Documented in verification/README.md ; no silent
+  flag-qui-ment.
+- **Rough cost to fix** : ~2-3h. Mostly maven plumbing + verifying the stripped
+  jar still verifies bundles correctly (no transitive class-loading surprise).
+
+---
+
+## TD-012 — Bundle raw events confined to internal privacy mode
+
+- **Introduced by** : `SHIP_BUNDLE_EXPORT.md` (CARVETRACE.V04.BUNDLE_EXPORT Phase 4a)
+- **Accepted** : 2026-05-20 (operator decision on RECON Q3)
+- **Description** : when an operator runs `carvetrace coverage-report
+  --format bundle` (or the equivalent `decision-audit-report --format
+  bundle`), the bundle's `raw/events.proto` contains the raw chain
+  envelopes with their original `producer_signature` bytes. Each event's
+  ECDSA-P256 signature is computed over the canonical event bytes
+  including the payload at write time. **Re-pseudonymizing the payload
+  changes those bytes, invalidating the signature** AND breaks the
+  chain hash chain (downstream events' `parent_hash` fields reference
+  hashes that include the un-pseudonymized payload).
+- **Why deferred** : the v0.4 BundleBuilder explicitly REFUSES
+  `--privacy-mode auditor | regulator | public` when `--format bundle`
+  is requested (returns exit 2 with a message pointing at this TD and
+  the workaround : "export individual reports in auditor mode instead
+  of a bundle"). The honest path forward is a SpotlightProof-style
+  wrapper proto that (a) carries the pseudonymized payload, (b)
+  references the original chain hash, (c) is signed by the producer's
+  current key at bundle-time. The verifier verifies the wrapper signature
+  + that the wrapper references a known chain hash + that the original
+  chain still verifies independently. New proto + new signer + new
+  verifier path — outside the 10-15h BUNDLE_EXPORT scope.
+- **Trigger to revisit** : v0.5 (`BUNDLE_PRIVACY_WRAPPER` work order).
+  Customer pressure if external auditors demand pseudonymized raw events
+  in the bundle for regulatory submission rather than internal-only
+  bundles paired with separately-shared auditor-mode PDFs.
+- **Impact if unresolved** : operators wanting to share bundles with
+  external parties stay restricted to internal-mode bundles (raw
+  payloads exposed) OR they export individual auditor-mode reports
+  (`--format pdf --privacy-mode auditor`) and skip the bundle entirely.
+  The bundle command's explicit refusal prevents silent flag-that-lies
+  (operator requests auditor, gets internal raw events, doesn't notice).
+- **Rough cost to fix** : ~3-4 days. New `WrappedCarveEvent` proto
+  message in `carvetrace-protocol`, new
+  `RawEventsWrapperSigner` in `carvetrace-cli`, new
+  `WrappedCarveEventVerifier` in `carvetrace-verify`, BundleBuilder /
+  RawEventsExporter rewiring, BundleVerifier extension, tests for all
+  four privacy modes.
 
 ---
 
