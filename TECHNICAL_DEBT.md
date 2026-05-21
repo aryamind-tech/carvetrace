@@ -486,3 +486,59 @@ not in here, future-us has no way to spot it.
   this index for replay correctness. Pruning logic MUST NOT
   remove a token that is still within the upstream redelivery
   window.
+
+---
+
+## TD-017 — Chain-head-vs-payload write-ordering atomicity gap
+
+- **Accepted** : 2026-05-21 (SERVICE_MODE H4 RECON — predates service
+  mode ; pre-existing since v0.1 CAS-then-write ordering).
+- **Location** : `carvetrace-sdk-adapter-rocksdb`,
+  `RocksDbProducerContext.doWriteInternalUntimed` lines 461–516. The
+  head CAS at line 486 commits to the `heads/` RocksDB BEFORE the
+  WriteBatch at line 495 commits to the `events/` RocksDB ; the
+  envelope put at line 511 to `envelopes/` is separate again.
+  Three independent RocksDB instances ; no cross-DB atomic batch.
+- **Description** : a process kill between the head CAS and the
+  events WriteBatch (or between the WriteBatch and the envelope put)
+  leaves the three stores in an inconsistent state :
+  - Crash between CAS and WriteBatch → dangling head pointing at a
+    non-existent payload. Next writeEvent's chain extension uses the
+    dangling hash as parent, producing a chain whose verifier-side
+    walk hits a missing event and rejects.
+  - Crash between WriteBatch and envelope put → events/ has the
+    payload, envelopes/ does not. `events()` iterator returns fewer
+    events than the head says exist OR (when envelope log is fully
+    empty) falls back to synthetic-replay mode whose hashes do not
+    match the originally-signed hashes.
+  The head CAS uses default WriteOptions (sync=false) ; the OS-level
+  WAL buffer may or may not have flushed at kill time.
+- **Reachability** : low-rate but real over months of continuous
+  service-mode operation. SIGKILL, OOMKill, JVM SIGSEGV (we hit a JNI
+  SIGSEGV during Phase 3 build), and power loss all trigger the
+  window. The window is microseconds in normal flow.
+- **Recovery today** : NONE beyond HLC watermark restore. No
+  consistency check between head and events/envelope logs at ctor.
+- **Recommended fix** (per H4 RECON) : **F1** — reverse the
+  ordering. Write payload + envelope FIRST (sync=true), THEN CAS the
+  head. Crash window leaves an orphan payload at seq=N with head at
+  N-1 ; the next successful write overwrites the orphan via
+  `eventLog.put(key, payload)` (same seq key). Self-healing.
+  Preimage NOT touched — only the write ordering changes ; the
+  chain head's content (hash + seq + hlc) is unchanged.
+  **Required companion change** : `events()` iterator MUST be bounded
+  by `head.producerSeq()` so transient orphans during the crash-
+  recovery window are not visible to readers.
+- **Alternative considered** (F3) : merge heads/events/envelopes
+  into one RocksDB with column families ; atomic single WriteBatch
+  + sync across all three CFs. Right answer long-term but breaks
+  compatibility with existing chain data dirs and needs a migration
+  story. Defer until v0.5 / on-disk-format break.
+- **Trigger to revisit** : ANY of (i) reported chain corruption from
+  a production incident, (ii) the operator commits to addressing
+  durability holistically as part of a v0.5 cut, (iii) regulators
+  ask about durability guarantees during evidence audit.
+- **Preimage** : NOT touched by F1. The fix is in write ordering, not
+  in what's signed.
+- **Rough cost** : F1 ~ 1 day (reorder + bound events() + tests +
+  fresh-clone verify across CLI/SDK consumers). F3 ~ 1 week.
