@@ -534,10 +534,24 @@ not in here, future-us has no way to spot it.
   + sync across all three CFs. Right answer long-term but breaks
   compatibility with existing chain data dirs and needs a migration
   story. Defer until v0.5 / on-disk-format break.
+- **Reachability follow-up RECON (2026-05-21 post-H4)** : confirmed
+  REACHABLE and HARMFUL. Recovery is one line at ctor
+  (`hlcWatermark.set(h.hlc())`) ; no consistency check between
+  heads/events/envelopes stores. A dangling head from SIGKILL /
+  OOMKill (kernel keeps flushing the head WAL page after process
+  death) causes next-write parent to reference a non-existent event ;
+  chain walk irreversibly broken at the gap ; verifier rejects loudly
+  at first audit walk ; no in-tree repair path. K8s OOMKill is the
+  dominant trigger in containerized deployments — rare-but-routine
+  over continuous service operation. **F1 SHOULD ship before any
+  customer production deployment.**
+
 - **Trigger to revisit** : ANY of (i) reported chain corruption from
   a production incident, (ii) the operator commits to addressing
   durability holistically as part of a v0.5 cut, (iii) regulators
-  ask about durability guarantees during evidence audit.
+  ask about durability guarantees during evidence audit. **PRODUCTION
+  GATE : F1 should land before first customer prod deployment per
+  the 2026-05-21 reachability RECON.**
 - **Preimage** : NOT touched by F1. The fix is in write ordering, not
   in what's signed.
 - **Rough cost** : F1 ~ 1 day (reorder + bound events() + tests +
