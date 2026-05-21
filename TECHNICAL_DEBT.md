@@ -432,7 +432,19 @@ not in here, future-us has no way to spot it.
 
 ---
 
-## TD-016 — Dedup index grows unbounded
+## TD-016 — Dedup index grows unbounded — **CLOSED 2026-05-21 (SERVICE_MODE H3 hardening)**
+
+- **Closed by** : `RocksDbProducerContext.pruneIdemIndex(retentionMillis)`
+  + `DedupGcRunner` @Scheduled bean in `carvetrace-service-ingestion`.
+  Value format extended to `[8-byte-BE-hlc][32-byte-event-hash]` (40 bytes) so
+  the GC can determine per-entry age. Default retention 7 days,
+  GC interval 1 hour ; both operator-configurable via
+  `carvetrace.ingestion.dedup.{retention,gc-interval,gc-enabled}`.
+  Boundary is conservative (strict `entryHlc < cutoff` ; equality keeps).
+  Legacy 32-byte entries (pre-hardening writes) are NEVER auto-collected —
+  their age is unknown ; documented as a slow leak capped by the pre-upgrade
+  history. 7 new GC tests in
+  `RocksDbProducerContextDedupGcTest.java` ; full suite 50 → 57 green.
 
 - **Accepted** : 2026-05-21 (SERVICE_MODE Phase 0 — dedup gate
   foundation)
