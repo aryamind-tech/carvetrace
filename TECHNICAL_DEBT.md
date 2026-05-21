@@ -429,3 +429,48 @@ not in here, future-us has no way to spot it.
   rich flag values from `RichReportFlagsPreview` into the existing
   `useMutation` body + remove the amber notice + drop the
   copy-pasteable CLI snippet.
+
+---
+
+## TD-016 — Dedup index grows unbounded
+
+- **Accepted** : 2026-05-21 (SERVICE_MODE Phase 0 — dedup gate
+  foundation)
+- **Location** : `carvetrace-sdk-adapter-rocksdb`,
+  `RocksDbProducerContext.writeEvent` (5-arg) + atomic WriteBatch
+  in `doWriteInternalUntimed`. The idem index is the column-family
+  inside the `events/` RocksDB instance, keyed by
+  `"idem:" + hex(token)`.
+- **Description** : the dedup-gate side index records every
+  non-empty idempotency token ever written, keyed by the hex of
+  the token bytes. There is NO retention policy : a long-running
+  ingestion service draining hundreds of millions of events
+  accumulates one index entry per write, forever. The CLI never
+  hit this because it is short-lived ; a service mode at
+  production cadence will.
+- **Why accepted** : Phase 0 of the service-mode build is the
+  dedup-gate foundation. The retention window only needs to
+  cover the realistic broker / endpoint replay window
+  (hours-to-days, not forever) — a redelivery happens within the
+  broker's restart / retention window. Unbounded growth is not a
+  correctness issue ; it is a storage-bloat issue that becomes a
+  problem at sustained service-mode throughput.
+- **Resolution options** (future work order) :
+  1. RocksDB TTL column family for the idem-index keys
+     (transparent expiry, configurable window).
+  2. Periodic scan-and-delete job removing index entries older
+     than a configured retention (e.g. 7d).
+  3. Explicit `pruneIdemIndex(Instant olderThan)` operator
+     command on `ProducerContext` callable by an operator job.
+- **Trigger to revisit** : when service-mode crosses ~10M events
+  on a single producer / shard, OR when the operator decides on
+  the broker / endpoint retention contract (which directly
+  determines the safe retention window).
+- **Mitigation today** : none required — the index is co-located
+  with the chain in the same `events/` RocksDB instance, so
+  operators already have a backup / archive workflow.
+- **Coupling** : downstream service-mode work (Phase 3 internal
+  buffer + Phase 7 broker sources, both at-least-once) leans on
+  this index for replay correctness. Pruning logic MUST NOT
+  remove a token that is still within the upstream redelivery
+  window.
