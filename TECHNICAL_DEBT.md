@@ -489,7 +489,30 @@ not in here, future-us has no way to spot it.
 
 ---
 
-## TD-017 — Chain-head-vs-payload write-ordering atomicity gap
+## TD-017 — Chain-head-vs-payload write-ordering atomicity gap — **CLOSED 2026-05-21 (F1 hardening)**
+
+- **Closed by** : `RocksDbProducerContext` F1 changes :
+  (1) Write ordering reversed — payload + idem WriteBatch (sync=true)
+  → envelope put (sync=true, was sync=false) → head CAS. Crashes
+  before head CAS leave an orphan at seq=nextSeq instead of a
+  dangling head.
+  (2) `events()` iteration bounded by `head.producerSeq()` — orphan
+  envelopes past head are invisible to readers.
+  (3) Idem-index value format extended to 48 bytes
+  (`[8-byte-hlc][8-byte-seq][32-byte-hash]`) with seq-validation on
+  lookup : `storedSeq > head.producerSeq()` → return null → caller
+  re-writes, overwriting the orphan. Closes the phantom-idem-hash
+  wrinkle that simple ordering reversal would have introduced.
+  Backward-compatible with 40-byte H3 and 32-byte pre-H3 legacy
+  values (returned as-is, no seq to validate).
+  Self-healing chain : orphan payload/envelope at seq=N gets
+  overwritten by the next successful writeEvent at the same key ;
+  orphan idem entry is rejected by the seq-validation gate.
+  Preimage NOT touched — write ordering only ; chain head content
+  (hash + seq + hlc) unchanged. 7 new pins in
+  `RocksDbProducerContextAtomicityTest` + 40→48 byte assertion
+  updated in `RocksDbProducerContextDedupGcTest`. Adapter suite
+  57 → 64 green ; CLI 390/0 + service-ingestion 15/0 unchanged.
 
 - **Accepted** : 2026-05-21 (SERVICE_MODE H4 RECON — predates service
   mode ; pre-existing since v0.1 CAS-then-write ordering).
