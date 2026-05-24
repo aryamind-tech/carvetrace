@@ -5,8 +5,11 @@ product line. Any divergence between this file and a module's `LICENSE` /
 `pom.xml` `<license>` element is a bug — open an issue or email
 `legal@aryamind.com`.
 
-Last updated : 2026-05-18, in lockstep with the v0.3 OpenTimestamps roundtrip
-ship (CARVETRACE.OTS.COMPLETE_ROUNDTRIP).
+Last updated : 2026-05-24, after `carvetrace-sdk-java-core` and
+`carvetrace-sdk-java-pro` were merged into a single proprietary
+`carvetrace-sdk-java` jar (Phase 5 cross-impl harness verified 22/22 byte
+agreement against `carvetrace-verify-python`). The `-pro` repo will be
+archived per operator gate (Phase 7).
 
 ## License matrix
 
@@ -15,11 +18,10 @@ ship (CARVETRACE.OTS.COMPLETE_ROUNDTRIP).
 | `carvetrace-protocol` | **Apache License 2.0** | Open protobuf schemas, generated stubs, canonical event types. The integration surface for any third party building against CarveTrace events. |
 | `carvetrace-verify` | **Apache License 2.0** | Standalone verifier library. Pure-Java, dependency-minimal so it can be embedded by any third party that wants to verify a signed CarveTrace report or anchor without trusting our backend. VCP Axis 5 (*"don't trust, verify"*) lives here. |
 | `carvetrace-verify-python` | **Apache License 2.0** (FROZEN v0.2) | Reference Python verifier. Frozen at v0.2 wire formats ; see `LEGACY-V02-FROZEN.md` in that repo. v0.3+ formats verifiable via Java verifier only. |
-| `carvetrace-verify-wasm` | **Apache License 2.0** (FROZEN v0.2) | Reference WASM verifier. Frozen at v0.2 wire formats ; same FROZEN note as above. |
+| `carvetrace-verify-wasm` | **Apache License 2.0** | WASM verifier, **verifier of record** as of v0.4 (Path α unification, LIVE at verify.carvetrace.com). Covers v0.3+ wire formats. |
 | `carvetrace-cli` | **Proprietary commercial** | Operator CLI + embedded Spring Boot server. License : *"Copyright 2026 Aryamind SARL. All rights reserved. Commercial license required for use."* |
 | `carvetrace-ui-web` | **Proprietary commercial** | React SPA served by the CLI. Same commercial header as CLI. |
-| `carvetrace-sdk-java-core` | **Proprietary commercial** | Producer-side SDK core. |
-| `carvetrace-sdk-java-pro` | **Proprietary commercial** | Producer-side SDK pro (TSA anchor publisher, outbox integrity, etc.). |
+| `carvetrace-sdk-java` | **Proprietary commercial** | Producer-side SDK. Single jar (merged 2026-05-24 from former `carvetrace-sdk-java-core` + `carvetrace-sdk-java-pro`). Ships annotations, EventProducer, CarveSession, CarveRetention, CarveBridge, CarveMigrator, CarvePackager, TSA anchor publishers, PKCS#11 HSM signing, causal context, reorder buffer, aggregation runtime, PII pseudonymization. |
 | `carvetrace-sdk-spring-boot-starter` | **Proprietary commercial** | Spring Boot auto-configuration for the SDK. |
 | `carvetrace-sdk-adapter-rocksdb` | **Proprietary commercial** | RocksDB producer adapter. |
 | `carvetrace-sdk-adapter-jdbc` | **Proprietary commercial** | JDBC producer adapter. |
@@ -66,7 +68,7 @@ not a routine update.
 | Header text | Modules | When to use |
 |---|---|---|
 | `Copyright (c) 2026 Aryamind SARL` + `Licensed under the Apache License, Version 2.0` | `carvetrace-protocol`, `carvetrace-verify`, `carvetrace-verify-python`, `carvetrace-verify-wasm`, `carvetrace-trust-roots` | Any new `.java` / `.py` / `.rs` / `.proto` source file in these modules |
-| `Copyright (c) 2026 Aryamind SARL. All rights reserved.` + `Proprietary commercial license.` (or the longer form below) | `carvetrace-cli`, `carvetrace-ui-web`, `carvetrace-sdk-*` | Any new `.java` / `.ts` / `.tsx` source file in these modules |
+| `Copyright (c) 2026 Aryamind SARL. All rights reserved.` + `Proprietary commercial license.` (or the longer form below) | `carvetrace-cli`, `carvetrace-ui-web`, `carvetrace-sdk-java`, `carvetrace-sdk-spring-boot-starter`, `carvetrace-sdk-adapter-*` | Any new `.java` / `.ts` / `.tsx` source file in these modules |
 
 Long-form proprietary commercial header (use in `carvetrace-cli` for new
 source files) :
