@@ -43,11 +43,18 @@ The single fat JAR (`carvetrace-cli/target/carvetrace`, ~137 MB) bundles:
 
 ## Run in dev mode
 
-Backend:
+Backend (must bind `:8080` to match the Vite proxy below):
 ```bash
 cd /home/othman/projects/carvetrace-cli
 mvn -q package -DskipTests -Dcheckstyle.skip -Dwebui.skip=true
-java -jar target/carvetrace serve --port 8080 --carve-data /tmp/dev-rocksdb
+java -jar target/carvetrace serve \
+    --port 8080 \
+    --carve-data /tmp/ct-demo/chain \
+    --producer-id default-producer \
+    --shard-id 0 \
+    --public-key /tmp/ct-demo/keys/producer-key-combined.pem \
+    --bind 127.0.0.1 \
+    --no-rbac-enabled
 ```
 
 Frontend (Vite dev server on `:5173` with proxy to `:8080`):
@@ -57,7 +64,121 @@ npm run dev
 ```
 
 Then open `http://localhost:5173/`. HMR works; Vite proxies `/api`,
-`/ws`, `/actuator` to `http://localhost:8080`.
+`/ws`, `/actuator` to `http://localhost:8080`. To proxy at a different
+port, set `VITE_API_TARGET` — see the next section.
+
+## Run dev mode alongside the AI Act demo
+
+When `carvetrace-samples/demo/DEMO_RUNBOOK.md` is running, the ingestion
+service holds:
+
+- TCP `:8080` — its REST API.
+- The RocksDB **primary** lock on `/tmp/ct-demo/chain`.
+
+The dev backend can coexist with the chain (it opens via
+`RocksDB.openReadOnly` — see
+`carvetrace-cli/.../server/persistence/EnvelopeLogReader.java`), but it
+can't reuse `:8080`. Run the dev backend on a different port (e.g.
+`:8090`) and point Vite's proxy at it via the `VITE_API_TARGET` env var
+(supported in `vite.config.ts` since this section was added).
+
+Backend on `:8090` (SPA omitted from the jar — Vite serves it):
+
+```bash
+cd /home/othman/projects/carvetrace-cli
+mvn -q package -DskipTests -Dcheckstyle.skip -Dwebui.skip=true
+java -jar target/carvetrace serve \
+    --port 8090 \
+    --carve-data /tmp/ct-demo/chain \
+    --producer-id default-producer \
+    --shard-id 0 \
+    --public-key /tmp/ct-demo/keys/producer-key-combined.pem \
+    --bind 127.0.0.1 \
+    --no-rbac-enabled
+```
+
+Frontend with the proxy redirected:
+
+```bash
+cd /home/othman/projects/carvetrace-ui-web
+VITE_API_TARGET=http://localhost:8090 npm run dev
+```
+
+Then open `http://localhost:5173/`. HMR works as in standalone dev
+mode; events written by the demo's ingestion service show up
+immediately (no caching layer in front of the envelope log).
+
+### Trigger events from the dev loop
+
+To generate fresh chain events while iterating on a UI page, fire the
+n8n webhook that drives the demo workflow:
+
+```bash
+curl -s -X POST http://localhost:5678/webhook/ai-act-demo \
+  -H "Content-Type: application/json" \
+  -d @/tmp/n8n-spike/sidecar-spike/cv-payload.json | python3 -m json.tool
+```
+
+The default payload is a real opensporks HR resume. To send a custom
+CV inline, the four required fields are `candidate_id`,
+`candidate_pseudonym`, `cv_text`, `target_role`:
+
+```bash
+curl -s -X POST http://localhost:5678/webhook/ai-act-demo \
+  -H "Content-Type: application/json" \
+  -d '{
+    "candidate_id": "demo-002",
+    "candidate_pseudonym": "pseudo-002",
+    "cv_text": "10 years backend Java, Spring Boot, Kafka, AWS...",
+    "target_role": "Senior Backend Engineer"
+  }' | python3 -m json.tool
+```
+
+The call blocks ~8 s while bart-large-mnli classifies on CPU, then
+returns `{ inference_event_hash_hex, ingestion_status: "WRITTEN", ... }`
+— at this point the inference event is already on the chain (seq +1)
+and the inference detail is visible at
+`http://localhost:5173/events/<inference_event_hash_hex>`.
+
+To complete the Article 14 pair (inference + oversight, seq +2), open
+the recruiter form and submit it. The workflow's `Form URL ready` node
+exposes the single-use link as its output — open `/home/executions` in
+n8n, click the waiting execution, click the `Form URL ready` node,
+copy `form_url` from the right-hand panel into a new browser tab.
+
+For scripted iteration (no UI clicks), fetch the URL by API instead:
+
+```bash
+BID="cli-spike-stable-id-v1"
+EXEC=$(curl -s -b /tmp/n8n-cookies.txt -H "browser-id: $BID" \
+        http://localhost:5678/rest/executions \
+       | python3 -c "import json,sys; print(next(e['id'] for e in json.load(sys.stdin)['data']['results'] if e['status']=='waiting'))")
+curl -s -b /tmp/n8n-cookies.txt -H "browser-id: $BID" \
+     http://localhost:5678/rest/executions/$EXEC \
+  | python3 -c "import re,sys; m=re.search(r'http://localhost:5678/form-waiting/[0-9]+\?signature=[a-f0-9]+', sys.stdin.read()); print(m.group(0))"
+```
+
+For a fully scripted classify → form-submit → drain-wait → bundle →
+verify → tamper arc (no browser interaction), use the orchestrator
+shipped with the spike:
+
+```bash
+cd /tmp/n8n-spike/sidecar-spike && .venv/bin/python demo_runner.py
+```
+
+~15 s end-to-end. Useful as a one-shot data generator before reloading
+the UI to see the latest state. See
+`carvetrace-samples/demo/DEMO_RUNBOOK.md` for the full operator runbook.
+
+**Alternative — no Node toolchain (baked SPA, no HMR):** drop
+`-Dwebui.skip=true` from the Maven build so the SPA lands in the jar,
+then open `http://localhost:8090/` directly.
+
+**WSL2 gotcha**: if a Windows browser shows `ERR_CONNECTION_REFUSED`
+on `:5173` or `:8090`, the loopback bind isn't traversable by
+Windows's localhost forwarder. Either hit the WSL2 IP from
+`hostname -I`, or rebind to `0.0.0.0` and add `--i-accept-no-auth`
+(single-user box only).
 
 ## Run in prod mode (single JAR)
 
