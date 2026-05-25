@@ -36,7 +36,7 @@ Auth-related error envelopes :
   "title": "Authentication required",
   "status": 401,
   "detail": "Authentication required. Configure a reverse proxy with SSO + role group claims, or run with --bind 127.0.0.1 for local-only access.",
-  "instance": "/api/v1/reconcile"
+  "instance": "/api/v1/reports"
 }
 
 // 403 — authenticated but role is insufficient.
@@ -45,7 +45,7 @@ Auth-related error envelopes :
   "title": "Insufficient permissions",
   "status": 403,
   "detail": "This operation requires the OPERATOR role. Your assigned role is VIEWER.",
-  "instance": "/api/v1/reconcile",
+  "instance": "/api/v1/reports",
   "requiredRole": "OPERATOR",
   "currentRole": "VIEWER"
 }
@@ -64,7 +64,7 @@ the SPA redirects to on 401.
   "groups": ["compliance-officers"],
   "permittedOperations": [
     "view_events", "view_reports", "view_anchors", "view_settings",
-    "verify_file", "run_reconcile", "generate_report", "generate_spotlight"
+    "verify_file", "generate_report", "generate_spotlight"
   ],
   "signInUrl": "/oauth2/sign_in"
 }
@@ -86,8 +86,6 @@ can route back after sign-in. Typical values :
 | `/api/v1/events`, `/{hash}`, `/by-tx/*`             | GET    | VIEWER   |
 | `/api/v1/chain/status`                              | GET    | VIEWER   |
 | `/api/v1/verify`                                    | POST   | VIEWER   |
-| `/api/v1/reconcile`                                 | POST   | OPERATOR |
-| `/api/v1/reconcile/{id}`, `/history`                | GET    | VIEWER   |
 | `/api/v1/reports`                                   | POST   | OPERATOR |
 | `/api/v1/reports/{id}`, `/history`, `/{id}/download`| GET    | VIEWER   |
 | `/api/v1/prove-event`                               | POST   | OPERATOR |
@@ -137,38 +135,6 @@ Current head + producer identity + size on disk.
 
 ### `GET /api/v1/chain/stats`
 Aggregate stats: events count + count-by-type + oldest/newest HLC.
-
-## Reconcile
-
-### `POST /api/v1/reconcile`
-Submit an async reconcile job.
-- Body: `ReconcileRequestDto` (see schema).
-- Response: `202 Accepted` with `ReconcileJobDto` containing the job id.
-- v0.2.2 returns a stubbed VERIFIED verdict after a ~600ms simulated run.
-
-```bash
-curl -X POST http://localhost:8080/api/v1/reconcile \
-  -H "Content-Type: application/json" \
-  -d '{
-    "sourceType": "jdbc",
-    "sourceUrl": "jdbc:postgresql://localhost:5432/audit",
-    "sourceUser": "carvetrace",
-    "sourcePassword": "...",
-    "table": "payment_events",
-    "txIdColumn": "tx_id",
-    "compareColumns": ["amount","currency","status"],
-    "sinceIso": "2026-05-01T00:00:00Z"
-  }'
-```
-
-### `GET /api/v1/reconcile/{jobId}`
-Poll job state. `status` ∈ QUEUED / RUNNING / COMPLETED / FAILED.
-
-### `GET /api/v1/reconcile/{jobId}/result`
-Detailed `ReconcileResultDto` once status=COMPLETED. 404 otherwise.
-
-### `GET /api/v1/reconcile/history`
-Recent 50 jobs (newest first).
 
 ## Reports
 
@@ -254,11 +220,10 @@ actuator port — not the `serve` server's port.
 
 ## WebSocket
 
-`/ws/v1/reconcile/{jobId}` and `/ws/v1/reports/{jobId}` are
-**reserved** in v0.2.2 but not registered (no STOMP / native
-websocket handlers wired). Reconcile + report progress is delivered
-via HTTP polling on the corresponding GET endpoints. WebSocket lands
-in v0.3 once long-running operations genuinely exceed the 2-second
+`/ws/v1/reports/{jobId}` is **reserved** but not registered (no STOMP
+/ native websocket handlers wired). Report progress is delivered via
+HTTP polling on the corresponding GET endpoints. WebSocket lands in
+v0.5 once long-running operations genuinely exceed the 2-second
 polling threshold the work-order specs.
 
 ## Schemas

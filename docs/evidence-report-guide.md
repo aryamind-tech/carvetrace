@@ -23,10 +23,9 @@ verify` can independently confirm :
 
 | Command | Output | Verifier |
 |---|---|---|
-| `carvetrace reconcile --output-report` | Signed reconcile result with anomalies | `carvetrace verify` |
-| `carvetrace report` | Signed periodic chain audit (no external source) | `carvetrace verify` |
+| `carvetrace chain-audit-report` | Signed periodic chain-only audit (no external source comparison) | `carvetrace verify` |
 | `carvetrace prove-event` | Signed single-event spotlight with Merkle proof | `carvetrace verify` |
-| `carvetrace tamper-report` (v0.1.2) | Signed tamper alert (`.tamp` proto-binary) when an integrity divergence is found | `carvetrace verify` |
+| `carvetrace tamper-report` | Signed tamper alert (`.tamp` proto-binary) when an integrity divergence is found | `carvetrace verify` |
 
 `carvetrace verify <file>` auto-detects the artefact type + format and runs
 the appropriate verification chain. Since v0.1.2 it also accepts raw `.ctp`
@@ -213,14 +212,13 @@ report or check it against the producer's published chain head.
 
 | Need | Use |
 |---|---|
-| "Prove the chain over May 2026 was VERIFIED" | `carvetrace report --since ... --until ...` |
-| "Reconcile signed events against PostgreSQL + ship a verdict to the auditor" | `carvetrace reconcile --output-report` |
+| "Prove the chain over May 2026 was VERIFIED" | `carvetrace chain-audit-report --since ... --until ...` |
+| "Produce the AI Act Article 12 evidence coverage for a period" | `carvetrace coverage-report --from ... --to ...` |
 | "Prove transaction tx-456 was signed and is in the chain" | `carvetrace prove-event --tx-id tx-456` |
 | "Verify any of the above offline" | `carvetrace verify <file>` |
 
 ## See also
 
-- `reconcile-guide.md` — full reconcile flow + flags
 - `tsa-anchoring-guide.md` — TSA configuration + threat model
 - `ai-compliance-guide.md` — AI Act Article 12 patterns
 - `capabilities-inventory.md` Section 7 (CLI subcommands) + Section 9 (Article 12)

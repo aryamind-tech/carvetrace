@@ -1,5 +1,14 @@
 # SHIP_RICH_REPORTS — CARVETRACE.V04.RICH_REPORTS
 
+**Status note (2026-05-25):** the `reconcile-report` verb and smart-error
+mechanism referenced below were renamed/removed in v0.4 as part of the
+TD-RECONCILE-REPORT-GHOST chantier. `reconcile-report` is now an alias
+for `chain-audit-report` (sunset 2027-07-01) ; the smart-error and 7
+hidden reconcile-discriminant flags on `coverage-report` were
+hard-deleted. The reconcile feature itself was removed in Phase B of
+the same series. This file is preserved as a historical record of the
+v0.4 RICH_REPORTS pass.
+
 **Verdict** : RICH_REPORTS_FUNCTIONAL — Phases 1-8 shipped to `origin/v0.4-competitive-closure` 2026-05-19 through 2026-05-20. Phase 9 (build + tests) covered cumulatively. Phase 7 is a UI preview placeholder per operator decision ; in-app rich-report generation arrives in Prompt 03 (Dashboard).
 
 ## Phases shipped

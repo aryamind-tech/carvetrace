@@ -1,5 +1,10 @@
 # SHIP — CARVETRACE.UI.AI_ACT_INTEGRATION
 
+**Status note (2026-05-25):** the `Reconcile` sidebar entry discussed
+below as "demoted but kept for bookmark compat" was removed entirely
+in v0.4 (Phase B of reconcile removal). This file is preserved as a
+historical record of the v0.3 UI AI-Act integration pass.
+
 Verdict : **SHIP READY (MVP)** — AI Compliance hub page + shared badge component + sidebar/dashboard re-emphasis + 4 tests. Full sub-page suite + Settings tabs + E2E suite deferred behind backend endpoints that don't yet exist (documented).
 
 Generated 2026-05-17.

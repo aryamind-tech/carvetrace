@@ -1,5 +1,12 @@
 # CARVETRACE.AUTH.AUDIT.FIX — Shipping Report
 
+**Status note (2026-05-25):** the `/api/v1/reconcile` endpoint and the
+"Reconcile" UI page referenced in this report's smoke matrix + test
+coverage rows were removed in v0.4 (Phase B of reconcile-feature
+removal). The auth-hierarchy guarantees the smoke matrix validated
+remain in force on the surviving endpoints. This file is preserved as
+a historical record of the v0.2.3 audit-fix pass.
+
 **Date :** 2026-05-16
 **Scope :** Resolve every finding from `/tmp/AUDIT_AUTH_v0.2.3.md` —
 sections B, C, D, E, G. No deferrals.

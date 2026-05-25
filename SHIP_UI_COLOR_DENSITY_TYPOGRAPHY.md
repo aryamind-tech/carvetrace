@@ -1,5 +1,11 @@
 # SHIP — CARVETRACE.UI.COLOR_DENSITY_TYPOGRAPHY
 
+**Status note (2026-05-25):** the `Reconcile.tsx` / `ReconcileResult.tsx`
+pages mentioned in this report's typography work were deleted entirely
+in v0.4 (Phase B of reconcile removal). The typography tokens applied
+to them are still in force on the surviving pages. This file is
+preserved as a historical record of the v0.3 UI typography pass.
+
 > Date : 2026-05-18
 > Status : **UI_COLOR_DENSITY_TYPOGRAPHY_FUNCTIONAL** ✅
 > Scope : Three targeted UI improvements to move the app from "neutral

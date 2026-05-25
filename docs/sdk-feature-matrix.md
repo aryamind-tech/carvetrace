@@ -16,7 +16,7 @@ are open-source vs commercial.
 | `carvetrace-sdk-adapter-file` | Filesystem event sink + chain head store. |
 | `carvetrace-verify` | Java offline verifier : `CtpFileReader`, `CtpVerifier`, Merkle primitives, evidence-summary HTML/PDF renderers, v0.1.1 `CanonicalReport` + `Attestation` builder/signer/verifier, v0.1.1 spotlight builder/verifier, RFC 3161 TSA client + anchor service + verifier, multi-format report renderers (HTML/PDF/MD/JSON). |
 | `carvetrace-verify-python` | Python cross-implementation verifier : .ctp file parsing, canonical preimage hashing, Merkle, signature verification, v0.1.2 multi-format report envelope verification (HTML/MD/JSON ; PDF via optional pypdf). |
-| `carvetrace-cli` | Operator CLI : `carvetrace reconcile`, `carvetrace report`, `carvetrace prove-event`, `carvetrace verify`, `carvetrace retention`, `carvetrace anchor`, etc. |
+| `carvetrace-cli` | Operator CLI : `carvetrace chain-audit-report`, `carvetrace coverage-report`, `carvetrace decision-audit-report`, `carvetrace prove-event`, `carvetrace verify`, `carvetrace retention`, `carvetrace anchor`, etc. |
 | `carvetrace-samples/sample-spring-boot-kafka` | Quickstart Spring Boot sample. |
 | `carvetrace-samples/sample-batch-migration` | Batch migration sample. |
 | `carvetrace-samples/sample-bridge-kafka` | Bridge-mode sample. |
@@ -45,9 +45,8 @@ are open-source vs commercial.
 | Multi-format reports (HTML/PDF/MD/JSON) with embedded attestation (v0.1.1) | ✓ | ✓ |
 | Spotlight single-event proofs (v0.1.1) | ✓ | ✓ |
 | `carvetrace verify` unified CLI (v0.1.1) | ✓ | ✓ |
-| `carvetrace report` periodic audit CLI (v0.1.1) | ✓ | ✓ |
+| `carvetrace chain-audit-report` periodic audit CLI (v0.1.1) | ✓ | ✓ |
 | `carvetrace prove-event` CLI (v0.1.1) | ✓ | ✓ |
-| `carvetrace reconcile` CLI | ✓ | ✓ |
 | Article 12 mapping in reports | ✓ | ✓ |
 | TSA RFC 3161 client + anchor verifier (with trust-store pinning, v0.1.2) | ✓ | ✓ |
 | PII pseudonymization (`Pseudonymizer` + `@PII`) | ✓ | ✓ |

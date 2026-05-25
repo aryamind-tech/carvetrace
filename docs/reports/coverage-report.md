@@ -61,29 +61,6 @@ When `--tsa-anchor-store-dir` is NOT provided, the `tsa_coverage` section
 is omitted from rendered output (honest skip ; the section never shows
 misleading "0% coverage" on a chain that has scheduled anchors).
 
-## Smart-error : reconcile flags
-
-The `coverage-report` verb produces an AI Act Article 12 evidence
-coverage report. If you pass a flag that's reconcile-specific (the
-v0.3 reconcile audit moved to `reconcile-report` in v0.4), the
-command exits with a helpful redirect :
-
-```
-ERROR: 'coverage-report' now generates AI Act Article 12 evidence
-coverage reports (v0.4). You passed --source-name, which is a
-reconcile-specific flag.
-
-The reconcile audit moved to: carvetrace reconcile-report --source-name ...
-
-If you meant the AI Act coverage report, omit --source-name and any
-other reconcile flags.
-```
-
-Reconcile-discriminant flags : `--source-name`, `--tsa-anchors-dir`
-(legacy v0.3 file-based, distinct from `--tsa-anchor-store-dir`),
-`--tsa-provider-url`, `--opentimestamps`, `--opentimestamps-calendar`,
-`--allow-no-tsa`, `--event-type-registry`.
-
 ## Article 12 attribution rules
 
 Each event in the period contributes coverage to one or more articles

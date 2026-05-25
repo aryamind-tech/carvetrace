@@ -1,5 +1,10 @@
 # SHIP — CARVETRACE.UI.PREMIUM_POLISH
 
+**Status note (2026-05-25):** the `Reconcile` UI page referenced in
+the role-visibility list below was removed entirely in v0.4 (Phase B
+of reconcile removal). This file is preserved as a historical record
+of the v0.3 UI premium-polish pass.
+
 Verdict : **UI_PREMIUM_POLISH_FUNCTIONAL**. All 15 phases shipped, 46/46 vitest pass, bundle delta well under +50 KB CSS cap.
 
 Generated 2026-05-18.

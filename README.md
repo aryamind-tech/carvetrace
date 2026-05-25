@@ -46,7 +46,7 @@ directories under `/home/othman/projects/carvetrace-*`:
 | `carvetrace-verify` | Java reference verifier + `CtpFileReader` + `CtpFileWriter`. |
 | `carvetrace-verify-python` | Python cross-impl verifier + corpus harness. |
 | `carvetrace-verify-wasm` | Rust + WebAssembly drag-and-drop browser verifier. |
-| `carvetrace-cli` | `carvetrace verify / reconcile / prove-event / report` CLI. |
+| `carvetrace-cli` | `carvetrace verify / chain-audit-report / coverage-report / decision-audit-report / prove-event` CLI. |
 | `carvetrace-samples` | sample-ai-inference, sample-batch-migration, sample-bridge-kafka, sample-spring-boot-kafka. |
 
 ## Documentation
@@ -57,7 +57,6 @@ directories under `/home/othman/projects/carvetrace-*`:
 | [`docs/sdk-feature-matrix.md`](docs/sdk-feature-matrix.md) | Decision matrix for embedding choices. |
 | [`docs/protocol-reference.md`](docs/protocol-reference.md) | Public `.ctp` protocol spec. |
 | [`docs/architecture.md`](docs/architecture.md) | Three operational modes + module map. |
-| [`docs/reconcile-guide.md`](docs/reconcile-guide.md) | `carvetrace reconcile` user guide. |
 | [`docs/evidence-report-guide.md`](docs/evidence-report-guide.md) | Evidence summary PDF / HTML rendering. |
 | [`docs/ai-evidence-guide.md`](docs/ai-evidence-guide.md) | AI Decision Evidence platform guide. EU AI Act / Article 12 mapping lives in [`docs/article-12-mapping.md`](docs/article-12-mapping.md) ; sibling docs cover [NIST AI RMF](docs/nist-ai-rmf-mapping.md) and [ISO/IEC 42001](docs/iso-42001-mapping.md). |
 | [`docs/tsa-anchoring-guide.md`](docs/tsa-anchoring-guide.md) | RFC 3161 timestamp anchoring. |

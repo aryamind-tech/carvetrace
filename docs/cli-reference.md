@@ -2,20 +2,13 @@
 
 > Quick reference for the operator + compliance officer CLI.
 
-## v0.4 verb map (RICH_REPORTS Phase 5)
+## v0.4 verb map
 
-| v0.4 primary verb | Deprecated aliases (WARN + Sunset 2027-01-01) | What it produces |
+| primary verb | Deprecated aliases | What it produces |
 |---|---|---|
-| `coverage-report` | `article-12-coverage` | Signed `AiEvidenceCoverageReport` — AI Act Article 12 evidence coverage with rich layers ([docs](reports/coverage-report.md)) |
-| `decision-audit-report` | `ai-act-report`, `annex-iv-supplement` | Signed `AiDecisionAuditReport` — Annex IV audit-trail SECTION ([docs](reports/decision-audit-report.md)) |
-| `reconcile-report` | `report` | Signed `CanonicalReport` — v0.3-era reconcile / tampering audit |
-
-**Smart-error on verb confusion** : `coverage-report` detects when you
-pass a reconcile-specific flag (`--source-name`, `--tsa-anchors-dir`,
-`--tsa-provider-url`, `--opentimestamps`, `--opentimestamps-calendar`,
-`--allow-no-tsa`, `--event-type-registry`) and emits a helpful redirect
-to `reconcile-report` instead of silently producing the wrong shape of
-report.
+| `coverage-report` | `article-12-coverage` (Sunset 2027-01-01) | Signed `AiEvidenceCoverageReport` — AI Act Article 12 evidence coverage with rich layers ([docs](reports/coverage-report.md)) |
+| `decision-audit-report` | `ai-act-report`, `annex-iv-supplement` (Sunset 2027-01-01) | Signed `AiDecisionAuditReport` — Annex IV audit-trail SECTION ([docs](reports/decision-audit-report.md)) |
+| `chain-audit-report` | `reconcile-report` (Sunset 2027-07-01), `report` (Sunset 2027-01-01) | Signed `CanonicalReport` attesting the local RocksDB chain over a time period. **Chain-only audit** — does NOT compare against any external source. |
 
 ## v0.4 rich-report flags (both report commands)
 
@@ -75,8 +68,8 @@ sub-command is reachable two ways for transition convenience :
 | — (new) | `carvetrace ai-act audit` (unified dispatcher) |
 
 The flat top-level list also contains the non-AI-Act commands —
-`integrity`, `anchor`, `report`, `verify`, `reconcile`, `outbox`,
-`tamper-report`, `retention`, `spotlight`, etc. These are not yet
+`integrity`, `anchor`, `chain-audit-report`, `verify`, `outbox`,
+`tamper-report`, `retention`, `prove-event`, etc. These are not yet
 reorganised into `chain` / `ops` groups (deferred — see below).
 
 ## Unified audit dispatcher (`ai-act audit`)

@@ -24,8 +24,8 @@ CarveTrace v0.1.1 ships :
 - Spring Boot autoconfig (carvetrace-sdk-spring-boot-starter) — fully
   declarative scheduler
 - `TsaAnchorVerifier` (carvetrace-verify) — offline anchor validation
-- Wiring into `carvetrace report --tsa-anchors-dir` + `carvetrace reconcile
-  --tsa-anchors-dir` so anchors land inside signed reports
+- Wiring into `carvetrace chain-audit-report --tsa-anchors-dir` so anchors
+  land inside signed reports
 - `carvetrace verify` displays per-anchor TSA gen-time
 
 ## Configuration (Spring Boot)
@@ -86,9 +86,8 @@ serialized `TsaAnchor` proto containing :
 - `tsa_token_der` : RFC 3161 DER-encoded TimeStampToken
 - `tsa_provider` : human label ("DigiCert" etc.)
 
-The `carvetrace report --tsa-anchors-dir <dir>` and
-`carvetrace reconcile --tsa-anchors-dir <dir>` flags read every `.tsaa`
-file and embed the anchors in the signed report.
+The `carvetrace chain-audit-report --tsa-anchors-dir <dir>` flag reads
+every `.tsaa` file and embeds the anchors in the signed report.
 
 ## Offline verification
 
@@ -313,6 +312,5 @@ Pre-v0.2.9 the "no public key found" path returned 1, conflating
 ## See also
 
 - `evidence-report-guide.md` — how anchors land in signed reports
-- `reconcile-guide.md` — `--tsa-anchors-dir` flag
 - BouncyCastle RFC 3161 docs : `org.bouncycastle.tsp` package
 - RFC 3161 itself : <https://www.rfc-editor.org/rfc/rfc3161>

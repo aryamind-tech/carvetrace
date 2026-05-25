@@ -55,14 +55,12 @@ Sidebar reordered to put compliance-oriented entries first :
 | 4 | Reports | Annex IV supplements + tamper reports |
 | 5 | TSA anchoring | RFC 3161 anchor history |
 | 6 | Verify | External-file forensic verification (rarely used day-to-day) |
-| 7 | Reconcile | Legacy reconcile vs business DB (deprecated for AI Act use cases) |
-| 8 | Prove event | Spotlight proof generation (rare forensic deep-dive) |
-| 9 | Settings | Configuration |
+| 7 | Prove event | Spotlight proof generation (rare forensic deep-dive) |
+| 8 | Settings | Configuration |
 
-`Verify`, `Reconcile`, and `Prove event` remain accessible but pushed
-below the daily-driver compliance entries. They are not removed (the
-prompt's "hide / repositioning" decisions require a separate operator
-sign-off because external customers may bookmark these routes).
+`Verify` and `Prove event` remain accessible but pushed below the
+daily-driver compliance entries. They are not removed (external
+customers may bookmark these routes).
 
 ## Dashboard quick actions
 
@@ -97,7 +95,7 @@ Typical 5-step morning flow :
 | Dedicated sub-pages : Models / Datasets / Bias monitoring / Sessions / Biometric / Retention | 🗎 DEFERRED — require new backend list endpoints + per-event-type detail views |
 | Dashboard refonte with `Article 12 coverage %` + `Active alerts count` cards | 🗎 DEFERRED — requires `/ai-act/coverage` backend endpoint |
 | `EventTimelineItem` / `TsaAnchorBadge` / `EventTypeFilter` shared components | 🗎 DEFERRED — `ComplianceStatusBadge` ships now ; the others follow as pages are added |
-| `Verify` / `Reconcile` / `Prove event` menu removal | 🗎 DEFERRED — moved down in order, not removed (external bookmark compatibility) |
+| `Verify` / `Prove event` menu removal | 🗎 DEFERRED — moved down in order, not removed (external bookmark compatibility) |
 | Settings restructuration with new tabs (Retention / Operator / Biometric) | 🗎 DEFERRED — requires settings backend writes per tab |
 | Cypress / Playwright E2E suite | 🗎 DEFERRED — vitest unit tests cover hub rendering ; full E2E requires CI infrastructure |
 | Server unreachable indicator fix | 🗎 DEFERRED — independent bug, separate prompt |

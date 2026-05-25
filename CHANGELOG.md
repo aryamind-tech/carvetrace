@@ -5,6 +5,13 @@ All notable changes to CarveTrace are documented in this file.
 Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning : [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+**Status note (2026-05-25):** the v0.3 "Run reconcile" → "Open AI
+compliance hub" UI swap entry below references the Reconcile feature,
+which was removed entirely in v0.4 (TD-RECONCILE-REPORT-GHOST chantier
++ Phase B of reconcile removal). The v0.3 entry remains accurate
+to what shipped at the time ; the v0.4 removal will be documented in
+the v0.4 changelog entry when v0.4 is cut.
+
 ## [0.3.0] — Unreleased (target 2026-Q2)
 
 The **AI Act vertical pivot** release. CarveTrace pivots from a generic

@@ -8,16 +8,14 @@ doc summarises across them.
 ## v0.1.x — shipped
 
 ### v0.1.0 (2026-05-13 pivot from Carvetrace)
-- Reconcile (`carvetrace reconcile`) — diff `.ctp` vs source-of-truth.
 - Three operational modes: live embedded, bridge, batch migration.
 - Java SDK + verifier + CLI + sample apps.
 
 ### v0.1.1
 - Foundation crypto fixes (issues 12.1, 12.4 RESOLVED).
-- `carvetrace reconcile --carve-data` (RocksDB secondary mode).
 - `CanonicalReport` proto + Attestation.
 - 4 multi-format renderers (HTML / PDF / MD / JSON).
-- `carvetrace report` (periodic chain audit).
+- `carvetrace chain-audit-report` (periodic chain-only audit).
 - `carvetrace prove-event` (single-event spotlight + Merkle proof).
 - `carvetrace verify` (unified offline verifier).
 - TSA RFC 3161 stack (`TsaClient`, `TsaAnchorService`,
@@ -50,7 +48,7 @@ doc summarises across them.
 ### v0.2.0 — known deferrals
 
 - **Comprehensive Micrometer instrumentation** of producer / TSA /
-  outbox / reconcile / verifier / chain-state metrics. Catalogued in
+  outbox / verifier / chain-state metrics. Catalogued in
   `observability-guide.md`; Counter/Timer registrations not yet wired
   in source. Dashboard panels reading "No data" until the v0.2.x
   follow-up lands.
@@ -72,13 +70,12 @@ doc summarises across them.
   Spring Boot server starts with an embedded React + Vite + TypeScript
   SPA. Local-only by default (binds 127.0.0.1).
 - **`carvetrace-ui-web`** new repo: React 18 + Vite 5 + TypeScript +
-  Tailwind. 10 pages (Dashboard, Events, Event detail, Reconcile
-  wizard, Reconcile result, Reports, Verify, Prove event, TSA
-  anchoring, Settings). Industry-standard tooling, no exotic
-  dependencies. Bundle size ~290 KB JS / 17 KB CSS.
-- **8 REST controllers** in `carvetrace-cli/server/controller/`:
-  Events, Chain, Reconcile, Reports, Verify, Prove-event, Anchor,
-  Settings. RFC 7807 problem-detail error responses.
+  Tailwind. Pages (Dashboard, Events, Event detail, Reports, Verify,
+  Prove event, TSA anchoring, Settings). Industry-standard tooling,
+  no exotic dependencies. Bundle size ~290 KB JS / 17 KB CSS.
+- **7 REST controllers** in `carvetrace-cli/server/controller/`:
+  Events, Chain, Reports, Verify, Prove-event, Anchor, Settings.
+  RFC 7807 problem-detail error responses.
 - **3 documentation files** at `carvetrace/docs/`: web-ui-guide.md
   (user), web-ui-api.md (REST reference), web-ui-development.md
   (extension guide).
@@ -89,11 +86,10 @@ doc summarises across them.
 
 ### v0.2.2 — known deferrals
 
-- **Reconcile/Report/Spotlight/Manual-anchor REST endpoints** return
-  stubbed responses. Architecture wired (job submission, async
-  execution, polling, download URLs); full integration of
-  `ReconcileRunner` / `CanonicalReportBuilder` / `SpotlightProofBuilder`
-  / `TsaAnchorService` deferred to v0.2.3.
+- **Report/Spotlight/Manual-anchor REST endpoints** return stubbed
+  responses. Architecture wired (job submission, async execution,
+  polling, download URLs); full integration of `CanonicalReportBuilder`
+  / `SpotlightProofBuilder` / `TsaAnchorService` deferred to v0.2.3.
 - **Verify-with-public-key** flow on the web UI — use
   `carvetrace verify --public-key` CLI for full attestation crypto
   until v0.2.3.
@@ -104,9 +100,9 @@ doc summarises across them.
   scrape use the producer JVM + Spring Boot starter, not the `serve`
   server.
 - **WebSocket progress streaming** — reserved at `/ws/v1/**` but not
-  wired. Reconcile/Report result pages poll via HTTP every second
-  instead. Switch to WebSocket lands in v0.3 once long-ops genuinely
-  exceed 2-second thresholds.
+  wired. Report result pages poll via HTTP every second instead.
+  Switch to WebSocket lands in v0.3 once long-ops genuinely exceed
+  2-second thresholds.
 - **No authentication** — local-only is the v0.2.2 security model.
 
 ## v0.2.3 — shipped 2026-05-15
@@ -124,8 +120,7 @@ Reverse-proxy authentication + three-tier RBAC (CARVETRACE.AUTH.SHIP).
   `currentRole` so the frontend can render specific UX.
 - **Audit logging** : dedicated `AUDIT` SLF4J logger emits one-line
   JSON records on every access decision + every mutating operation
-  (RECONCILE_SUBMITTED / REPORT_SUBMITTED / SPOTLIGHT_GENERATED /
-  TSA_ANCHOR_MANUAL).
+  (REPORT_SUBMITTED / SPOTLIGHT_GENERATED / TSA_ANCHOR_MANUAL).
 - **Frontend role-aware UI** : SPA polls `GET /api/v1/auth/me`,
   conditionally renders action buttons via `useCanPerform`, shows
   `InsufficientPermissions` on locked pages, displays the user + role
@@ -328,7 +323,7 @@ publishes, CarveTrace does NOT poll the destination.
 ## v0.2.x — candidate (no commitment)
 
 - Wire the deferred Micrometer Counter/Timer/Gauge registrations across
-  producer / TSA / outbox / reconcile / verifier / chain-state.
+  producer / TSA / outbox / verifier / chain-state.
 - Regenerate or replace the V02-V06 cross-impl fixtures.
 - Publish the Helm chart to Artifact Hub (operator-side step).
 - Resolve project-wide Checkstyle `*`-import violations.

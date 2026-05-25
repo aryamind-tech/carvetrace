@@ -1,5 +1,11 @@
 # SHIP — CARVETRACE.UI.GRADIENT_AND_CLEANUP
 
+**Status note (2026-05-25):** the Reconcile sidebar entry / route /
+page discussed below was deleted entirely in v0.4 (Phase B of reconcile
+removal). The "CLI-only forensic paths" framing applied to reconcile
+is moot — there is no reconcile CLI either. This file is preserved as
+a historical record of the v0.3 UI gradient + cleanup pass.
+
 **Verdict :** `UI_GRADIENT_AND_CLEANUP_FUNCTIONAL`
 
 Two specific UI improvements landed in one cut :

@@ -1,5 +1,12 @@
 # SHIP — Grafana dashboard + observability-guide cleanup
 
+**Status note (2026-05-25):** the reconcile feature referenced
+throughout this SHIP report was removed in v0.4 (TD-RECONCILE-REPORT-
+GHOST chantier). The "Reconcile verdicts" panel discussed below was
+removed entirely from `docs/grafana/carvetrace-dashboard.json`, and
+the `carvetrace_reconcile_*` metrics no longer exist. This file is
+preserved as a historical record of the v0.3-era cleanup pass.
+
 Closes the dashboard-vs-reality drift surfaced while auditing the
 v0.2.0 Grafana JSON against the v0.3.0 codebase shipped 2026-05-17.
 Pure documentation + dashboard JSON cleanup ; no source-code changes,

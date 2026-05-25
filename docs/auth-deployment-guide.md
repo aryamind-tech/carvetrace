@@ -39,7 +39,7 @@ three-tier role matrix via Spring Security's `@PreAuthorize`.
 | Role     | What it can do                                                                         |
 |----------|----------------------------------------------------------------------------------------|
 | VIEWER   | Browse events ; view reports, anchors, settings ; verify uploaded files.               |
-| OPERATOR | Everything VIEWER, plus generate reports, run reconciles, generate spotlight proofs.   |
+| OPERATOR | Everything VIEWER, plus generate reports, generate spotlight proofs, run integrity checks. |
 | ADMIN    | Everything OPERATOR, plus trigger manual TSA anchors and access the actuator surface.  |
 
 Users with **no matching group** receive 403. The role assignment is computed
@@ -441,8 +441,8 @@ This means **no access reaches a service without an audit record**, and
 compliance pipelines can easily distinguish production access from
 development bypass.
 
-Operation-level entries (RECONCILE_SUBMITTED, REPORT_SUBMITTED,
-SPOTLIGHT_GENERATED, TSA_ANCHOR_MANUAL, VERIFY_COMPLETED) are emitted
+Operation-level entries (REPORT_SUBMITTED, SPOTLIGHT_GENERATED,
+TSA_ANCHOR_MANUAL, VERIFY_COMPLETED) are emitted
 *in addition to* the access entry, so a mutating call generates two
 records : one for the access decision, one for the verdict / outcome.
 

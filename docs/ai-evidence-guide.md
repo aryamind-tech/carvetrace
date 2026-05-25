@@ -121,8 +121,8 @@ return request.toCanonicalBytes();
 ```
 
 The chain stores ONLY pseudonyms ; the original PII never reaches the chain
-(RGPD Article 32 compliance). Reconcile / report flows handle the
-re-pseudonymization automatically when `--pii-columns` is supplied.
+(RGPD Article 32 compliance). Report flows preserve the pseudonyms when
+serialising decoded payloads.
 
 See `carvetrace-sdk-java-core` :
 
@@ -202,6 +202,5 @@ For each high-risk AI system, verify :
 ## See also
 
 - `evidence-report-guide.md` — full report flow
-- `reconcile-guide.md` — reconcile against external sources
 - `tsa-anchoring-guide.md` — time witness configuration
 - carvetrace-protocol/.../ai_event.proto — schema definitions

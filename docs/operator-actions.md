@@ -77,7 +77,7 @@ below requires human decision or external account access.
 | Item | Status |
 |---|---|
 | Identify 5-10 qualified prospects (HR Tech / Healthcare AI / French + Moroccan grands comptes) | **TODO** |
-| Demo script for a 30-min Discovery call (covers: 30s pitch, sample reconcile run, .ctp drag-drop in WASM SPA, Q&A) | **TODO** |
+| Demo script for a 30-min Discovery call (covers: 30s pitch, AI Act coverage-report walkthrough, bundle drag-drop in WASM SPA, Q&A) | **TODO** |
 | FAQ doc anticipating compliance / cost / SLA / data-residency / vendor-lock-in questions | **TODO** |
 | Aryamind / founder bio one-pager | **TODO** |
 | Practice runs against an internal "tough auditor" persona before any real prospect call | **TODO** |
@@ -135,7 +135,7 @@ fully closed:
 
 - ✅ `Owp*` / `Carvetrace*` class renames + magic-byte flip + proto cascade (REBRAND.SHIP)
 - ✅ 22-fixture cross-impl corpus regen + acceptance decision (V021.CLEANUP Phase 6)
-- ✅ Comprehensive Micrometer instrumentation across producer / TSA / outbox / reconcile / verify (V021.CLEANUP Phase 3)
+- ✅ Comprehensive Micrometer instrumentation across producer / TSA / outbox / verify (V021.CLEANUP Phase 3)
 - ✅ Project-wide Checkstyle `*` import cleanup (V021.CLEANUP Phase 4) — `mvn test` runs clean WITHOUT `-Dcheckstyle.skip` on all 11 Java repos
 - ✅ Spring Boot starter pom dependency declaration fix (V021.CLEANUP Phase 1)
 - ✅ WASM SPA sample files regenerated with CTP1 magic (V021.CLEANUP Phase 2)
@@ -146,10 +146,6 @@ fully closed:
 - ✅ Grafana dashboard JSON + observability-guide.md (V02.SHIP Phase 3 + V021.CLEANUP Phase 3.6)
 - ✅ Top-level `README.md` + `roadmap.md` + `capabilities-inventory.md` v0.2.0/v0.2.1 markers (V02.SHIP Phase 6)
 - ✅ 12 `carvetrace-*` repos archived locally with `ARCHIVE.md` markers (CARVETRACE.MIGRATE Phase 4 + earlier batch)
-
-The only known-but-deferred technical item is
-`carvetrace_reconcile_anomalies_total{anomaly_type}` (V021.CLEANUP Phase 3.4
-documented this as scheduled for v0.2.2).
 
 ## Auth configuration required before customer rollout (v0.2.3)
 

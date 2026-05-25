@@ -1,5 +1,10 @@
 # SHIP — CARVETRACE.UI.DEPTH_AND_FINISH
 
+**Status note (2026-05-25):** the `Reconcile` / `ReconcileResult` UI
+pages tracked in this report's coverage table were removed entirely in
+v0.4 (Phase B of reconcile removal). This file is preserved as a
+historical record of the v0.3 UI depth-and-finish pass.
+
 > Date : 2026-05-18
 > Status : **UI_DEPTH_FINISH_FUNCTIONAL** ✅
 > Scope : Final UI polish — layered card shadows, ambient radial-mesh

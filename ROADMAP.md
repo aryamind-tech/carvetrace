@@ -85,12 +85,6 @@ Seven Medium findings tracked in `docs/security-known-limitations.md` :
 - Node.js SDK
 - Currently deferred — sidecar pattern available today
 
-### Reconcile rebuild
-
-- Reconcile vs business database via PITR
-- Currently de-prioritised (CARVETRACE.LEGACY_CLEANUP HOLD post-Discovery)
-- Will rebuild if customer demand validates
-
 ### Verticalised profiles
 
 - HR Tech profile pre-configured

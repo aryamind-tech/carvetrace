@@ -2,6 +2,16 @@
 
 > **Status** : Pre-release. Not yet tagged on remotes — see "Release
 > mechanics" below for the operator-approval gate.
+>
+> **Status note (2026-05-25):** the "Legacy cleanup (HOLD)" section
+> below contains a v0.3-era statement "will rebuild reconcile if
+> customer demand validates". After v0.4, this is no longer the plan:
+> the reconcile feature was removed structurally and will not be
+> rebuilt — a verification that returns "clean" against a
+> misconfigured external source is a false-proof risk inconsistent
+> with the chain's fail-closed posture. The v0.3 statement is
+> preserved as historical record of the v0.3-era forward-looking
+> position.
 
 ## TL;DR
 

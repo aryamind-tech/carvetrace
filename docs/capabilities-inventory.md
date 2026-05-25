@@ -1582,42 +1582,17 @@ The `carvetrace` binary is built from `carvetrace-cli`. Subcommands discovered v
 
 | Command | Purpose | Output |
 |---|---|---|
-| `carvetrace report` | Periodic chain audit (no external source) | Signed HTML / PDF / MD / JSON with attestation |
+| `carvetrace chain-audit-report` | Periodic chain-only audit (no external source) | Signed HTML / PDF / MD / JSON with attestation |
 | `carvetrace prove-event --tx-id ...` | Single-event spotlight | Signed HTML / PDF / MD / JSON with Merkle inclusion proof |
 | `carvetrace verify <file>` | Unified offline verifier | Structured stdout verdict, exit 0/1/2/3 |
 
-The `carvetrace reconcile` command also gained v0.1.1 flags :
-- `--carve-data` : reconcile direct from RocksDB (vs v0.1 `--ctp` JSON)
-- `--output-report` + `--report-format` + `--signing-key` : emit a signed report alongside JSON / MD
-- `--tsa-anchors-dir` : embed TSA RFC 3161 anchors in the signed report
-
 See `evidence-report-guide.md`, `tsa-anchoring-guide.md`, `ai-compliance-guide.md`
-for the full v0.1.1 evidence-report flow.
+for the full evidence-report flow.
 
 ### `carvetrace retention apply`
 
 Already documented in [Section 5](#5-retention-and-lifecycle). Use case: apply a
 YAML retention policy.
-
-### `carvetrace reconcile`
-
-- **Path:** `carvetrace-cli/src/main/java/io/carvetrace/cli/reconcile/ReconcileCommand.java`
-- **Subcommand SPI:** `ReconcileSubcommand`
-- **License:** Apache 2.0
-- **Use case:** Compare a `.ctp` file with an external source-of-truth (JDBC / CSV / JSON) and
-  produce a JSON or Markdown report identifying `extra_in_ctp`, `missing_proof`, `tampering_detected`,
-  and `time_anomalies`. Closes the audit loop : "the chain matches the system of record".
-- **Synopsis:** `carvetrace reconcile --ctp <ctp> --source <conn> --source-type <jdbc|csv|json>
-  [--table <name>] --tx-id-column <col> --compare-columns <c1,c2> [--pii-columns ...]
-  [--pii-key-file ... | --pii-key-env ...] [--time-tolerance ...] [--time-column ...]
-  [--output ...] [--format json|markdown]`
-- **Exit codes:** 0 (passed) | 1 (passed with gaps) | 2 (TAMPERING DETECTED) | 3 (technical error)
-- **Tests:** `ReconcileCommandTest` (6) + `ReconcileSubcommandRegistrationTest` (2) +
-  `ComparisonEngineTest` (8) + `JdbcSourceAdapterTest` (5) + `CsvSourceAdapterTest` (5) +
-  `JsonSourceAdapterTest` (4) + `CtpReaderTest` (5) + `JsonReportRendererTest` (4) +
-  `MarkdownReportRendererTest` (3) + `ReconcileE2EJdbcH2Test` (5) + `ReconcileE2ECsvTest` (2) +
-  `ReconcileE2EJsonTest` (2)
-- **Documentation:** `carvetrace/docs/reconcile-guide.md`
 
 ### `carvetrace anchor`
 
@@ -2277,18 +2252,10 @@ Kafka pipelines, CarveTrace is portable.
 
 ## 14. Roadmap v0.2 (explicit)
 
-### Completed in v0.1.0 (post-pivot)
-
-- ✅ **`carvetrace reconcile`** — diff `.ctp` vs JDBC/CSV/JSON source-of-truth.
-  Critical commercial gap closed in v0.1. Full feature with 51 tests + JSON/Markdown
-  reports + PII pseudonym verification. See `carvetrace/docs/reconcile-guide.md`.
-
 ### Completed in v0.1.1
 
 - ✅ **Foundation crypto fixes** — Issue 12.1 (RocksDB envelope persistence) +
   Issue 12.4 (schemaHash/idempotencyToken separation) RESOLVED.
-- ✅ **`carvetrace reconcile --carve-data`** — RocksDB-direct reconcile via
-  `RocksDB.openAsSecondary` ; works alongside live primary writers.
 - ✅ **`CanonicalReport` proto + Attestation** — canonical encoding for all
   signed reports.
 - ✅ **4 multi-format renderers** (HTML / PDF / MD / JSON) with embedded
@@ -2301,9 +2268,8 @@ Kafka pipelines, CarveTrace is portable.
   `TsaAnchorVerifier` (offline validation).
 - ✅ **`@CarveOutboxProducer`** — outbox pattern in the Spring Boot starter
   via JPA + AOP + scheduler.
-- ✅ **4 new docs** : `evidence-report-guide.md`, `ai-compliance-guide.md`,
-  `tsa-anchoring-guide.md`, plus updates to `reconcile-guide.md` and this
-  inventory.
+- ✅ **3 new docs** : `evidence-report-guide.md`, `ai-compliance-guide.md`,
+  `tsa-anchoring-guide.md`, plus updates to this inventory.
 
 ### Completed in v0.2.0 (2026-05-15)
 
@@ -2325,7 +2291,7 @@ Kafka pipelines, CarveTrace is portable.
 - ✅ **Observability foundation** — `/actuator/carvetrace` endpoint +
   Grafana dashboard JSON (`carvetrace/docs/grafana/carvetrace-dashboard.json`)
   + `observability-guide.md`. Three per-consumer metrics exposed
-  immediately; full producer/TSA/outbox/reconcile/verifier/chain-state
+  immediately; full producer/TSA/outbox/verifier/chain-state
   instrumentation catalogued but deferred to v0.2.x (Counter/Timer
   registrations not yet wired in source).
 - ✅ **Cloud deployment story** — `cloud-deployment-guide.md` overview +
@@ -2343,7 +2309,7 @@ Kafka pipelines, CarveTrace is portable.
 ### Deferred from v0.2 to v0.2.x / v0.3
 
 - **Comprehensive Micrometer instrumentation** of producer / TSA /
-  outbox / reconcile / verifier / chain-state. Catalogued in
+  outbox / verifier / chain-state. Catalogued in
   `observability-guide.md`; Counter/Timer registrations land in a
   follow-up commit when MeterRegistry-injection wrappers are written.
 - **V02–V06 cross-impl corpus** (sample-payments-static-site-demo +
@@ -2503,15 +2469,14 @@ Additional items resolved in v0.1.2 (on top of the v0.1.1 fixes below) :
 
 ### v0.1.1 ship — RESOLVED issues
 
-The following items from the recon documents (REPORT.RECON, RECONCILE.RECON,
-RECONCILE.PROTOBUF.RECON, RECONCILE.ROCKSDB.RECON) are RESOLVED in v0.1.1 :
+The following items from the recon documents (REPORT.RECON) are RESOLVED in v0.1.1 :
 
 - **Issue 12.1 — RocksDb `events()` returned fake envelope metadata.**
   RESOLVED via `dataDir/envelopes/` RocksDB instance + `CarveEventEnvelopeCodec`.
   v0.1.1 events() reads real signed envelopes ; falls back to the v0.1
   synthetic-envelope path with WARN log when the envelope log is empty
   (back-compat for v0.1 stores).
-- **Issue 12.2 — RocksDB exclusive-lock blocked live reconcile.**
+- **Issue 12.2 — RocksDB exclusive-lock blocked live chain reads.**
   RESOLVED via `RocksDbCarveDataReader` opening with `RocksDB.openAsSecondary`
   (default) or `openReadOnly` (fallback).
 - **Issue 12.4 — `EventProducer.send()` passed `idempotencyToken` as

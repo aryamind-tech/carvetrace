@@ -17,7 +17,6 @@ How to develop and extend the embedded web UI in
                                                               │  Business services              │
                                                               │  EventQueryService              │
                                                               │  ChainStatusService             │
-                                                              │  ReconcileJobService            │
                                                               │  ReportJobService               │
                                                               │  SpotlightService               │
                                                               │  VerifyApiService               │

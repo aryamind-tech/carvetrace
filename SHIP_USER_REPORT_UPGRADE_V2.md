@@ -1,5 +1,13 @@
 # SHIP — USER.REPORT.UPGRADE.V2
 
+**Status note (2026-05-25):** the "D5 — Reconcile-path full v0.1.2
+wiring" item in this report applied to the reconcile feature, which
+was removed in v0.4 (Phase B of reconcile removal). The wiring it
+described is gone with the feature. The non-reconcile sections of the
+report (D1-D4) remain accurate at their respective new paths after
+Phase A relocation. This file is preserved as a historical record of
+the USER.REPORT.UPGRADE.V2 pass.
+
 Verdict : **SHIP READY — all deferrals resolved**
 
 All 8 phases of the original work order plus all 9 D-series deferrals

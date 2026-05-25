@@ -1,5 +1,11 @@
 # SHIP — UI sidebar cleanup + v0.3 visual polish
 
+**Status note (2026-05-25):** the Reconcile sidebar entry / route /
+page discussed below was deleted entirely in v0.4 (Phase B of reconcile
+removal). The repositioning logic described here is moot ; the entries
+no longer exist. This file is preserved as a historical record of the
+v0.3 UI polish pass.
+
 Closes the two issues from the `/ai-compliance` screenshot review.
 Scope: sidebar entries the v0.3 AI Act work-order forgot to drop, a
 stale hardcoded version footer, and five targeted visual polish passes

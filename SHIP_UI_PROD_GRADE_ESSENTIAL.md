@@ -1,5 +1,13 @@
 # SHIP — CARVETRACE.UI.PROD_GRADE_ESSENTIAL
 
+**Status note (2026-05-25):** the path `carvetrace-cli/reconcile/report/
+PemKeyLoader` cited in this report's SEC-007 row no longer exists —
+the loader was relocated to `cli/crypto/PemKeyLoader` in Phase A of
+reconcile removal, and the surrounding `reconcile/` package was deleted
+in Phase B. The SEC-007 mitigation itself remains in force at the new
+path. This file is preserved as a historical record of the v0.3
+PROD_GRADE_ESSENTIAL pass.
+
 Verdict : **SHIP READY** — F1 + F2 + F3 + hub/dashboard refonte + architectural docs + feature docs + v0.3 deferrals batch (CLI emission CLIs + Annex IV proto extensions + security guardrails). Release mechanics still operator-gated.
 
 Generated 2026-05-18.

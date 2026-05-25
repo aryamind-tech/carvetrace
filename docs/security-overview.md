@@ -83,7 +83,7 @@ require operator wiring.
 | Path traversal in CLI args (`--output ../../etc/cron.d/x`) | 🗎 OPERATOR-RESPONSIBILITY — Path is `Path.of(<user-arg>)` ; operator is responsible for sandboxing the CLI process. v0.4 will add canonical-path validation refusing writes outside whitelisted directories |
 | SSRF via TSA URL (`tsa-url: http://169.254.169.254/`) | 🗎 OPERATOR-RESPONSIBILITY — TSA URLs are operator-configured ; CarveTrace does not validate them against an allowlist. v0.4 will add RFC 1918 / link-local IP refusal |
 | XSS in HTML report rendering | ✅ CLEAR — `RenderedReportParser` escapes via Java standard HTML escape ; manual review of templates clean |
-| RocksDB SECONDARY mode for read paths (no concurrent write corruption) | ✅ enforced (Prompt 02 + reconcile reader pattern) |
+| RocksDB SECONDARY mode for read paths (no concurrent write corruption) | ✅ enforced (Prompt 02 + secondary RocksDB reader pattern in `cli.persistence.RocksDbCarveDataReader`) |
 | RocksDB path traversal | 🗎 OPERATOR-RESPONSIBILITY |
 
 ## Axis 5 — Dependencies

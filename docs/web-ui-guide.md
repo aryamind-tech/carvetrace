@@ -62,8 +62,8 @@ Press Ctrl+C to stop the server cleanly.
 ### Dashboard
 Three-card overview: chain head (current seq, head hash, on-disk size),
 latest TSA anchor (provider, age, anchored head), and a quick-actions
-panel that links to Reconcile / Reports / Verify. The bottom card lists
-the 10 most recent events.
+panel that links to Reports / Verify. The bottom card lists the 10
+most recent events.
 
 ### Events
 Cursor-paginated browser over the chain log. Filter by event type, click
@@ -77,18 +77,6 @@ machine. v0.2.2 reports structural-parse PASS + cryptographic checks
 SKIP; full attestation validation with a producer public key is a
 v0.2.3 follow-up (use the `carvetrace verify --public-key` CLI path in
 the meantime for full crypto).
-
-### Reconcile
-Three-step wizard (select source → configure → review & run).
-Source types: PostgreSQL/JDBC, CSV, JSON Lines. Configure compare
-columns, PII columns, period, time tolerance. On submit, navigate to
-the result page which polls the job state and renders verdict +
-anomaly list + Article 12 coverage breakdown.
-
-v0.2.2 ships the architecture end-to-end (job submission, async
-execution, polling); the actual `ReconcileRunner` integration is
-stubbed — `POST /api/v1/reconcile` returns a verdict=VERIFIED job with
-a deferral note in the `message` field. Full integration in v0.2.3.
 
 ### Reports
 Form to generate periodic chain audit reports in PDF / HTML / MD /
@@ -165,10 +153,9 @@ Reverse-proxy with mTLS or wait for v0.3 auth.
 
 ## Limitations in v0.2.2
 
-- Reconcile / Reports / Prove-event / Manual-anchor REST endpoints
-  return stubbed data (architecture wired; full
-  ReconcileRunner / CanonicalReportBuilder / SpotlightProofBuilder /
-  TsaAnchorService integration in v0.2.3).
+- Reports / Prove-event / Manual-anchor REST endpoints return stubbed
+  data (architecture wired; full CanonicalReportBuilder /
+  SpotlightProofBuilder / TsaAnchorService integration in v0.2.3).
 - Verify-with-public-key is deferred — use `carvetrace verify
   --public-key` CLI for full attestation crypto.
 - `/actuator/prometheus` exposure has a transitive-dependency wiring
@@ -177,10 +164,10 @@ Reverse-proxy with mTLS or wait for v0.3 auth.
   `Metrics.globalRegistry`, but the `/actuator/prometheus` endpoint
   on the `serve` server is not registered. Use `carvetrace`-mode CLI
   + the Spring Boot starter for production Prometheus scrape.
-- WebSocket progress streaming for long ops is deferred — the
-  reconcile result page polls via HTTP every second instead. Switch to
-  WebSocket lands once the underlying long-running calls genuinely
-  exceed 2 seconds in production traces.
+- WebSocket progress streaming for long ops is deferred — the report
+  job pages poll via HTTP every second instead. Switch to WebSocket
+  lands once the underlying long-running calls genuinely exceed 2
+  seconds in production traces.
 - No authentication (v0.3).
 - No persistent job history — restart loses in-flight + completed
   jobs (in-memory job stores).

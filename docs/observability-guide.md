@@ -22,20 +22,20 @@ direct compliance users to the AI Act UI rather than to Grafana.
 
 ## CLI metrics caveat
 
-`carvetrace_reconcile_*` and `carvetrace_verify_*` are emitted by
-`carvetrace-cli`. They only become visible to a Prometheus scraper in
-one of two configurations:
+`carvetrace_verify_*` is emitted by `carvetrace-cli`. The counters
+only become visible to a Prometheus scraper in one of two
+configurations:
 
 1. **Long-lived `carvetrace serve` process (recommended).** The CLI
    `serve` subcommand starts an embedded Spring Boot HTTP server
-   exposing `/actuator/prometheus`. Reconcile / verify operations
-   invoked via the HTTP API accumulate into the running registry and
-   are scraped on the standard pull interval.
+   exposing `/actuator/prometheus`. Verify operations invoked via the
+   HTTP API accumulate into the running registry and are scraped on
+   the standard pull interval.
 2. **Pushgateway (not bundled).** Ephemeral one-shot invocations
-   (`carvetrace reconcile --ctp ... && exit`) write to the Micrometer
-   global registry, which is destroyed when the JVM exits. To capture
-   those, wire a Prometheus pushgateway client into the CLI host or
-   run the same operation against `carvetrace serve` over HTTP.
+   (`carvetrace verify ... && exit`) write to the Micrometer global
+   registry, which is destroyed when the JVM exits. To capture those,
+   wire a Prometheus pushgateway client into the CLI host or run the
+   same operation against `carvetrace serve` over HTTP.
 
 A short-lived CLI invocation **without** either of the above produces
 no Prometheus-visible signal — the counters increment in-memory and
@@ -56,10 +56,10 @@ application classpath wires the same metrics to the
 no extra code).
 
 **v0.2.1 — comprehensive metrics are wired.** Producer, TSA, outbox,
-reconcile, and verify operations all register `Counter` / `Timer` /
-`Gauge` meters against `Metrics.globalRegistry` (no-op until an
-application binds a real registry, then live). The dashboard panels
-populate immediately once a Prometheus registry is bound.
+and verify operations all register `Counter` / `Timer` / `Gauge`
+meters against `Metrics.globalRegistry` (no-op until an application
+binds a real registry, then live). The dashboard panels populate
+immediately once a Prometheus registry is bound.
 
 ## Enabling Prometheus scraping
 
@@ -105,17 +105,15 @@ CarveTrace follows the standard Prometheus naming rules + the
 `carvetrace_<component>_<metric>_<unit>` shape:
 
 - Component prefixes: `events`, `writeEvent`, `tsa`, `outbox`,
-  `reconcile`, `verify`, `chain`.
+  `verify`, `chain`.
 - Tag set kept minimal — `producer_id`, `shard_id`, `event_type`,
-  `provider`, `status`, `verdict`, `anomaly_type` — to keep cardinality
-  bounded for Prometheus.
+  `provider`, `status`, `verdict` — to keep cardinality bounded for
+  Prometheus.
 
 ## Metric catalogue (v0.2.1 shipped)
 
 These are the metrics the dashboard JSON queries against. Lines marked
-**(v0.2.1)** are wired in source. The `(deferred)` row for anomalies
-remains a follow-up because the anomaly-type breakdown requires drilling
-into `ReconcileResult` detail; the verdict-tagged counter is shipped.
+**(v0.2.1)** are wired in source.
 
 ### Producer (carvetrace-sdk-java-pro + carvetrace-sdk-adapter-rocksdb)
 
@@ -141,14 +139,6 @@ into `ReconcileResult` detail; the verdict-tagged counter is shipped.
 | `carvetrace_outbox_published_total` | counter | `producer_id`, `status` | v0.2.1 |
 | `carvetrace_outbox_publish_duration_seconds` | timer | (none) | v0.2.1 |
 | `carvetrace_outbox_publish_lag_seconds` | histogram | (none) | v0.2.1 |
-
-### Reconcile (carvetrace-cli reconcile command + carvetrace-verify ComparisonEngine)
-
-| metric | type | tags | notes |
-|---|---|---|---|
-| `carvetrace_reconcile_runs_total` | counter | `verdict` | v0.2.1 |
-| `carvetrace_reconcile_duration_seconds` | timer | (none) | v0.2.1 |
-| `carvetrace_reconcile_anomalies_total` | counter | `anomaly_type` | deferred |
 
 ### Verifier (carvetrace-cli verify command)
 
@@ -188,8 +178,8 @@ In Grafana 9.0+:
    data source.
 4. Save.
 
-The dashboard has six rows (health overview, throughput, TSA, outbox,
-reconcile results, resource usage) totalling ~15 panels.
+The dashboard has five rows (health overview, throughput, TSA, outbox,
+resource usage).
 
 ## PromQL examples
 
@@ -221,14 +211,6 @@ histogram_quantile(
   0.95,
   sum by (le) (rate(carvetrace_outbox_publish_lag_seconds_bucket[5m]))
 ) > 60
-```
-
-Reconcile failure rate in last 24h:
-
-```promql
-sum(increase(carvetrace_reconcile_runs_total{verdict!="VERIFIED"}[24h]))
-/
-sum(increase(carvetrace_reconcile_runs_total[24h]))
 ```
 
 ## Alerting (suggested)
@@ -317,15 +299,9 @@ config (AMP via `aws ssm` exec collector, Azure Monitor via
 collector). The `/actuator/prometheus` endpoint format is the standard
 text/plain exposition, compatible with all of them.
 
-## What's deferred
+## What's wired
 
-- **`carvetrace_reconcile_anomalies_total{anomaly_type}`** — the
-  verdict-tagged `_runs_total` counter ships in v0.2.1 (see catalogue
-  above). The per-anomaly-type breakdown requires drilling into
-  `ReconcileResult` to enumerate per-event anomaly classifications;
-  scheduled for v0.2.2.
-
-All other metrics in the catalogue are wired and emit through
+All metrics in the catalogue are wired and emit through
 `Metrics.globalRegistry`. Applications that bind a Prometheus registry
 (via `micrometer-registry-prometheus` + Spring Boot auto-config) see
 the values populate in `/actuator/prometheus` immediately, no source
