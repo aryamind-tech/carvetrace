@@ -309,7 +309,7 @@ Founder said "go" again. Session 4 delivered the operate + trust surface.
 - ✓ `/status/` 200 (16 KB)
 - ✓ `/trust/` 200 (18.5 KB)
 
-## Session 5 — shipped 2026-06-17 (autonomous-doable subset)
+## Session 5 + 6 + 7 — shipped 2026-06-17 (autonomous-doable subsets)
 
 Founder asked what the product was being built — the honest answer landed in the
 chat : the product itself was already done before this push ; what I'm building
@@ -381,6 +381,19 @@ A future Session 6 might focus on :
   privacy-respecting analytics (Plausible / Fathom) on the buyer-funnel
   pages. This is a real decision : current "no analytics" promise on
   /security and /privacy is load-bearing for some buyers.
+
+### Session 7 additions — operate + verifier-integrity
+
+Continuation of the autonomous-doable subset. Shipped 2026-06-17 :
+
+- **Homepage rewrite (EN + FR)** — wedge sentence + inline verifier CTA + Aug 2 / Dec 9 deadlines + 4-tier pricing snippet + trust strip. Closes the Session 1 audit finding ("verifier buried in footer").
+- **`/verifier-integrity` page** — published SHA-256 manifest of every asset on verify.carvetrace.com + "how to verify" recipe (live-curl-and-sha + build-from-source-and-compare) + "what this protects against" list. Cross-linked from /security and /trust. Closes long-term mitigation for R-005 in the new Risk Register.
+- **ISMS-06 Acceptable Use Policy** — drafted, effective on first hire. Closes 9 of 9 top-level ISMS docs.
+- **ISMS-05 Risk Register** — 25 risks identified, banded, treated, owners assigned.
+- **ISMS-07 Operational Controls Catalog** — 12 functional groupings, ~50 control rows, Annex A cross-ref index.
+- **ISMS-08 Internal Audit Plan** — annual + surveillance + Q2 2026 first-audit timetable.
+- **Real engineering verification of the Dockerfile** — local build failed because my GitHub token lacks read:packages on the org's sibling Maven packages. Fix shape : `.github/workflows/docker-publish.yml` builds + cosign-signs + publishes to `ghcr.io/aryamind-tech/carvetrace:VERSION` on every tagged release. Uses the existing CARVETRACE_PACKAGES_PAT secret already used by ci.yml. Dockerfile updated to use Docker BuildKit secret mount (no token in image layers).
+- **docs/cloud/kubernetes-deployment.md** updated to point at the new Helm chart at `carvetrace-cli/charts/carvetrace/` as the canonical install path.
 
 ---
 
