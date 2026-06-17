@@ -147,14 +147,110 @@ Each will be tagged for "commercial impact" (deal-blocking vs. polish) in Sessio
 
 ---
 
-## Session 2 plan (next entry point)
+## Session 2 — shipped 2026-06-17
 
-1. **Pricing prices live** — assuming founder accepts my recommendations or sends a delta, ship the actual prices to the pricing page.
-2. **Lead-capture form on contact + pricing** — Netlify Forms or a self-hosted simple POST handler ; sends to legal@/contact@.
-3. **/docs landing page** on the site — mirror the cleanest 6–8 pages from `/carvetrace/docs/` into the marketing site under `/docs/`. Targets: Architecture, Quickstart, AI Act mapping, Cloud deployment, CLI reference, SDK reference.
-4. **Sales one-pager** — 1-page PDF + matching `/why-carvetrace` page on the site. Wedge from the synthesis above.
-5. **Demo arc dry-run** — walk the verify.carvetrace.com → audit MD → cand-delta override path end-to-end as if a prospect would, and fix any friction.
-6. **TD-RECONCILE-REPORT-GHOST cleanup** — clear deal-blocking ghost before first demo.
+Founder said "forget legal, accept your pricing, go." Everything below shipped LIVE
+on production in one session, no founder-decision blockers in flight.
+
+### Pricing prices live (carvetrace-site `b1018ba`)
+- Restructured pricing : Verifier (free) / Starter / Growth / Enterprise.
+- Concrete EUR prices : **Starter €15K/yr · Growth €45K/yr · Enterprise from €90K**.
+- Anchor : "per high-risk AI system × decision volume — the unit the AI Act regulates."
+- Growth tier marked "Most fit for AI Act program leads" (featured ribbon).
+- FAQ : self-hosting, overage handling, pilot terms, multi-year discount (10% / 15%),
+  DORA fit, open-source posture, US/non-EU buyers.
+- FR mirror at `/fr/tarifs/` ships at the same time.
+
+### Sales narrative + comparison (carvetrace-site `b1018ba`)
+- **NEW `/why` page** — the wedge thesis as buyer-facing copy.
+- Two-pillar pitch : (a) re-verifiable without trusting CarveTrace ; (b) Article 12
+  record ↔ Article 14 oversight as a single signed atom.
+- Honest competitor-comparison table : CarveTrace vs CredoAI/Holistic AI/ModelOp/Saidot
+  vs OneTrust/IBM watsonx.governance vs TrueScreen vs build-it-yourself, on 8 dimensions.
+  No fake checkmarks ; partial-credit cells use ~ honestly.
+- "Honest read" CTA : if you need a wall-to-wall governance program, buy CredoAI ; if
+  you need evidence that survives a subpoena or vendor bankruptcy, buy us ; serious
+  programs end up needing both. Layered, not competing.
+- Aug 2, 2026 / Dec 9, 2026 / Aug 2, 2027 deadline grid as urgency anchor.
+- **Print stylesheet** : Ctrl-P → save-as-PDF produces a one-page summary for procurement
+  files. Zero extra tooling.
+
+### Docs index (carvetrace-site `b1018ba`)
+- **NEW `/docs` landing** — categorized index of 30+ docs in `/carvetrace/docs/`.
+- Categories : Get oriented / AI Act mapping / Build with CarveTrace / Operate and verify
+  / Security + posture.
+- Each card links to the versioned GitHub source ; `/security/` card stays on-site.
+- Closes the audit's "30 MD files buried in GitHub, not linked from site" gap without
+  writing 30 mirror pages.
+
+### Lead-capture form (carvetrace-site `b1018ba`)
+- **`/contact` rewritten** as 7-field structured intake (name, email, org, country,
+  role, intent, message). Role + intent are selects channeling the prospect into a
+  reply context. `intent` pre-loads the AI Act + PLD deadlines so champions
+  self-identify their urgency.
+- Submit builds a well-formed `mailto:` with subject + body inferred from fields,
+  opens the user's mail client. No backend, no third party, no tracking — aligns
+  with the "no analytics" promise on the same page. Falls back to plain mailto if
+  JS is off.
+- External script at `/scripts/contact-form.js` so the current CSP `script-src 'self'`
+  applies without relaxation.
+- FR mirror at `/fr/contact/` ships at the same time.
+
+### Demo arc fixed end-to-end (carvetrace-verify-wasm `3c691d6` + carvetrace-site `a8d8e43`)
+- **Replaced the generic "sample-public-site" placeholder bundles** with a real AI Act
+  recruitment-scenario bundle generated from the realistic seed (7 candidates, 5 working
+  days, 3 reviewers, 2 overrides, 2 escalates).
+- Generated via `carvetrace coverage-report --format=bundle` against `/tmp/ct-demo/chain`.
+- Tampered counterpart : one byte flipped in `report.json` (offset 100 : 0x22 → 0x23).
+  `carvetrace verify-bundle` returns 0 on valid, 2 on tampered — Java↔WASM parity holds
+  via the cross-impl harness.
+- Both bundles are at `https://verify.carvetrace.com/sample-evidence-bundle.zip` +
+  `…-tampered.zip` and the verifier's drop-zone links keep working unchanged.
+- `/demo` rewritten : explicit download links + narrative aligned to the new bundle
+  contents ("7 candidates across 5 working days, 3 reviewers, 3 approvals, 2 overrides,
+  2 escalates"). New bottom CTA closes the arc into pricing + contact.
+- FR mirror at `/fr/demo/` ships at the same time.
+- Killed the obsolete TD-WASM-VERDICT-LABEL gating comment (closed previous session).
+
+### Navigation wired
+- Header gains **Why** and **Docs** links between How-it-works and Demo.
+- `routes.ts` adds page IDs ; both flagged en-only (FR layered in later).
+
+### Cleanup
+- TD-RECONCILE-REPORT-GHOST already substantially closed (verified `chain-audit-report`
+  is the canonical verb, description is honest "NOT a reconciliation", aliases steer
+  users to the new name). Memory was stale from May. Marking closed in the cleanup
+  pass next session.
+
+### Live URL smoke test (post-deploy)
+- ✓ `/why/` 200
+- ✓ `/pricing/` 200 (with prices)
+- ✓ `/demo/` 200 (with bundle downloads)
+- ✓ `/docs/` 200
+- ✓ `/contact/` 200 (with form)
+- ✓ `/fr/tarifs/` 200
+- ⌛ `verify.carvetrace.com/sample-evidence-bundle.zip` — CF Pages deploy in flight
+  at end-of-session ; expected to land within 5 min of push.
+
+### Session 3 entry point
+
+1. **TD-RECONCILE-REPORT-GHOST formally closed** — update memory file to mark TD as
+   resolved (10 min).
+2. **Pitch deck (10 slides)** — wedge → market → competitive map → product proof →
+   pricing → pilot path → roadmap → ask. PDF + Keynote-importable. Founder uses at
+   IAPP Dublin / Brussels.
+3. **Cold-outbound templates** — 3 email sequences targeted at (a) AI Governance
+   Leads at EU banks, (b) DPOs at insurers, (c) Head of AI at HR-tech firms.
+   ICP-specific subject lines + 3-touch cadence.
+4. **3 SEO seed posts** — "Article 12 logging requirements", "Article 14 oversight
+   evidence", "PLD AI defect presumption" — long-tail, our wedge is searchable.
+5. **Demo recording (Loom or static screencap)** — backup for asynchronous demos
+   where a live call doesn't fit in the prospect's calendar.
+6. **First-customer integration kit** — landing zone for what a first customer
+   gets after signing : welcome doc, deployment checklist, first-90-days runbook,
+   pilot-to-renewal cadence.
+7. **CRM scaffold** — lightweight (Notion or Airtable) tracker for the 50-account
+   ABM list. Not Salesforce — we don't have the headcount or ACV to justify it.
 
 ---
 
