@@ -4,6 +4,31 @@ Deploy a CarveTrace producer to any Kubernetes cluster. The pattern is
 deliberately portable — it works on EKS / AKS / GKE / OpenShift /
 self-hosted clusters with minimal per-cloud changes.
 
+> **Canonical Helm chart shipped in v0.4 :**
+> [`carvetrace-cli/charts/carvetrace`](https://github.com/aryamind-tech/carvetrace-cli/tree/service-mode/charts/carvetrace).
+> The chart implements the StatefulSet pattern documented below and is the
+> recommended starting point. The rest of this guide explains the underlying
+> shape so you can customize the chart's `values.yaml` confidently.
+>
+> Quick install :
+>
+> ```bash
+> # 1. Generate producer key pair (custody stays with you)
+> openssl ecparam -name prime256v1 -genkey -noout -out producer-key.pem
+> openssl ec -in producer-key.pem -pubout -out producer-pub.pem
+>
+> # 2. Create the Secret (or back it with External-Secrets Operator)
+> kubectl -n carvetrace create secret generic carvetrace-producer-key \
+>   --from-file=producer-key.pem=./producer-key.pem \
+>   --from-file=producer-pub.pem=./producer-pub.pem
+>
+> # 3. Install the chart
+> helm install carvetrace ./charts/carvetrace \
+>   --namespace carvetrace --create-namespace \
+>   --set producer.id=my-producer \
+>   --set chainStorage.size=50Gi
+> ```
+
 ## Why StatefulSet
 
 CarveTrace producers are **stateful**: each replica owns a RocksDB
