@@ -232,25 +232,95 @@ on production in one session, no founder-decision blockers in flight.
 - ⌛ `verify.carvetrace.com/sample-evidence-bundle.zip` — CF Pages deploy in flight
   at end-of-session ; expected to land within 5 min of push.
 
-### Session 3 entry point
+## Session 3 — shipped 2026-06-17
 
-1. **TD-RECONCILE-REPORT-GHOST formally closed** — update memory file to mark TD as
-   resolved (10 min).
-2. **Pitch deck (10 slides)** — wedge → market → competitive map → product proof →
-   pricing → pilot path → roadmap → ask. PDF + Keynote-importable. Founder uses at
-   IAPP Dublin / Brussels.
-3. **Cold-outbound templates** — 3 email sequences targeted at (a) AI Governance
-   Leads at EU banks, (b) DPOs at insurers, (c) Head of AI at HR-tech firms.
-   ICP-specific subject lines + 3-touch cadence.
-4. **3 SEO seed posts** — "Article 12 logging requirements", "Article 14 oversight
-   evidence", "PLD AI defect presumption" — long-tail, our wedge is searchable.
-5. **Demo recording (Loom or static screencap)** — backup for asynchronous demos
-   where a live call doesn't fit in the prospect's calendar.
-6. **First-customer integration kit** — landing zone for what a first customer
-   gets after signing : welcome doc, deployment checklist, first-90-days runbook,
-   pilot-to-renewal cadence.
-7. **CRM scaffold** — lightweight (Notion or Airtable) tracker for the 50-account
-   ABM list. Not Salesforce — we don't have the headcount or ACV to justify it.
+Founder said "go" again. Session 3 delivered the GTM collateral surface — what
+the founder actually picks up to run the ABM motion.
+
+### LIVE on carvetrace.com
+
+- **`/deck`** — 10-slide print-CSS pitch deck. One slide per @page when printed
+  (Ctrl-P → Save as PDF for emailing). Hero gradient on slide 1, concrete-next-step
+  close on slide 10. Buyer arc : deadline → market gap → wedge → demo → pricing
+  → pilot → ask.
+- **`/onboarding`** — first-customer integration kit. Week 0 (paperwork) → weeks
+  1-2 (SDK drop-in, first signed event) → weeks 3-7 (real chain, weekly office
+  hour, week-4 coverage walk, week-6 tamper test) → week 8 (auditor sign-off) →
+  beyond (quarterly bundles, monthly office hour, annual review). Links to 7
+  deep runbooks in carvetrace/docs/.
+- **`/blog`** — 3 SEO seed posts on the wedge-aligned long-tail :
+  - `/blog/article-12-logging-requirements/` — line-by-line Article 12 read
+    with per-subsection "what the auditor will look for" framing.
+  - `/blog/article-14-human-oversight-evidence/` — the 4 evidentiary gaps
+    in most AI Act programs + the single-signed-atom property that closes
+    them.
+  - `/blog/pld-ai-defect-presumption/` — PLD 2024/2853's burden-shift + 5
+    evidentiary asymmetries it creates against the producer's evidence
+    layer.
+- Footer surfaces Blog · Deck · Onboarding alongside the legal links.
+
+### Founder playbooks in `carvetrace/sales/`
+
+- **`PITCH_DECK.md`** — slide-by-slide content + speaker notes (the deck on
+  carvetrace.com/deck is the printable surface ; this doc carries the script).
+- **`COLD_OUTBOUND.md`** — 3 sequences × 3 touches each :
+  - Sequence A — EU banking AI Governance Lead.
+  - Sequence B — EU insurance DPO / Compliance Officer.
+  - Sequence C — EU HR-tech Head of AI.
+  Plus ground rules, post-positive-reply playbook, champion enablement.
+- **`CRM_SCAFFOLD.md`** — Notion / Airtable schema for the 50-account ABM
+  tracker. Pipeline stages, weekly rhythm, conversion math (~50 cold → 1 paid).
+- **`accounts.csv`** — 50 seed accounts pre-classified by vertical / country /
+  sequence / priority / champion role. Drop into Notion or Airtable via CSV.
+- **`DEMO_SCRIPT.md`** — 4-minute Loom-ready script with timed beats. 7-9 min
+  champion extension included.
+
+### Cleanup
+- TD-RECONCILE-REPORT-GHOST formally closed in memory (verified `chain-audit-report`
+  is canonical, description honest, aliases steer correctly).
+
+### Live smoke test (post-deploy)
+- ✓ `/deck/` 200 (14.5 KB)
+- ✓ `/onboarding/` 200 (13.7 KB)
+- ✓ `/blog/` 200
+- ✓ `/blog/article-12-logging-requirements/` 200 (15.8 KB)
+- ✓ `/blog/article-14-human-oversight-evidence/` 200 (15.3 KB)
+- ✓ `/blog/pld-ai-defect-presumption/` 200 (15.3 KB)
+
+### Session 4 entry point — operate + trust
+
+Session 4 takes the product from "demoable, sellable, contractable" to "operable
+under SLA from a real first customer." Items :
+
+1. **Monitoring + status page** — a status.carvetrace.com (or status path on
+   the main domain) that surfaces the verifier uptime, the marketing site
+   uptime, and the GitHub Releases availability. Standard Statuspage-style
+   layout, hosted on Cloudflare Pages so we don't add a sub-processor.
+2. **Incident runbook** — what we do if the verifier goes down for 1 hour vs
+   24 hours vs the marketing site goes down. Internal doc + a /security/
+   addendum saying so.
+3. **ISO 27001 readiness checklist filled in** — controls-by-control honest
+   state ; identifies the 10-15 gaps to close before the Stage 1 audit. Picks
+   an external auditor (CertX, BSI, TÜV Süd are the EU defaults).
+4. **Pen-test prep** — scope the test (verifier + commercial software,
+   not the marketing site). Pick a vendor (Cure53, NCC Group, ConvergeNet,
+   Securitum are the credible EU options at small ACV).
+5. **Case-study template + first lighthouse customer integration kit** —
+   the artifact that gets reused for every closed deal : structured story,
+   metrics, customer quote, technical pattern. We will use it once we have
+   the first paying customer.
+6. **Cloud Marketplace listing prep (AWS / Azure)** — research what
+   transactability + listings actually cost / require for a sub-€1M ARR
+   vendor. May not ship in S4 ; surface decision-required items.
+
+Founder-only TODOs surfaced this session :
+1. Email aliases `legal@`, `privacy@`, `security@`, `licensing@`, `contact@`
+   on `aryamind.com` (still flagged from S1 ; assumed live ; verify before
+   first prospect reply).
+2. Pick a Notion or Airtable workspace for the ABM tracker, import
+   `accounts.csv`, schedule the first Tuesday-morning send batch.
+3. Decide whether to record the Loom demo this week (script is ready) or
+   wait until the first prospect conversation reveals what to emphasize.
 
 ---
 
