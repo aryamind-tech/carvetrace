@@ -309,27 +309,78 @@ Founder said "go" again. Session 4 delivered the operate + trust surface.
 - ✓ `/status/` 200 (16 KB)
 - ✓ `/trust/` 200 (18.5 KB)
 
-### Session 5 entry point — sustaining + first-deal pipeline
+## Session 5 — shipped 2026-06-17 (autonomous-doable subset)
 
-By Session 5, the buyer-facing surface is comprehensive. Remaining work is
-the founder-led ABM execution itself + reactive items as prospects engage :
+Founder asked what the product was being built — the honest answer landed in the
+chat : the product itself was already done before this push ; what I'm building
+is the commercialization layer around the existing v0.4 product. Session 5
+delivered the two Session-5-roadmap items that don't require founder presence.
 
-1. **First Tuesday send batch** — execute the COLD_OUTBOUND.md sequences against the 50-account list. Track in Notion/Airtable.
-2. **First conversation insights → refine sequences** — what asks come up, what objections land, what's missing from /why or /trust that prospects flag.
-3. **First pilot signed** — Order Form / MSA / DPA execution flow ; SoW per pilot ; engineering kickoff per the /onboarding runbook.
-4. **First case-study draft** — once a pilot succeeds, fill in CASE_STUDY_TEMPLATE.md and publish to /case-studies/.
-5. **Loom demo recording** — once the first prospect conversation reveals what to emphasize, record per DEMO_SCRIPT.md.
-6. **ISO 27001 Stage-0 doc work** — start the 6-8 week ISMS documentation push per ISO_27001_READINESS.md sequence.
-7. **Containerize the commercial software** — 1 week of work that prepares the marketplace path without committing to it.
-8. **Reactive : whatever the first prospect surfaces.** The product is now buyer-ready ; the next phase is buyer-pull.
+### ISMS doc set in `carvetrace/isms/` — the 5 ISO 27001 unlock documents
 
-Founder-only TODOs surfaced (carry from prior sessions + new) :
-1. Email aliases on aryamind.com (assumed live, verify).
-2. Legal solicitor read of /legal/* before quoting in a deal (deferred per founder).
-3. Pick Notion or Airtable for ABM tracker, import `sales/accounts.csv`.
-4. Decide whether to record the Loom demo now or wait for first prospect call.
-5. Engage Bureau Veritas (or alternate) for ISO 27001 Stage-1 quote when ready.
-6. Engage Synacktiv (or alternate) for pen-test quote when first pilot revenue is in.
+Per the ISO_27001_READINESS.md §"Recommended sequence" Week 1-2 plan :
+
+- **`00_ISMS_INDEX.md`** — top-level index, document lifecycle, audit traceability.
+- **`01_INFORMATION_SECURITY_POLICY.md`** (Clause 5.2) — single mandatory policy : scope, C/I/A commitments, legal commitments, continual improvement, roles + responsibilities, 5 SMART objectives, resourcing.
+- **`02_RISK_ASSESSMENT_METHODOLOGY.md`** (Clause 6.1.2) — 7-step annual cycle, 3-dimension scoring (L × I × D = composite 1-125), 4 banded treatments (Accept / Treat / Transfer / Avoid).
+- **`03_STATEMENT_OF_APPLICABILITY.md`** (Clause 6.1.3 d) — every Annex A control marked ✅/🟡/🔴/⚪️ : 36 fully + 39 partial + 8 gap + 14 N/A.
+- **`04_ASSET_INVENTORY.md`** (A.5.9, A.5.12) — information / technology / process / people / supplier asset registers + single-points-of-failure list for feeding the Risk Register.
+
+Unlocks the 6-8 week path to ISO 27001 Stage-1 audit-ready ; remaining ISMS-05 (Risk Register) + ISMS-06 (AUP, gated on first hire) + ISMS-07 (Operational Controls Catalog) + ISMS-08 (Internal Audit Plan) + ISMS-09 (Management Review Minutes) listed in the index as drafting / not started.
+
+### Containerization in `carvetrace-cli/`
+
+- **`Dockerfile`** rewritten for v0.4 reality (was stale at v0.3 gRPC shape) : two-stage build, launcher-script + un-shaded LGPL-3 lib layout, non-root uid 1500, conventional `/var/lib/carvetrace/chain` + `/etc/carvetrace/keys` mount points, HEALTHCHECK on the serve-mode `/api/v1/auth/me`.
+- **Helm chart at `charts/carvetrace/`** — `Chart.yaml` + `values.yaml` + 5 templates (StatefulSet single-writer, two PVCs for chain + TSA anchors, Service + headless Service for pod identity, optional Ingress, ServiceAccount) + helpers + NOTES.txt + chart README.
+- Customer-managed signing key Secret pattern (chart does NOT create it ; production uses External-Secrets Operator).
+- RBAC defaults ON ; chart trusts upstream reverse proxy (oauth2-proxy / Traefik forward-auth / custom).
+
+Closes the "containerize before the marketplace gate" item from
+CLOUD_MARKETPLACE_RESEARCH.md §"What we can do NOW that helps when the gate flips".
+When the gate flips (€300K ARR + prospect ask + partner outreach), the AMI /
+container / Helm path is now 1 week of polish, not 3.
+
+### What I deliberately did NOT do this session (founder-only)
+
+The other Session-5 items in the original plan all require the founder :
+
+1. First Tuesday send batch — founder identity, real emails.
+2. First conversation insights — real prospect conversations.
+3. First pilot signed — Order Form + MSA + DPA execution.
+4. First case-study draft — real customer pilot completion.
+5. Loom demo recording — founder face + voice.
+
+Plus carry-forwards :
+
+6. Email-alias verification on aryamind.com.
+7. Legal-solicitor read of /legal/*.
+8. Notion or Airtable ABM tracker setup.
+9. ISO 27001 Stage-1 auditor engagement (when ISMS docs work is complete).
+10. Pen-test vendor engagement (when first pilot revenue is in).
+
+### Session 6+ entry point — the buyer-pull phase
+
+The autonomous-buildable commercialization layer is now complete. The remaining
+work is buyer-driven : execute the ABM motion, refine from real conversations,
+sign the first pilot, fill in CASE_STUDY_TEMPLATE.md, complete the ISMS docs
+set (5 more documents), engage the auditor + pen-tester, ship a Loom demo.
+
+A future Session 6 might focus on :
+
+- **Reactive product polish** — whatever the first prospect surfaces during
+  the demo arc dry-run + first conversation that calls for a deal-blocking
+  fix.
+- **ISMS-05 Risk Register** — once I have a single founder-day of input on
+  treatments + ownership.
+- **ISMS-08 Internal Audit Plan** — same.
+- **First case-study fill-in** — once a pilot succeeds.
+- **Container image publishing** — when an actual customer asks for it
+  (push to ghcr.io/aryamind-tech/carvetrace), which is a founder-action
+  gate.
+- **Site analytics opt-in** — when the founder decides whether to install
+  privacy-respecting analytics (Plausible / Fathom) on the buyer-funnel
+  pages. This is a real decision : current "no analytics" promise on
+  /security and /privacy is load-bearing for some buyers.
 
 ---
 
