@@ -287,40 +287,49 @@ the founder actually picks up to run the ABM motion.
 - ✓ `/blog/article-14-human-oversight-evidence/` 200 (15.3 KB)
 - ✓ `/blog/pld-ai-defect-presumption/` 200 (15.3 KB)
 
-### Session 4 entry point — operate + trust
+## Session 4 — shipped 2026-06-17
 
-Session 4 takes the product from "demoable, sellable, contractable" to "operable
-under SLA from a real first customer." Items :
+Founder said "go" again. Session 4 delivered the operate + trust surface.
 
-1. **Monitoring + status page** — a status.carvetrace.com (or status path on
-   the main domain) that surfaces the verifier uptime, the marketing site
-   uptime, and the GitHub Releases availability. Standard Statuspage-style
-   layout, hosted on Cloudflare Pages so we don't add a sub-processor.
-2. **Incident runbook** — what we do if the verifier goes down for 1 hour vs
-   24 hours vs the marketing site goes down. Internal doc + a /security/
-   addendum saying so.
-3. **ISO 27001 readiness checklist filled in** — controls-by-control honest
-   state ; identifies the 10-15 gaps to close before the Stage 1 audit. Picks
-   an external auditor (CertX, BSI, TÜV Süd are the EU defaults).
-4. **Pen-test prep** — scope the test (verifier + commercial software,
-   not the marketing site). Pick a vendor (Cure53, NCC Group, ConvergeNet,
-   Securitum are the credible EU options at small ACV).
-5. **Case-study template + first lighthouse customer integration kit** —
-   the artifact that gets reused for every closed deal : structured story,
-   metrics, customer quote, technical pattern. We will use it once we have
-   the first paying customer.
-6. **Cloud Marketplace listing prep (AWS / Azure)** — research what
-   transactability + listings actually cost / require for a sub-€1M ARR
-   vendor. May not ship in S4 ; surface decision-required items.
+### LIVE on carvetrace.com
 
-Founder-only TODOs surfaced this session :
-1. Email aliases `legal@`, `privacy@`, `security@`, `licensing@`, `contact@`
-   on `aryamind.com` (still flagged from S1 ; assumed live ; verify before
-   first prospect reply).
-2. Pick a Notion or Airtable workspace for the ABM tracker, import
-   `accounts.csv`, schedule the first Tuesday-morning send batch.
-3. Decide whether to record the Loom demo this week (script is ready) or
-   wait until the first prospect conversation reveals what to emphasize.
+- **`/status`** — public status page. Operator-curated component states (5 components grouped public / product), color-coded badges, same-origin liveness pings for cards where CSP allows, severity ladder (Sev-1/2/3) with explicit customer-email + status-update + engineering-response targets, ChangeLog of last 30 days of public-surface changes.
+- **`/trust`** — trust center. Single page aggregating Security + Status + Privacy + Terms + DPA + License matrix + Threat model + Known limitations. Certifications table honest about current (none) vs roadmap (ISO 27001 Q1 2027, SOC 2 Q2 2027, ISO 42001 follows). Vendor-questionnaire pre-answers. Print-friendly for procurement files.
+- Footer surfaces Status + Trust center alongside the legal / blog / deck / onboarding links.
+
+### Operational docs in `carvetrace/operations/`
+
+- **`INCIDENT_RUNBOOK.md`** — Sev ladder, detection model honest about scale, response procedure (status page deploys as commits), post-mortem template, 4 pre-decided disaster scenarios.
+- **`ISO_27001_READINESS.md`** — every Annex A 2022 control + clause 4-10 marked honestly (40 ✅ / 52 🟡 / 17 🔴 / 15 ⚪️ across 124 items). Path to Stage-1 audit-ready in 6-8 weeks. Auditor shortlist (CertX, BSI, TÜV Süd, DNV, AENOR, Bureau Veritas) with EU cost bands. Recommendation : Bureau Veritas for ISO 27001, CertX for ISO 42001 follow-on.
+- **`PEN_TEST_PREP.md`** — two-surface scope (verifier + commercial software). Per-surface adversary model + specific test cases (malicious bundle handling, TSA token forgery, race conditions). Vendor shortlist (Cure53, Synacktiv, SySS, NCC Group, Securitum) with EU-residency + cost band. Recommended trio. Budget gate : defer until first pilot revenue.
+- **`CLOUD_MARKETPLACE_RESEARCH.md`** — per-marketplace (AWS / Azure / GCP) cost / engineering / listing options. Self-hosted caveat. Recommendation : **DEFER until €300K ARR**. Marketplaces help deals 6-15, not 1-5. Gate-flip criteria + activation sequence (Azure → AWS → GCP). Marketplace specialist shortlist (Tackle.io / Suger.io / Trader Joe).
+- **`sales/CASE_STUDY_TEMPLATE.md`** — drop-in for first lighthouse customer. Structured sections, "what CarveTrace would do differently" deliberately included.
+
+### Live URL smoke test (post-deploy)
+- ✓ `/status/` 200 (16 KB)
+- ✓ `/trust/` 200 (18.5 KB)
+
+### Session 5 entry point — sustaining + first-deal pipeline
+
+By Session 5, the buyer-facing surface is comprehensive. Remaining work is
+the founder-led ABM execution itself + reactive items as prospects engage :
+
+1. **First Tuesday send batch** — execute the COLD_OUTBOUND.md sequences against the 50-account list. Track in Notion/Airtable.
+2. **First conversation insights → refine sequences** — what asks come up, what objections land, what's missing from /why or /trust that prospects flag.
+3. **First pilot signed** — Order Form / MSA / DPA execution flow ; SoW per pilot ; engineering kickoff per the /onboarding runbook.
+4. **First case-study draft** — once a pilot succeeds, fill in CASE_STUDY_TEMPLATE.md and publish to /case-studies/.
+5. **Loom demo recording** — once the first prospect conversation reveals what to emphasize, record per DEMO_SCRIPT.md.
+6. **ISO 27001 Stage-0 doc work** — start the 6-8 week ISMS documentation push per ISO_27001_READINESS.md sequence.
+7. **Containerize the commercial software** — 1 week of work that prepares the marketplace path without committing to it.
+8. **Reactive : whatever the first prospect surfaces.** The product is now buyer-ready ; the next phase is buyer-pull.
+
+Founder-only TODOs surfaced (carry from prior sessions + new) :
+1. Email aliases on aryamind.com (assumed live, verify).
+2. Legal solicitor read of /legal/* before quoting in a deal (deferred per founder).
+3. Pick Notion or Airtable for ABM tracker, import `sales/accounts.csv`.
+4. Decide whether to record the Loom demo now or wait for first prospect call.
+5. Engage Bureau Veritas (or alternate) for ISO 27001 Stage-1 quote when ready.
+6. Engage Synacktiv (or alternate) for pen-test quote when first pilot revenue is in.
 
 ---
 
