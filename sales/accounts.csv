@@ -1,0 +1,52 @@
+Account,Vertical,Country,Sequence,Priority,Status,Touches sent,Next touch due,Champion role,Notes
+BNP Paribas,Banking,FR,A,2,Cold (backlog),0,,Head of AI Risk,High-risk AI in credit scoring + KYC ; large AI Act program disclosed in 2025 annual report.
+Société Générale,Banking,FR,A,2,Cold (backlog),0,,Head of Model Risk,SocGen has a public AI ethics board ; cross-reference with their Innovation Lab.
+Crédit Agricole,Banking,FR,A,2,Cold (backlog),0,,DPO + AI Governance Lead,Mutualist structure means slower procurement ; longer cycle but stickier when closed.
+Deutsche Bank,Banking,DE,A,2,Cold (backlog),0,,Head of AI Risk,DE banks are the hardest GDPR sells but most receptive to "self-hosted EU vendor" once they engage.
+Commerzbank,Banking,DE,A,2,Cold (backlog),0,,Compliance Officer,Mid-size DE bank ; more agile than DB.
+ING,Banking,NL,A,3,Cold (backlog),0,,Head of Responsible AI,ING has a public AI policy + responsible AI principles ; strong fit.
+Rabobank,Banking,NL,A,2,Cold (backlog),0,,DPO,Mutualist DE/NL structure ; long cycle.
+ABN AMRO,Banking,NL,A,2,Cold (backlog),0,,Head of Compliance,Recovering from 2018 AML penalty — very compliance-first culture.
+UniCredit,Banking,IT,A,2,Cold (backlog),0,,Head of AI Strategy,Italian/CEE focus ; cross-pollination with Trade Finance AI use cases.
+Intesa Sanpaolo,Banking,IT,A,2,Cold (backlog),0,,Head of Risk,Italian regulator (Banca d'Italia) is among the more active EU AI Act enforcers.
+Santander,Banking,ES,A,2,Cold (backlog),0,,Head of AI Governance,Pan-EU footprint ; pilot one geography first then expand.
+BBVA,Banking,ES,A,2,Cold (backlog),0,,Head of Data & AI,Strong AI engineering culture ; engineer-led champion likely.
+Erste Bank,Banking,AT,A,1,Cold (backlog),0,,Compliance Officer,CEE footprint ; smaller AI program — start later.
+Nordea,Banking,SE,A,2,Cold (backlog),0,,Head of AI Risk,Nordic banks have particularly mature governance posture.
+Allianz,Insurance,DE,B,3,Cold (backlog),0,,DPO + Head of AI Ethics,Largest EU insurer ; public AI ethics framework already in place.
+AXA,Insurance,FR,B,3,Cold (backlog),0,,Head of AI Governance,French-listed ; high media visibility of compliance posture.
+Generali,Insurance,IT,B,2,Cold (backlog),0,,DPO,Italian regulator activity (see UniCredit row).
+Zurich,Insurance,CH,B,2,Cold (backlog),0,,Head of Responsible AI,Swiss-domiciled but EU operations are in-scope.
+Munich Re,Insurance,DE,B,2,Cold (backlog),0,,Head of AI Risk,Reinsurance — interesting for cross-portfolio risk reporting.
+Aviva,Insurance,UK,B,1,Cold (backlog),0,,DPO,UK is post-Brexit but their EU subsidiaries are in-scope — start there.
+Hannover Rück,Insurance,DE,B,2,Cold (backlog),0,,Head of Compliance,Same reinsurance angle as Munich Re.
+Mapfre,Insurance,ES,B,2,Cold (backlog),0,,DPO,Spanish + LatAm footprint ; sell EU first.
+Talanx,Insurance,DE,B,2,Cold (backlog),0,,Compliance Officer,Mid-size DE insurer ; faster cycle than Allianz.
+Vienna Insurance Group,Insurance,AT,B,1,Cold (backlog),0,,Compliance Officer,CEE-heavy.
+ASR Nederland,Insurance,NL,B,1,Cold (backlog),0,,DPO,Mid-size NL ; lower priority but high-quality logo.
+SAP SuccessFactors,HR-tech,DE,C,3,Cold (backlog),0,,Head of Product (Recruiting AI),SAP's HR cloud is the enterprise HR-tech footprint in EU ; downstream customer base is huge.
+HiBob,HR-tech,IL/UK,C,3,Cold (backlog),0,,Head of AI,HiBob is rapidly expanding in EU ; AI Act preparation already underway publicly.
+Personio,HR-tech,DE,C,3,Cold (backlog),0,,CTO,DE mid-market HR-tech leader ; AI Act is a board-level topic for them.
+Factorial,HR-tech,ES,C,3,Cold (backlog),0,,Head of AI,Spanish HR-tech ; growing fast ; AI features in active development.
+PayFit,HR-tech,FR,C,2,Cold (backlog),0,,CTO,French payroll + HR ; AI scope is smaller than Personio but still relevant.
+Workday,HR-tech,US,C,2,Cold (backlog),0,,Head of EU Compliance,US-HQ but huge EU enterprise footprint ; AI Act extra-territoriality applies.
+Greenhouse,HR-tech,US,C,1,Cold (backlog),0,,Head of EU,US ATS with growing EU presence.
+Lever,HR-tech,US,C,1,Cold (backlog),0,,Head of EU,US ATS ; smaller EU than Greenhouse.
+Eightfold AI,HR-tech,US,C,2,Cold (backlog),0,,Head of Responsible AI,Highly AI-centric ATS ; their European customers will demand evidence.
+HireVue,HR-tech,US,C,2,Cold (backlog),0,,Head of Responsible AI,Video interview AI ; particularly exposed to AI Act + bias scrutiny.
+Beamery,HR-tech,UK,C,1,Cold (backlog),0,,Head of AI,UK-HQ ; EU customer base ; AI Act extra-territoriality applies.
+ETF Securities (data),Banking,UK,A,1,Cold (backlog),0,,Head of Risk,UK exit — lower priority but EU-listed subsidiaries.
+KBC,Banking,BE,A,2,Cold (backlog),0,,Compliance Officer,Mid-size BE bank ; Belgian DPA is very active.
+Belfius,Banking,BE,A,1,Cold (backlog),0,,Compliance Officer,Government-affiliated ; slower cycle.
+Caixabank,Banking,ES,A,2,Cold (backlog),0,,Head of AI Governance,Strong AI program for retail credit.
+Banco Sabadell,Banking,ES,A,2,Cold (backlog),0,,DPO,Mid-size ES bank ; faster than Caixa.
+Achmea,Insurance,NL,B,2,Cold (backlog),0,,DPO,NL coop insurer.
+Royal London,Insurance,UK,B,1,Cold (backlog),0,,Head of Compliance,UK exit applies — EU subs only.
+NN Group,Insurance,NL,B,2,Cold (backlog),0,,Head of Compliance,NL/BE footprint ; pension + life insurance.
+Unédic,Public sector,FR,A,2,Cold (backlog),0,,Head of Digital,Public unemployment insurance ; AI in eligibility decisioning = high-risk Annex III §5(a).
+URSSAF,Public sector,FR,A,2,Cold (backlog),0,,Head of Innovation,French public social-security collection ; AI in fraud detection.
+DWP,Public sector,UK,A,1,Cold (backlog),0,,Head of AI Ethics,UK exit applies — but their EU exchanges matter.
+DGUV,Public sector,DE,A,1,Cold (backlog),0,,Compliance Officer,DE statutory accident insurance ; conservative procurement.
+INPS,Public sector,IT,A,1,Cold (backlog),0,,Head of Innovation,Italian social-security agency ; very large but slow.
+SSI,Public sector,FR,A,1,Cold (backlog),0,,Head of Compliance,French defense-adjacent ; long cycle but sticky.
+BfDI,Public sector,DE,A,1,Cold (backlog),0,,Head of AI Oversight,German federal data protection commissioner — interesting as both buyer + reference.
