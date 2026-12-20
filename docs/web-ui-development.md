@@ -46,14 +46,14 @@ The single fat JAR (`carvetrace-cli/target/carvetrace`, ~137 MB) bundles:
 
 Backend:
 ```bash
-cd /home/othman/projects/carvetrace-cli
+cd ~/projects/carvetrace-cli
 mvn -q package -DskipTests -Dcheckstyle.skip -Dwebui.skip=true
 java -jar target/carvetrace serve --port 8080 --carve-data /tmp/dev-rocksdb
 ```
 
 Frontend (Vite dev server on `:5173` with proxy to `:8080`):
 ```bash
-cd /home/othman/projects/carvetrace-ui-web
+cd ~/projects/carvetrace-ui-web
 npm run dev
 ```
 
@@ -63,7 +63,7 @@ Then open `http://localhost:5173/`. HMR works; Vite proxies `/api`,
 ## Run in prod mode (single JAR)
 
 ```bash
-cd /home/othman/projects/carvetrace-cli
+cd ~/projects/carvetrace-cli
 mvn -q clean package -DskipTests -Dcheckstyle.skip
 java -jar target/carvetrace serve --carve-data /var/lib/carvetrace
 ```

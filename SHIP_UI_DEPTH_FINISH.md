@@ -230,11 +230,11 @@ this work runs in cannot drive a real browser. The visual changes are
 described verbally throughout and are immediately viewable via :
 
 ```bash
-cd /home/othman/projects/carvetrace-ui-web && npm run dev
+cd ~/projects/carvetrace-ui-web && npm run dev
 #   open http://localhost:5173 — every page picks up the new depth + mesh + badges
 #
 # OR with the bundled SPA in the CLI :
-/home/othman/projects/carvetrace-cli/target/carvetrace serve \
+~/projects/carvetrace-cli/target/carvetrace serve \
     --carve-data /var/lib/carvetrace
 #   open http://127.0.0.1:8080
 ```
@@ -251,8 +251,8 @@ and one of the inline-code-chip pages (AiCompliance or Anchoring).
 This work order **does NOT** push, tag, or deploy. To ship :
 
 ```bash
-( cd /home/othman/projects/carvetrace-ui-web && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace      && git add SHIP_UI_DEPTH_FINISH.md && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-ui-web && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace      && git add SHIP_UI_DEPTH_FINISH.md && git commit -m "..." && git push )
 ```
 
 The repackaged CLI uber-jar at `carvetrace-cli/target/carvetrace`

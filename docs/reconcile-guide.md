@@ -305,7 +305,7 @@ The following sources are deferred to v0.2 :
 
 ## See also
 
-- `/home/othman/projects/carvetrace/docs/capabilities-inventory.md` Section 7
+- `~/projects/carvetrace/docs/capabilities-inventory.md` Section 7
   (CLI subcommands) + Section 9 (Article 12 mapping)
 - `carvetrace-cli/src/main/java/io/carvetrace/cli/reconcile/` (source)
 - `carvetrace-cli/src/test/java/io/carvetrace/cli/reconcile/` (E2E tests as

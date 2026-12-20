@@ -12,7 +12,7 @@ The shortest path to seeing CarveTrace work end-to-end: the
 sample-ai-inference demo.
 
 ```bash
-cd /home/othman/projects/carvetrace-samples/sample-ai-inference
+cd ~/projects/carvetrace-samples/sample-ai-inference
 ./demo.sh
 ```
 
@@ -34,7 +34,7 @@ Opens at `http://127.0.0.1:8080/`. Local-only by default. See
 ## Repo map
 
 This is the meta-repo. The product surface is split across sibling
-directories under `/home/othman/projects/carvetrace-*`:
+directories under `~/projects/carvetrace-*`:
 
 | Repo | Purpose |
 |---|---|

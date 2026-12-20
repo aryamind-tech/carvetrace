@@ -268,7 +268,7 @@ path is tested at the unit level in `OtsUpgradeSchedulerTest` :
 
 ```bash
 grep -rln "TsaAnchorScheduler\|TsaHealthIndicator\|TsaSchedulerStatusController\|TsaAnchorEscalationEvent\|ManualAnchorService\|AnchorJobDto" \
-    /home/othman/projects/carvetrace-{cli,sdk-spring-boot-starter,ui-web}/src
+    ~/projects/carvetrace-{cli,sdk-spring-boot-starter,ui-web}/src
 ```
 
 Result : no matches in production code. (Two docstring references in
@@ -276,13 +276,13 @@ Result : no matches in production code. (Two docstring references in
 were updated to past tense in the modification pass.)
 
 ```bash
-grep -rn "/anchors/manual\|tsa-anchor-now" /home/othman/projects/carvetrace-{cli,sdk-spring-boot-starter,ui-web}/src/main
+grep -rn "/anchors/manual\|tsa-anchor-now" ~/projects/carvetrace-{cli,sdk-spring-boot-starter,ui-web}/src/main
 ```
 
 Result : no matches.
 
 ```bash
-grep -rn "trigger_manual_anchor\|Anchor now" /home/othman/projects/carvetrace-ui-web/src
+grep -rn "trigger_manual_anchor\|Anchor now" ~/projects/carvetrace-ui-web/src
 ```
 
 Result : the only matches are in `AuthContext.test.tsx`'s "asserts an
@@ -333,11 +333,11 @@ order, after their own review pass) :
 
 ```bash
 # Per-repo : commit and push
-( cd /home/othman/projects/carvetrace-sdk-spring-boot-starter && git add -A && git commit -m "..." )
-( cd /home/othman/projects/carvetrace-cli && git add -A && git commit -m "..." )
-( cd /home/othman/projects/carvetrace-ui-web && git add -A && git commit -m "..." )
-( cd /home/othman/projects/carvetrace-samples && git add -A && git commit -m "..." )
-( cd /home/othman/projects/carvetrace && git add -A && git commit -m "..." )
+( cd ~/projects/carvetrace-sdk-spring-boot-starter && git add -A && git commit -m "..." )
+( cd ~/projects/carvetrace-cli && git add -A && git commit -m "..." )
+( cd ~/projects/carvetrace-ui-web && git add -A && git commit -m "..." )
+( cd ~/projects/carvetrace-samples && git add -A && git commit -m "..." )
+( cd ~/projects/carvetrace && git add -A && git commit -m "..." )
 
 # Optionally push (operator decision) :
 #   git push origin main

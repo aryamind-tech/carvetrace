@@ -83,7 +83,7 @@ Les gaps G1–G6 sont notés pour information mais ne sont pas dans le scope de 
 ## Fichiers modifiés
 
 - `/tmp/OUTBOX_MIGRATION_CHECK.md` (recon détaillé, créé)
-- `/home/othman/projects/carvetrace/SHIP_OUTBOX_MIGRATION_CHECK.md` (ce fichier, créé)
+- `~/projects/carvetrace/SHIP_OUTBOX_MIGRATION_CHECK.md` (ce fichier, créé)
 
 Aucun fichier code modifié. Aucun test ajouté. Aucune doc modifiée.
 

@@ -352,10 +352,10 @@ This work order **does NOT** push, tag, or deploy. To ship :
 
 ```bash
 # Order : protocol (Phase 1 already pushed) -> verify -> cli -> ui -> docs
-( cd /home/othman/projects/carvetrace-verify              && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace-cli                 && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace-ui-web              && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace                     && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-verify              && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-cli                 && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-ui-web              && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace                     && git add -A && git commit -m "..." && git push )
 ```
 
 All work sits on the `v0.4-competitive-closure` branch ; nothing lands

@@ -434,11 +434,11 @@ all uncommitted until the audit report is signed off.
 This work order **does NOT** push, tag, or deploy. To ship :
 
 ```bash
-( cd /home/othman/projects/carvetrace-protocol            && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace-verify              && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace-sdk-spring-boot-starter && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace-cli                 && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace                     && git add SHIP_TSA_CADENCE.md docs/tsa-cadence-configuration.md docs/qtsp-selection.md docs/timestamping-model.md && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-protocol            && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-verify              && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-sdk-spring-boot-starter && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-cli                 && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace                     && git add SHIP_TSA_CADENCE.md docs/tsa-cadence-configuration.md docs/qtsp-selection.md docs/timestamping-model.md && git commit -m "..." && git push )
 ```
 
 All work sits on the `v0.4-competitive-closure` branch ; nothing

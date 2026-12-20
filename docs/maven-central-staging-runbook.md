@@ -40,7 +40,7 @@ for repo in \
     carvetrace-sdk-adapter-file \
     carvetrace-sdk-adapter-rocksdb ; do
   echo "=== Staging $repo ==="
-  cd "/home/othman/projects/$repo"
+  cd "~/projects/$repo"
   mvn deploy -P sonatype-staging \
       -Dmaven.test.skip=true \
       -Dcheckstyle.skip=true \

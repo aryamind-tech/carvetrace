@@ -94,13 +94,13 @@ look at immudb (see [Section 13](#13-pitching-carvetrace) for honest comparison)
 
 ## 1. Repository inventory
 
-13 code repos under `/home/othman/projects/carvetrace-*` + 1 meta `carvetrace/`.
+13 code repos under `~/projects/carvetrace-*` + 1 meta `carvetrace/`.
 Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers — see
 [Section 11](#11-archived-features-transparency).
 
 ### `carvetrace-protocol`
 
-- **Path:** `/home/othman/projects/carvetrace-protocol`
+- **Path:** `~/projects/carvetrace-protocol`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-protocol:0.1.0-SNAPSHOT`
 - **Role:** Canonical event encoding, hash preimage, codecs, AI/Article-12 proto schemas
@@ -112,7 +112,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-java-core`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-java-core`
+- **Path:** `~/projects/carvetrace-sdk-java-core`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-sdk-java-core:0.1.0-SNAPSHOT`
 - **Role:** Public SPI surface — `EventSource`, `EventSink`, `ChainHeadStore`,
@@ -122,7 +122,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-java-pro`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-java-pro`
+- **Path:** `~/projects/carvetrace-sdk-java-pro`
 - **License:** Proprietary (commercial)
 - **Maven:** `com.carvetrace:carvetrace-sdk-java-pro:0.1.0-SNAPSHOT`
 - **Role:** Production runtime — `EventProducer`, `CarveSession`, `CarveRetention`,
@@ -132,7 +132,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-spring-boot-starter`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-spring-boot-starter`
+- **Path:** `~/projects/carvetrace-sdk-spring-boot-starter`
 - **License:** Proprietary
 - **Maven:** `com.carvetrace:carvetrace-sdk-spring-boot-starter:0.1.0-SNAPSHOT`
 - **Role:** Spring Boot 3.x auto-configuration for `@CarveProducer`, `@CarveConsumer`,
@@ -142,7 +142,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-verify`
 
-- **Path:** `/home/othman/projects/carvetrace-verify`
+- **Path:** `~/projects/carvetrace-verify`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-verify:0.1.0-SNAPSHOT`
 - **Role:** Java reference verifier — `.ctp` + back-compat `.ctp` file reader, chain
@@ -152,7 +152,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-verify-python`
 
-- **Path:** `/home/othman/projects/carvetrace-verify-python`
+- **Path:** `~/projects/carvetrace-verify-python`
 - **License:** Apache 2.0
 - **Maven:** N/A (Python via `pyproject.toml`)
 - **Role:** Python cross-impl verifier ; harness driver for the 28-fixture corpus
@@ -162,7 +162,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-cli`
 
-- **Path:** `/home/othman/projects/carvetrace-cli`
+- **Path:** `~/projects/carvetrace-cli`
 - **License:** Apache 2.0 (per Decision #7)
 - **Maven:** `com.carvetrace:carvetrace-cli:0.1.0-SNAPSHOT`
 - **Role:** Operator CLI — `carvetrace retention`, `evidence`, `key`, lifecycle subcommands
@@ -171,7 +171,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-adapter-kafka`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-adapter-kafka`
+- **Path:** `~/projects/carvetrace-sdk-adapter-kafka`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-sdk-adapter-kafka:0.1.0-SNAPSHOT`
 - **Role:** `KafkaEventSource` implementing `EventSource` SPI (live mode)
@@ -180,7 +180,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-adapter-jdbc`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-adapter-jdbc`
+- **Path:** `~/projects/carvetrace-sdk-adapter-jdbc`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-sdk-adapter-jdbc:0.1.0-SNAPSHOT`
 - **Role:** `JdbcEventSource` (batch mode) + `JdbcChainHeadStore`
@@ -189,7 +189,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-adapter-s3`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-adapter-s3`
+- **Path:** `~/projects/carvetrace-sdk-adapter-s3`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-sdk-adapter-s3:0.1.0-SNAPSHOT`
 - **Role:** `S3EventSink` with awssdk v2 — archival output for retention proofs
@@ -198,7 +198,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-adapter-file`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-adapter-file`
+- **Path:** `~/projects/carvetrace-sdk-adapter-file`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-sdk-adapter-file:0.1.0-SNAPSHOT`
 - **Role:** `FilesystemCarvePackagerWriter` + `FileChainHeadStore` (48-byte file layout)
@@ -207,7 +207,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-sdk-adapter-rocksdb`
 
-- **Path:** `/home/othman/projects/carvetrace-sdk-adapter-rocksdb`
+- **Path:** `~/projects/carvetrace-sdk-adapter-rocksdb`
 - **License:** Apache 2.0
 - **Maven:** `com.carvetrace:carvetrace-sdk-adapter-rocksdb:0.1.0-SNAPSHOT`
 - **Role:** `RocksDbChainHeadStore` + `RocksDbProducerContext` — the default backend
@@ -216,7 +216,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace-samples`
 
-- **Path:** `/home/othman/projects/carvetrace-samples`
+- **Path:** `~/projects/carvetrace-samples`
 - **License:** Apache 2.0
 - **Maven:** N/A (parent for 3 sample modules)
 - **Role:** 3 working sample apps for the 3 operational modes
@@ -229,7 +229,7 @@ Source `carvetrace-*` repos remain intact alongside, with `ARCHIVE.md` markers �
 
 ### `carvetrace` (meta)
 
-- **Path:** `/home/othman/projects/carvetrace`
+- **Path:** `~/projects/carvetrace`
 - **License:** mixed (CC-BY for prose, Apache 2.0 for code samples)
 - **Role:** Spec, decisions, customer-success docs
 - **Key contents:** `docs/carvetrace_technical_spec_v3.1.md` (2 595 lines), `docs/architecture.md`,
@@ -1083,7 +1083,7 @@ WASM is what makes the chain portable across verifiers.
 ### Python verifier (`carvetrace_verify` module)
 
 - **Repo:** `carvetrace-verify-python`
-- **Path:** `/home/othman/projects/carvetrace-verify-python/carvetrace_verify/`
+- **Path:** `~/projects/carvetrace-verify-python/carvetrace_verify/`
 - **License:** Apache 2.0
 - **Public modules:** `canonical.preimage`, `owp.parser`, `content`, `anchor`,
   `verify`, `trace`
@@ -1904,14 +1904,14 @@ are application-side — the SDK doesn't yet provide built-in trigger primitives
 
 ### Corpus location
 
-- **Path:** `/home/othman/projects/carvetrace-verify-python/tests/corpus/`
+- **Path:** `~/projects/carvetrace-verify-python/tests/corpus/`
 - **Files:**
   - `expected.json` — 28 fixture verdicts (verified+failed cases)
   - `cross_impl_report.json` — Java/Python/WASM agreement matrix
   - `valid/` — 7+ valid `.ctp` files
   - `tampered/` — 21+ deliberately-tampered files
 - **Fixtures dir for parsed inputs:**
-  - `/home/othman/projects/carvetrace-verify-python/tests/fixtures/`
+  - `~/projects/carvetrace-verify-python/tests/fixtures/`
   - `canonical-vectors.json` — preimage byte-vector goldens
   - `multi-party-vectors.json` — multi-party preimage goldens
   - `anchor-vectors.json` — RFC 3161 anchor goldens
@@ -1942,13 +1942,13 @@ are application-side — the SDK doesn't yet provide built-in trigger primitives
 
 **Java (already passing 11/11):**
 ```bash
-cd /home/othman/projects/carvetrace-protocol
+cd ~/projects/carvetrace-protocol
 mvn test -Dtest='*Conformance*,HashComputerTest' -Dcheckstyle.skip=true -Dspotless.check.skip=true
 ```
 
 **Python (requires pytest install):**
 ```bash
-cd /home/othman/projects/carvetrace-verify-python
+cd ~/projects/carvetrace-verify-python
 python3 -m venv .venv && . .venv/bin/activate
 pip install pytest pytest-html
 pytest tests/ -v
@@ -1974,27 +1974,27 @@ code lives.
 
 ### carvetrace-witness (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-witness/ARCHIVE.md`
+- **Status:** ARCHIVED — `~/projects/carvetrace-witness/ARCHIVE.md`
 - **Reason:** Witness was a standalone product (Kafka-bridge → `.ctp` files). In
   CarveTrace, this is the **bridge mode** of `CarveBridge` + `CarvePackager`. The
   three narrow REPURPOSE exceptions were : `ProofPipeline` → `CarvePackager` ;
   `FilesystemProofWriter` → `carvetrace-sdk-adapter-file` ; `S3ProofSink` →
   `carvetrace-sdk-adapter-s3`.
-- **How to recover:** the full Witness source remains at `/home/othman/projects/carvetrace-witness/`.
+- **How to recover:** the full Witness source remains at `~/projects/carvetrace-witness/`.
   Read `ARCHIVE.md` for the where-did-X-move mapping.
 
 ### carvetrace-adapters (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-adapters/ARCHIVE.md`
+- **Status:** ARCHIVED — `~/projects/carvetrace-adapters/ARCHIVE.md`
 - **Reason:** Redistributed into 5 separate Maven modules (kafka, jdbc, s3, file,
   rocksdb) per Decision 2 of the pivot. Customers pull only the deps they need.
-- **How to recover:** `/home/othman/projects/carvetrace-adapters/` remains. Each
+- **How to recover:** `~/projects/carvetrace-adapters/` remains. Each
   carvetrace-sdk-adapter-* repo references the archived source in its commit
   history.
 
 ### carvetrace-store clustering features
 
-- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-store/CLUSTERING_ARCHIVED.md`
+- **Status:** ARCHIVED — `~/projects/carvetrace-store/CLUSTERING_ARCHIVED.md`
 - **Reason:** Distributed clustering is out of scope for CarveTrace v0 (single-node
   per customer deployment by design).
 - **Specific features archived:**
@@ -2014,12 +2014,12 @@ code lives.
 
 ### carvetrace-connect (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-connect/ARCHIVE.md`
+- **Status:** ARCHIVED — `~/projects/carvetrace-connect/ARCHIVE.md`
 - **Reason:** Placeholder for cross-org protocol (~69 LOC) ; post-MVP, not in v0 scope.
 
 ### carvetrace-contracts (entire repo)
 
-- **Status:** ARCHIVED — `/home/othman/projects/carvetrace-contracts/ARCHIVE.md`
+- **Status:** ARCHIVED — `~/projects/carvetrace-contracts/ARCHIVE.md`
 - **Reason:** Placeholder for verifiable execution (~63 LOC) ; post-MVP.
 
 ### carvetrace-protocol clustering proto messages
@@ -2088,7 +2088,7 @@ means :
 - **NOT published:** zero artifacts have been deployed to Sonatype OSSRH. `mvn deploy`
   requires Sonatype credentials in `~/.m2/settings.xml` + GPG passphrase, neither
   of which is in the SDK / test infrastructure.
-- **Runbook:** `/home/othman/projects/carvetrace/docs/maven-central-staging-runbook.md`
+- **Runbook:** `~/projects/carvetrace/docs/maven-central-staging-runbook.md`
   documents the exact operator-credentials sequence.
 - **Group ID convention:** Apache-2.0 modules use `com.carvetrace` ;
   proprietary modules use `com.carvetrace`. Both groupIds are owned by Aryamind via

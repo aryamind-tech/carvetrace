@@ -279,9 +279,9 @@ renamed Stat-tile labels in the compacted Bitcoin section.
 This work order **does NOT** push, tag, or deploy. To ship :
 
 ```bash
-( cd /home/othman/projects/carvetrace-ui-web && git add -A && git commit -m "..." && git push )
-( cd /home/othman/projects/carvetrace-cli && git add -A && git commit -m "..." && git push )   # repackaged uber-jar
-( cd /home/othman/projects/carvetrace      && git add SHIP_UI_COLOR_DENSITY_TYPOGRAPHY.md && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-ui-web && git add -A && git commit -m "..." && git push )
+( cd ~/projects/carvetrace-cli && git add -A && git commit -m "..." && git push )   # repackaged uber-jar
+( cd ~/projects/carvetrace      && git add SHIP_UI_COLOR_DENSITY_TYPOGRAPHY.md && git commit -m "..." && git push )
 ```
 
 (The user authorised `commit and push` for this work order ; the
@@ -297,9 +297,9 @@ visual changes are described verbally throughout this report and are
 trivially viewable via :
 
 ```bash
-cd /home/othman/projects/carvetrace-ui-web && npm run dev   # http://localhost:5173
+cd ~/projects/carvetrace-ui-web && npm run dev   # http://localhost:5173
 # OR : run the bundled SPA :
-/home/othman/projects/carvetrace-cli/target/carvetrace serve \
+~/projects/carvetrace-cli/target/carvetrace serve \
     --carve-data /var/lib/carvetrace                          # http://127.0.0.1:8080
 ```
 

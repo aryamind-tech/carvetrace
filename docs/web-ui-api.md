@@ -264,12 +264,12 @@ polling threshold the work-order specs.
 ## Schemas
 
 DTO definitions live in
-`/home/othman/projects/carvetrace-cli/src/main/java/io/carvetrace/cli/server/dto/`
+`~/projects/carvetrace-cli/src/main/java/io/carvetrace/cli/server/dto/`
 as Java records. They serialise to JSON using their record component
 names (camelCase).
 
 For TypeScript clients, mirror types are at
-`/home/othman/projects/carvetrace-ui-web/src/api/types.ts`.
+`~/projects/carvetrace-ui-web/src/api/types.ts`.
 
 ## Versioning
 

@@ -7,7 +7,7 @@
 
 The Carvetrace product line was renamed to CarveTrace between 2026-05-13 and
 2026-05-14. The functionality survives in the `carvetrace-*` repo family
-under `/home/othman/projects/`. Carvetrace and CarveTrace are the same product
+under `~/projects/`. Carvetrace and CarveTrace are the same product
 under different brands; the rename was a commercial decision, not a
 technical fork.
 
@@ -28,7 +28,7 @@ technical fork.
 | `carvetrace-store` | none — server-side product | ARCHIVED (pre-2026-05-15) |
 | `carvetrace-connect` | none — connector framework, retired | ARCHIVED (pre-2026-05-15) |
 | `carvetrace-contracts` | none — commercial legal artefacts, retained out of repo | ARCHIVED (pre-2026-05-15) |
-| `carvetrace` (meta-repo) | `carvetrace/` (partial mirror) | ARCHIVED 2026-05-15 (V021.CLEANUP Phase 5) — see `/home/othman/projects/carvetrace/ARCHIVE.md` |
+| `carvetrace` (meta-repo) | `carvetrace/` (partial mirror) | ARCHIVED 2026-05-15 (V021.CLEANUP Phase 5) — see `~/projects/carvetrace/ARCHIVE.md` |
 | `carvetrace-license-issuer` | none yet | PENDING OPERATOR DECISION — CarveTrace commercial licensing model is TBD |
 
 ## Repo-archive convention
